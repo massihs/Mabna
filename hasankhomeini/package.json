@@ -1,0 +1,12 @@
+{
+  "name": "hasankhomeini-site",
+  "version": "0.1.0",
+  "private": true,
+  "description": "پایگاه اطلاع‌رسانی — بازطراحی بدون وردپرس (Node.js + SQLite، بدون وابستگی)",
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node scripts/seed.js",
+    "reseed": "node scripts/seed.js --force"
+  }
+}
