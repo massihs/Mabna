@@ -28,13 +28,16 @@ FA_DIGITS = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
 LANGS = ("en", "fa")
 
 # ------------------------------------------------------------------ icons and brand
-from brand import BUSINESS_ICON, DIRECTIONAL, ICONS, emblem  # noqa: E402
+from brand import DIRECTIONAL, ICONS, emblem  # noqa: E402
+
+
+BIZ_ICON = {b["id"]: b.get("icon") or "layers" for b in EN.BUSINESSES}
 
 
 def icon(name, cls="ico"):
     if name in DIRECTIONAL:
         cls += " ico--dir"
-    shapes = re.sub(r"<(path|circle|rect|line|polyline|polygon|ellipse)\b", r'<\1 pathLength="1"', ICONS[name])
+    shapes = re.sub(r"<(path|circle|rect|line|polyline|polygon|ellipse)\b", r'<\1 pathLength="1"', ICONS.get(name, ICONS["layers"]))
     return f'<svg class="{cls}" viewBox="0 0 24 24" aria-hidden="true">{shapes}</svg>'
 
 
@@ -154,7 +157,7 @@ class Page:
         return " · ".join(self.d.business[a]["name"] for a in c["areas"])
 
     def logo(self, c, cls="logo-tile", alt=""):
-        return (f'<span class="{cls}"><img src="{self.img("logos/" + c["slug"] + ".png")}" alt="{E(alt)}" '
+        return (f'<span class="{cls}"><img src="{self.img(c.get("logo") or "logos/" + c["slug"] + ".png")}" alt="{E(alt)}" '
                 f'loading="lazy"></span>')
 
     def pic(self, src, alt="", cls="", defer=False, extra=""):
@@ -254,7 +257,7 @@ def quick_links(P, h):
 def header(P, home):
     h = "" if home else P.home()
     d = P.d
-    biz = "".join(f"""<li><a href="{h}#biz-{b["id"]}"><span class="mega__n">{icon(BUSINESS_ICON[b["id"]])}</span>
+    biz = "".join(f"""<li><a href="{h}#biz-{b["id"]}"><span class="mega__n">{icon(BIZ_ICON[b["id"]])}</span>
       <span><b>{E(b["name"])}</b><small>{E(b["title"])}</small></span></a></li>""" for i, b in enumerate(d.businesses))
     cos = "".join(f"""<li><a href="{P.co(c["slug"])}">{P.logo(c)}
       <span><b>{E(c["name"])}</b><small>{E(P.areas_of(c))}</small></span></a></li>""" for c in d.companies)
@@ -341,7 +344,7 @@ def footer(P, products=True):
     pdata = {p["id"]: {
         "name": p["name"], "family": d.families[p["family"]], "form": p["form"], "text": p["text"],
         "uses": p["uses"], "company": d.company[p["company"]]["name"], "slug": p["company"],
-        "href": P.co(p["company"]), "img": P.img(f"products/{p['id']}.webp"),
+        "href": P.co(p["company"]), "img": P.img(p.get("img") or f"products/{p['id']}.webp"),
     } for p in d.products}
     drawer = f"""
 <dialog class="drawer" id="drawer" aria-labelledby="dr-title">
@@ -467,7 +470,7 @@ def crop_for(site_ids, pad=300, ratio=4 / 3):
 def product_card(P, p, i):
     return f"""<li class="pcard reveal" style="--d:{i % 4}" data-family="{p["family"]}">
   <button type="button" class="pcard__btn" data-product="{p["id"]}" aria-haspopup="dialog">
-    <span class="pcard__img"><img src="{P.img("products/" + p["id"] + ".webp")}" alt="" loading="lazy" width="960" height="857"></span>
+    <span class="pcard__img"><img src="{P.img(p.get("img") or "products/" + p["id"] + ".webp")}" alt="" loading="lazy" width="960" height="857"></span>
     <span class="pcard__body">
       <span class="pcard__fam">{E(P.d.families[p["family"]])}</span>
       <span class="pcard__name">{E(p["name"])}</span>
@@ -496,7 +499,7 @@ def project_row(P, p):
 
 
 def chain_static(P, c):
-    return "".join(f"""<li class="{"is-on" if b["id"] in c["areas"] else ""}"><span class="vchain__dot">{icon(BUSINESS_ICON[b["id"]])}</span><span class="vchain__verb">{E(b["verb"])}</span><span class="vchain__name">{E(b["name"])}</span></li>"""
+    return "".join(f"""<li class="{"is-on" if b["id"] in c["areas"] else ""}"><span class="vchain__dot">{icon(BIZ_ICON[b["id"]])}</span><span class="vchain__verb">{E(b["verb"])}</span><span class="vchain__name">{E(b["name"])}</span></li>"""
                    for k, b in enumerate(P.d.businesses))
 
 
@@ -513,7 +516,7 @@ def build_home(lang):
         f'<span class="hero__prog"><i></i></span><span class="hero__tabl">{E(d.business[bid]["name"])}</span></button>'
         for i, (bid, img) in enumerate(EN.HERO_SLIDES))
     caps = "".join(
-        f'<a class="hero__cap{" is-active" if i == 0 else ""}" href="#biz-{bid}" data-cap><span class="hero__capk">{icon(BUSINESS_ICON[bid])}{E(d.business[bid]["verb"])}</span>'
+        f'<a class="hero__cap{" is-active" if i == 0 else ""}" href="#biz-{bid}" data-cap><span class="hero__capk">{icon(BIZ_ICON[bid])}{E(d.business[bid]["verb"])}</span>'
         f'<b>{E(d.business[bid]["title"])}</b><i>{P.t("learn_more")} {ARROW}</i></a>'
         for i, (bid, img) in enumerate(EN.HERO_SLIDES))
 
@@ -528,14 +531,14 @@ def build_home(lang):
     for i, b in enumerate(d.businesses):
         on = i == 0
         steps.append(f"""<button type="button" class="vchain__step{" is-active" if on else ""}" role="tab" id="tab-{b["id"]}" aria-controls="biz-{b["id"]}" aria-selected="{"true" if on else "false"}" tabindex="{0 if on else -1}" data-tab="{b["id"]}" style="--k:{i}">
-  <span class="vchain__dot">{icon(BUSINESS_ICON[b["id"]])}</span><span class="vchain__verb">{E(b["verb"])}</span><span class="vchain__name">{E(b["name"])}</span>
+  <span class="vchain__dot">{icon(BIZ_ICON[b["id"]])}</span><span class="vchain__verb">{E(b["verb"])}</span><span class="vchain__name">{E(b["name"])}</span>
 </button>""")
         cos = [c for c in d.companies if b["id"] in c["areas"]]
         co_links = "".join(f'<li><a href="{P.co(c["slug"])}">{P.logo(c)}<span>{E(c["name"])}</span>{icon("arrow-r")}</a></li>' for c in cos)
         panels.append(f"""<article class="bpanel{" is-active" if on else ""}" id="biz-{b["id"]}" role="tabpanel" aria-labelledby="tab-{b["id"]}" data-panel="{b["id"]}">
   <div class="bpanel__img"><img src="{P.img(b["img"])}" alt="" loading="lazy"></div>
   <div class="bpanel__body">
-    <div class="bpanel__head"><span class="ibox">{icon(BUSINESS_ICON[b["id"]])}</span><p class="eyebrow">{E(b["verb"])}</p></div>
+    <div class="bpanel__head"><span class="ibox">{icon(BIZ_ICON[b["id"]])}</span><p class="eyebrow">{E(b["verb"])}</p></div>
     <h3>{E(b["name"])}</h3>
     <p class="bpanel__title">{E(b["title"])}</p>
     <p class="bpanel__text">{E(b["text"])}</p>
@@ -572,6 +575,9 @@ def build_home(lang):
     ccards = "".join(f'<li><a {attrs}><span class="ibox">{icon(ic)}</span><span><b>{t}</b><small>{desc}</small></span></a></li>'
                      for ic, t, desc, attrs in contact_cards)
     n_proj, n_sites, n_prov = len(d.projects), len(d.sites), len(EN.HIGHLIGHT_PROVINCES)
+    slide_ids = [b for b, _ in EN.HERO_SLIDES]
+    sparks = (f'  <canvas class="sparks" data-sparks="{slide_ids.index("industrial")}" aria-hidden="true"></canvas>\n'
+              if "industrial" in slide_ids else "")
     marquee = "".join(f'<span>{E(b["name"])}</span><i></i>' for b in d.businesses)
 
     jsonld = {
@@ -586,8 +592,7 @@ def build_home(lang):
 <section class="hero night" id="top" data-slider>
   <div class="hero__slides">{slides}</div>
   <div class="hero__shade" aria-hidden="true"></div>
-  <canvas class="sparks" data-sparks="{[b for b, _ in EN.HERO_SLIDES].index("industrial")}" aria-hidden="true"></canvas>
-  <div class="wrap hero__in">
+{sparks}  <div class="wrap hero__in">
     <div class="hero__copy">
       <p class="eyebrow eyebrow--light intro" style="--i:0">{P.t("hero_eyebrow")}</p>
       <h1 class="display">{lines(P.t("hero_lines"), True)}</h1>
@@ -600,7 +605,7 @@ def build_home(lang):
     <div class="hero__caps intro" style="--i:5">{caps}</div>
   </div>
   <div class="wrap hero__nav intro" style="--i:6">
-    <div class="hero__tabs" role="group" aria-label="{E(P.t("slideshow"))}">{tabs}</div>
+    <div class="hero__tabs" style="--count:{len(EN.HERO_SLIDES)}" role="group" aria-label="{E(P.t("slideshow"))}">{tabs}</div>
   </div>
 </section>
 
@@ -621,10 +626,10 @@ def build_home(lang):
         <div class="about__word reveal"><span lang="fa">{P.t("word_big")}</span><p>{P.t("word_def")}</p></div>
       </div>
     </div>
-    <ul class="pillars">{pillars}</ul>
+    <ul class="pillars" style="--count:{min(len(d.pillars), 4)}">{pillars}</ul>
     <div class="kpis reveal">
       <p class="kpis__label">{P.t("glance_label")}</p>
-      <ul class="kpis__list">{stats}</ul>
+      <ul class="kpis__list" style="--count:{len(d.stats)}">{stats}</ul>
     </div>
   </div>
 </section>
@@ -639,7 +644,7 @@ def build_home(lang):
     </div>
     <div class="biz__track" data-biz-track>
       <div class="biz__stage">
-        <div class="vchain reveal" role="tablist" aria-label="{E(P.t("biz_areas"))}" data-tabs>{"".join(steps)}<span class="vchain__pulse" aria-hidden="true"></span></div>
+        <div class="vchain reveal" style="--n:{len(d.businesses)}" role="tablist" aria-label="{E(P.t("biz_areas"))}" data-tabs>{"".join(steps)}<span class="vchain__pulse" aria-hidden="true"></span></div>
         <div class="biz__panels">{"".join(panels)}</div>
       </div>
     </div>
@@ -822,7 +827,7 @@ def build_company(lang, i, slug):
   <h3>{E(t)}</h3><p>{E(desc)}</p>
 </li>""" for k, (ic, t, desc) in enumerate(c["activities"]))
     gallery = "".join(f"""<figure class="gal__item reveal" style="--d:{k}">
-  <img src="{P.img("hero/" + n + ".webp")}" alt="" loading="lazy"><figcaption>{E(d.panels[n])}</figcaption></figure>"""
+  <img src="{P.img(EN.GALLERY_IMG[n])}" alt="" loading="lazy"><figcaption>{E(d.panels[n])}</figcaption></figure>"""
                       for k, n in enumerate(c["panels"]))
 
     sub = [(P.t("overview"), "#overview"), (P.t("capabilities"), "#capabilities"), (P.t("value_chain"), "#chain")]
@@ -912,7 +917,7 @@ def build_company(lang, i, slug):
 <section class="section caps" id="capabilities">
   <div class="wrap">
     <div class="sechead"><div><p class="eyebrow reveal">{P.t("capabilities")}</p><h2 class="reveal">{P.h("what_we_do")}</h2></div></div>
-    <ol class="pillars pillars--4">{caps}</ol>
+    <ol class="pillars pillars--4" style="--count:{min(len(c["activities"]), 4)}">{caps}</ol>
   </div>
 </section>
 
@@ -927,7 +932,7 @@ def build_company(lang, i, slug):
   <div class="wrap">
     <div class="sechead"><div><p class="eyebrow reveal">{P.t("position")}</p><h2 class="reveal">{P.h("chain_h2")}</h2></div>
     <p class="sechead__aside reveal">{E(P.t("chain_aside", name=c["name"]))}</p></div>
-    <ol class="vchain vchain--static reveal">{chain_static(P, c)}</ol>
+    <ol class="vchain vchain--static reveal" style="--n:{len(d.businesses)}">{chain_static(P, c)}</ol>
   </div>
 </section>
 
@@ -1001,6 +1006,14 @@ if __name__ == "__main__":
         write(f"{pre}index.html", build_home(lang))
         for i, c in enumerate(EN.COMPANIES):
             write(f"{pre}companies/{c['slug']}.html", build_company(lang, i, c["slug"]))
+    # pages of companies that were removed from the content
+    for pre in ("", "fa/"):
+        folder = os.path.join(ROOT, pre, "companies")
+        keep = {c["slug"] + ".html" for c in EN.COMPANIES}
+        for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+            if name.endswith(".html") and name not in keep:
+                os.remove(os.path.join(folder, name))
+                print("removed", pre + "companies/" + name)
     write("404.html", build_404())
     pages = [""] + [f"companies/{c['slug']}.html" for c in EN.COMPANIES]
     urls = "".join(
@@ -1010,4 +1023,9 @@ if __name__ == "__main__":
         for pre in ("", "fa/") for u in pages)
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
           'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + urls + "</urlset>\n")
-    write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE['url']}/sitemap.xml\n")
+    write("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: {SITE['url']}/sitemap.xml\n")
+    # What the admin page needs to know about the build: icons and map provinces.
+    write("admin/meta.json", json.dumps({
+        "icons": {k: v for k, v in ICONS.items()},
+        "provinces": sorted(p["name"] for p in MAP["provinces"]),
+    }, ensure_ascii=False))
