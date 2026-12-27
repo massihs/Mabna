@@ -262,7 +262,7 @@ def header(P, home):
     chev = icon("chev", "ico nav__chev")
     big = ([(P.t("about"), "#about"), (P.t("biz_areas"), "#businesses"), (P.t("companies"), "#companies")]
            + nav_tail(P) + [(P.t("contact"), "#contact")])
-    big_html = "".join(f'<li style="--i:{i}"><a href="{h}{a}"><span>{P.nn(i + 1)}</span>{n}</a></li>'
+    big_html = "".join(f'<li style="--i:{i}"><a href="{h}{a}">{n}{icon("arrow-r", "ico menu__go")}</a></li>'
                        for i, (n, a) in enumerate(big))
     mcos = "".join(f'<li><a href="{P.co(c["slug"])}">{E(c["name"])}</a></li>' for c in d.companies)
     return f"""
@@ -509,7 +509,7 @@ def build_home(lang):
         for i, (bid, img) in enumerate(EN.HERO_SLIDES))
     tabs = "".join(
         f'<button type="button" class="hero__tab{" is-active" if i == 0 else ""}" data-slide-to="{i}" aria-pressed="{"true" if i == 0 else "false"}">'
-        f'<span class="hero__prog"><i></i></span><span class="hero__tabn">{P.nn(i + 1)}</span><span class="hero__tabl">{E(d.business[bid]["name"])}</span></button>'
+        f'<span class="hero__prog"><i></i></span><span class="hero__tabl">{E(d.business[bid]["name"])}</span></button>'
         for i, (bid, img) in enumerate(EN.HERO_SLIDES))
     caps = "".join(
         f'<a class="hero__cap{" is-active" if i == 0 else ""}" href="#biz-{bid}" data-cap><span class="hero__capk">{icon(BUSINESS_ICON[bid])}{E(d.business[bid]["verb"])}</span>'
