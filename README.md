@@ -24,9 +24,26 @@ thème clair / sombre / automatique, menus déroulants, responsive avec images r
 les téléphones, accessibilité (clavier, `prefers-reduced-motion`), SEO (`hreflang`, Open Graph, JSON-LD,
 `sitemap.xml` bilingue, `robots.txt`), page `404.html`.
 
+## Identité visuelle
+
+- **Emblème** : une pyramide en trois strates (la « base », sens du mot مبنا) au sommet laiton, avec une
+  porte en arc persan découpée à sa base. Dessiné en SVG dans `tools/brand.py` (`EMBLEM_APEX`, `EMBLEM_BODY`).
+  Fichiers générés dans `assets/img/brand/` : `logo.svg`, `logo-light.svg`, `logo.png`, `favicon.svg`,
+  `favicon-32.png`, `apple-touch-icon.png`, ainsi que l'image de partage `assets/img/og-image.jpg`.
+  L'ancien logo `assets/img/logos/mabna-mark.png` est conservé mais n'est plus utilisé.
+- **Couleurs** : bleu nuit encre (`#0c1a30`), laiton (`#8a6328` pour le texte, `#b38a4d`, `#c9a467`,
+  champagne `#dcc398`), fonds ivoire (`#fbf9f4`, `#f4f0e7`). Couleurs des métiers : ambre (énergie),
+  terre cuite (production), turquoise persan (investissement), sable (mines). Contrastes conformes WCAG AA.
+- **Typographies** (Google Fonts) : *Newsreader* (titres, italique pour les mots mis en valeur) et *Geist*
+  (texte, interface) en anglais ; *Markazi Text* (titres) et *Vazirmatn* (texte) en persan.
+- **Motif** : étoile à huit branches et croix (khatam), utilisé en filigrane (bandeaux sombres, pied de page,
+  cartes) et en ornement des sur-titres.
+- **Icônes** : jeu sur mesure, trait fin, deux tons (le détail en laiton), dans `tools/brand.py` (`ICONS`).
+- Mise en valeur d'un titre : entourer les mots d'astérisques dans `i18n.py` (`*one value chain.*`).
+
 ## Version persane
 
-- Pages générées dans `fa/` avec `lang="fa"` et `dir="rtl"`, police Vazirmatn, chiffres persans,
+- Pages générées dans `fa/` avec `lang="fa"` et `dir="rtl"`, polices Markazi Text et Vazirmatn, chiffres persans,
   année du calendrier persan dans le pied de page.
 - Mise en page en miroir grâce aux propriétés CSS logiques (flèches, menus, carte, tiroir, diaporama).
 - Typographie : lettres persanes (ی ک), demi-espaces (می‌شود، شرکت‌ها), « هٔ » pour l'ezafe,
@@ -46,6 +63,9 @@ tools/content.py                         contenu anglais (textes, sociétés, pr
 tools/content_fa.py                      contenu persan (mêmes clés)
 tools/i18n.py                            textes d'interface EN / FA
 tools/build.py                           génère toutes les pages
+tools/brand.py                           emblème, icônes, motif (SVG)
+tools/make_brand.py                      génère logos, favicons et image de partage (assets/img/brand/)
+tools/render_brand.js                    rendu PNG/JPG des logos (Node + Playwright)
 tools/make_mobile.py                     génère les recadrages portrait de assets/img/m/
 tools/map_data.json                      tracés de la carte (Natural Earth, domaine public)
 tools/make_map.py                        régénère map_data.json
@@ -57,9 +77,13 @@ tools/process_images.py                  extraction + super-résolution (EDSR) d
 ```bash
 python3 tools/build.py        # après toute modification de content.py, content_fa.py ou i18n.py
 python3 tools/make_mobile.py  # si une image de assets/img/business/ change
+python3 tools/make_brand.py   # si l'emblème change (nécessite Node et Playwright)
 ```
 
 ## Avant la mise en ligne
+
+- **Logo** : l'emblème et le logotype sont une proposition. Les faire valider par la direction
+  (ou les remplacer par le logo officiel dans `tools/brand.py`, puis relancer `make_brand.py`).
 
 - **Images** : extraites des captures d'écran puis agrandies par super-résolution. Pour un rendu optimal,
   remplacer les fichiers de `assets/img/` par les originaux haute définition (mêmes noms, format WebP),

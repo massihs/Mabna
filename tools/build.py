@@ -26,41 +26,8 @@ E = html.escape
 FA_DIGITS = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
 LANGS = ("en", "fa")
 
-# ------------------------------------------------------------------ icons
-ICONS = {
-    "arrow-r": '<path d="M5 12h14M13 6l6 6-6 6"/>',
-    "arrow-l": '<path d="M19 12H5M11 6l-6 6 6 6"/>',
-    "arrow-ur": '<path d="M7 17L17 7M8 7h9v9"/>',
-    "chev": '<path d="M6 9l6 6 6-6"/>',
-    "chev-r": '<path d="M9 6l6 6-6 6"/>',
-    "plus": '<path d="M12 5v14M5 12h14"/>',
-    "pin": '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
-    "ship": '<path d="M3 16l2.5 5h13L21 16M5 16V9h14v7M9 9V5h6v4M12 2v3"/>',
-    "layers": '<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 17l9 5 9-5"/>',
-    "bolt": '<path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>',
-    "check": '<path d="M20 6L9 17l-5-5"/>',
-    "factory": '<path d="M3 21V10l6 4v-4l6 4V4h6v17H3z"/><path d="M7 17h2M12 17h2M17 17h1"/>',
-    "circle": '<circle cx="12" cy="12" r="9"/><path d="M8.5 9.5a4 4 0 0 1 4-3"/>',
-    "tool": '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4 2.5-2.5z"/>',
-    "mountain": '<path d="M2 20l7-12 4 6 3-4 6 10H2z"/>',
-    "sun": '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
-    "people": '<circle cx="9" cy="7" r="4"/><path d="M2 21v-1a7 7 0 0 1 14 0v1M16 3.5a4 4 0 0 1 0 7M22 21v-1a7 7 0 0 0-4-6.3"/>',
-    "atom": '<circle cx="12" cy="12" r="1.5"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/>',
-    "flask": '<path d="M9 3h6M10 3v6L4.2 19a1.5 1.5 0 0 0 1.3 2h13a1.5 1.5 0 0 0 1.3-2L14 9V3M7 15h10"/>',
-    "arrow": '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
-    "flame": '<path d="M12 22a7 7 0 0 0 7-7c0-4-3-6-4-9-1 2-2 3-4 3 0-2-1-4-2-6-1 4-4 7-4 12a7 7 0 0 0 7 7z"/>',
-    "leaf": '<path d="M5 21c0-9 6-15 16-16-1 10-7 16-16 16z"/><path d="M5 21l8-8"/>',
-    "cap": '<path d="M2 9l10-5 10 5-10 5L2 9z"/><path d="M6 11v5c3 2 9 2 12 0v-5M22 9v6"/>',
-    "mail": '<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 7l9 6 9-6"/>',
-    "globe": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
-    "link": '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
-    "clock": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-    "shield": '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/>',
-    "briefcase": '<rect x="3" y="7" width="18" height="13" rx="1.5"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',
-    "chart": '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
-    "box": '<path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
-}
-DIRECTIONAL = {"arrow-r", "arrow-l", "arrow-ur", "chev-r"}  # mirrored on right-to-left pages
+# ------------------------------------------------------------------ icons and brand
+from brand import BUSINESS_ICON, DIRECTIONAL, ICONS, emblem  # noqa: E402
 
 
 def icon(name, cls="ico"):
@@ -73,8 +40,20 @@ ARROW = icon("arrow-r")
 FETCH_HIGH = ' fetchpriority="high"'
 
 
-def lines(parts):
-    return "".join(f'<span class="line"><span style="--i:{i}">{p}</span></span>' for i, p in enumerate(parts))
+def em(text):
+    """Headline with its emphasised part: *words* become <em>words</em>."""
+    out, on = [], False
+    for k, part in enumerate(text.split("*")):
+        if k:
+            out.append("<em>" if not on else "</em>")
+            on = not on
+        out.append(part)
+    return "".join(out)
+
+
+def lines(parts, em_last=False):
+    return "".join(f'<span class="line{" line--em" if em_last and i == len(parts) - 1 else ""}"><span style="--i:{i}">{p}</span></span>'
+                   for i, p in enumerate(parts))
 
 
 def proj(lat, lon):
@@ -131,6 +110,10 @@ class Page:
     def t(self, key, **kw):
         s = self.ui[key]
         return s.format(**kw) if kw else s
+
+    def h(self, key, **kw):
+        """Headline text with its emphasis marked up."""
+        return em(self.t(key, **kw))
 
     def n(self, x):
         s = str(x)
@@ -192,8 +175,15 @@ def local_year(lang):
 
 
 # ------------------------------------------------------------------ chrome
-FONTS = ("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600"
-         "&family=Inter:wght@400;500;600&family=Vazirmatn:wght@400;500;600;700;800&display=swap")
+FONTS = {
+    "en": ["https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500"
+           "&family=Geist:wght@400..600&display=swap",
+           # the only Persian on English pages: the language switch and the word mabna
+           "https://fonts.googleapis.com/css2?family=Vazirmatn:wght@500&family=Markazi+Text:wght@700"
+           "&text=%D9%81%D8%A7%D8%B1%D8%B3%DB%8C%D9%85%D8%A8%D9%86%D8%A7%D9%8E&display=swap"],
+    "fa": ["https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400..800&family=Markazi+Text:wght@500..700"
+           "&family=Geist:wght@400..600&display=swap"],
+}
 
 
 def head(P, title, desc, extra="", alternates=True):
@@ -203,6 +193,7 @@ def head(P, title, desc, extra="", alternates=True):
     alt = (f'<link rel="alternate" hreflang="en" href="{url_en}">\n<link rel="alternate" hreflang="fa" href="{url_fa}">\n'
            f'<link rel="alternate" hreflang="x-default" href="{url_en}">\n') if alternates else ""
     js = dict(P.ui["js"], lang=P.lang)
+    fonts = "\n".join(f'<link rel="stylesheet" href="{u}">' for u in FONTS[P.lang])
     return f"""<!doctype html>
 <html lang="{P.lang}" dir="{"rtl" if P.rtl else "ltr"}" data-theme="light">
 <head>
@@ -219,11 +210,13 @@ def head(P, title, desc, extra="", alternates=True):
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{SITE["url"]}/assets/img/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0b1e33">
-<link rel="icon" type="image/png" href="{P.img("logos/mabna-mark.png")}">
+<meta name="theme-color" content="#0c1a30">
+<link rel="icon" href="{P.img("brand/favicon.svg")}" type="image/svg+xml">
+<link rel="icon" href="{P.img("brand/favicon-32.png")}" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="{P.img("brand/apple-touch-icon.png")}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="{FONTS}">
+{fonts}
 <link rel="stylesheet" href="{P.base}assets/css/style.css">
 <script>document.documentElement.classList.add('js');try{{var t=localStorage.getItem('mabna-theme');if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script>
 <script type="application/json" id="i18n">{json.dumps(js, ensure_ascii=False)}</script>
@@ -234,7 +227,7 @@ def head(P, title, desc, extra="", alternates=True):
 
 def brand(P, cls="brand"):
     return f"""<a class="{cls}" href="{P.home()}" aria-label="{E(P.t("home_aria"))}">
-      <img src="{P.img("logos/mabna-mark.png")}" alt="" width="36" height="32" class="brand__mark">
+      {emblem("brand__mark")}
       <span class="brand__word">{P.t("brand_1")}<small>{P.t("brand_2")}</small></span>
     </a>"""
 
@@ -259,7 +252,7 @@ def quick_links(P, h):
 def header(P, home):
     h = "" if home else P.home()
     d = P.d
-    biz = "".join(f"""<li><a href="{h}#biz-{b["id"]}"><span class="mega__n">{P.nn(i + 1)}</span>
+    biz = "".join(f"""<li><a href="{h}#biz-{b["id"]}"><span class="mega__n">{icon(BUSINESS_ICON[b["id"]])}</span>
       <span><b>{E(b["name"])}</b><small>{E(b["title"])}</small></span></a></li>""" for i, b in enumerate(d.businesses))
     cos = "".join(f"""<li><a href="{P.co(c["slug"])}">{P.logo(c)}
       <span><b>{E(c["name"])}</b><small>{E(P.areas_of(c))}</small></span></a></li>""" for c in d.companies)
@@ -304,7 +297,7 @@ def header(P, home):
           <div class="mega__in">
             <div class="mega__intro">
               <p class="eyebrow">{P.t("portfolio")}</p>
-              <p class="mega__title">{P.t("seven_one")}</p>
+              <p class="mega__title">{P.h("seven_one")}</p>
               <a class="link" href="{h}#companies">{P.t("all_companies")} {ARROW}</a>
             </div>
             <ul class="mega__cos">{cos}</ul>
@@ -371,10 +364,11 @@ def footer(P, products=True):
 <script type="application/json" id="product-data">{json.dumps(pdata, ensure_ascii=False)}</script>""" if products else ""
     return f"""</main>
 <footer class="ftr">
+  <div class="ftr__art" aria-hidden="true">{emblem("ftr__emblem")}</div>
   <div class="wrap">
     <div class="ftr__top">
       {brand(P, "brand brand--ftr")}
-      <p class="ftr__claim">{P.t("claim")}</p>
+      <p class="ftr__claim">{P.h("claim")}</p>
       <a class="btn btn--accent" href="{P.home("#contact")}">{P.t("contact_us")} {ARROW}</a>
     </div>
     <div class="ftr__grid">
@@ -495,7 +489,7 @@ def project_row(P, p):
 
 
 def chain_static(P, c):
-    return "".join(f"""<li class="{"is-on" if b["id"] in c["areas"] else ""}"><span class="vchain__dot"></span><span class="vchain__n">{P.nn(k + 1)}</span><span class="vchain__verb">{E(b["verb"])}</span><span class="vchain__name">{E(b["name"])}</span></li>"""
+    return "".join(f"""<li class="{"is-on" if b["id"] in c["areas"] else ""}"><span class="vchain__dot">{icon(BUSINESS_ICON[b["id"]])}</span><span class="vchain__n">{P.nn(k + 1)}</span><span class="vchain__verb">{E(b["verb"])}</span><span class="vchain__name">{E(b["name"])}</span></li>"""
                    for k, b in enumerate(P.d.businesses))
 
 
@@ -512,7 +506,7 @@ def build_home(lang):
         f'<span class="hero__prog"><i></i></span><span class="hero__tabn">{P.nn(i + 1)}</span><span class="hero__tabl">{E(d.business[bid]["name"])}</span></button>'
         for i, (bid, img) in enumerate(EN.HERO_SLIDES))
     caps = "".join(
-        f'<a class="hero__cap{" is-active" if i == 0 else ""}" href="#biz-{bid}" data-cap><span>{E(d.business[bid]["verb"])}</span>'
+        f'<a class="hero__cap{" is-active" if i == 0 else ""}" href="#biz-{bid}" data-cap><span class="hero__capk">{icon(BUSINESS_ICON[bid])}{E(d.business[bid]["verb"])}</span>'
         f'<b>{E(d.business[bid]["title"])}</b><i>{P.t("learn_more")} {ARROW}</i></a>'
         for i, (bid, img) in enumerate(EN.HERO_SLIDES))
 
@@ -527,14 +521,14 @@ def build_home(lang):
     for i, b in enumerate(d.businesses):
         on = i == 0
         steps.append(f"""<button type="button" class="vchain__step{" is-active" if on else ""}" role="tab" id="tab-{b["id"]}" aria-controls="biz-{b["id"]}" aria-selected="{"true" if on else "false"}" tabindex="{0 if on else -1}" data-tab="{b["id"]}" style="--k:{i}">
-  <span class="vchain__dot"></span><span class="vchain__n">{P.nn(i + 1)}</span><span class="vchain__verb">{E(b["verb"])}</span><span class="vchain__name">{E(b["name"])}</span>
+  <span class="vchain__dot">{icon(BUSINESS_ICON[b["id"]])}</span><span class="vchain__n">{P.nn(i + 1)}</span><span class="vchain__verb">{E(b["verb"])}</span><span class="vchain__name">{E(b["name"])}</span>
 </button>""")
         cos = [c for c in d.companies if b["id"] in c["areas"]]
         co_links = "".join(f'<li><a href="{P.co(c["slug"])}">{P.logo(c)}<span>{E(c["name"])}</span>{icon("arrow-r")}</a></li>' for c in cos)
         panels.append(f"""<article class="bpanel{" is-active" if on else ""}" id="biz-{b["id"]}" role="tabpanel" aria-labelledby="tab-{b["id"]}" data-panel="{b["id"]}">
   <div class="bpanel__img"><img src="{P.img(b["img"])}" alt="" loading="lazy"><span class="bpanel__num">{P.nn(i + 1)}</span></div>
   <div class="bpanel__body">
-    <p class="eyebrow">{E(b["verb"])}</p>
+    <div class="bpanel__head"><span class="ibox">{icon(BUSINESS_ICON[b["id"]])}</span><p class="eyebrow">{E(b["verb"])}</p></div>
     <h3>{E(b["name"])}</h3>
     <p class="bpanel__title">{E(b["title"])}</p>
     <p class="bpanel__text">{E(b["text"])}</p>
@@ -575,7 +569,7 @@ def build_home(lang):
     jsonld = {
         "@context": "https://schema.org", "@type": "Organization", "name": P.t("holding"),
         "alternateName": UI["fa" if lang == "en" else "en"]["holding"], "inLanguage": lang,
-        "url": SITE["url"], "logo": SITE["url"] + "/assets/img/logos/mabna-mark.png", "email": SITE["email"],
+        "url": SITE["url"], "logo": SITE["url"] + "/assets/img/brand/logo.png", "email": SITE["email"],
         "subOrganization": [{"@type": "Organization", "name": c["name"],
                              "url": f'{SITE["url"]}/{P.pre}companies/{c["slug"]}.html'} for c in d.companies],
     }
@@ -587,7 +581,7 @@ def build_home(lang):
   <div class="wrap hero__in">
     <div class="hero__copy">
       <p class="eyebrow eyebrow--light intro" style="--i:0">{P.t("hero_eyebrow")}</p>
-      <h1 class="display">{lines(P.t("hero_lines"))}</h1>
+      <h1 class="display">{lines(P.t("hero_lines"), True)}</h1>
       <p class="hero__lead intro" style="--i:3">{P.t("hero_lead")}</p>
       <div class="hero__cta intro" style="--i:4">
         <a class="btn btn--accent" href="#about">{P.t("discover")} {ARROW}</a>
@@ -606,7 +600,7 @@ def build_home(lang):
     <div class="about__grid">
       <div>
         <p class="eyebrow reveal">{P.t("about_mabna")}</p>
-        <h2 class="reveal">{P.t("about_h2")}</h2>
+        <h2 class="reveal">{P.h("about_h2")}</h2>
       </div>
       <div class="about__body">
         <p class="lead reveal">{P.t("about_lead")}</p>
@@ -625,7 +619,7 @@ def build_home(lang):
 <section class="section biz" id="businesses">
   <div class="wrap">
     <div class="sechead">
-      <div><p class="eyebrow reveal">{P.t("biz_areas")}</p><h2 class="reveal">{P.t("biz_h2")}</h2></div>
+      <div><p class="eyebrow reveal">{P.t("biz_areas")}</p><h2 class="reveal">{P.h("biz_h2")}</h2></div>
       <p class="sechead__aside reveal">{P.t("biz_aside")}</p>
     </div>
     <div class="vchain reveal" role="tablist" aria-label="{E(P.t("biz_areas"))}" data-tabs>{"".join(steps)}</div>
@@ -636,14 +630,14 @@ def build_home(lang):
 <section class="section cos" id="companies">
   <div class="wrap">
     <div class="sechead">
-      <div><p class="eyebrow reveal">{P.t("our_companies")}</p><h2 class="reveal">{P.t("cos_h2")}</h2></div>
+      <div><p class="eyebrow reveal">{P.t("our_companies")}</p><h2 class="reveal">{P.h("cos_h2")}</h2></div>
       <p class="sechead__aside reveal">{P.t("cos_aside")}</p>
     </div>
     <ul class="cgrid">
       {cards}
       <li class="reveal" style="--d:3"><a class="ccard ccard--cta" href="#contact" data-topic="partnerships">
         <span class="eyebrow eyebrow--light">{P.t("partnerships")}</span>
-        <span class="ccard__name">{P.t("cta_h")}</span>
+        <span class="ccard__name">{P.h("cta_h")}</span>
         <span class="ccard__tag">{P.t("cta_p")}</span>
         <span class="link link--light">{P.t("get_in_touch")} {ARROW}</span>
       </a></li>
@@ -656,7 +650,7 @@ def build_home(lang):
   <div class="wrap feature__in">
     <div class="feature__card reveal">
       <p class="eyebrow eyebrow--light">{P.t("featured")}</p>
-      <h2>{P.t("feat_h2")}</h2>
+      <h2>{P.h("feat_h2")}</h2>
       <p>{P.t("feat_p")}</p>
       <dl class="feature__facts">
         <div><dt>{P.t("location")}</dt><dd>{P.t("feat_loc")}</dd></div>
@@ -671,7 +665,7 @@ def build_home(lang):
 <section class="section atlas night" id="projects">
   <div class="wrap">
     <div class="sechead">
-      <div><p class="eyebrow eyebrow--light reveal">{P.t("atlas")}</p><h2 class="reveal">{P.t("where_h2")}</h2></div>
+      <div><p class="eyebrow eyebrow--light reveal">{P.t("atlas")}</p><h2 class="reveal">{P.h("where_h2")}</h2></div>
       <ul class="atlas__kpis reveal">
         <li><b>{P.n(n_proj)}</b><span>{P.t("k_projects")}</span></li>
         <li><b>{P.n(n_sites)}</b><span>{P.t("k_sites")}</span></li>
@@ -705,7 +699,7 @@ def build_home(lang):
     <div class="split__media reveal"><img src="{P.img("business/industrial-wide.webp")}" alt="{E(P.t("innov_alt"))}" loading="lazy"></div>
     <div class="split__copy">
       <p class="eyebrow reveal">{P.t("innov")}</p>
-      <h2 class="reveal">{P.t("innov_h2")}</h2>
+      <h2 class="reveal">{P.h("innov_h2")}</h2>
       <p class="reveal">{P.t("innov_p")}</p>
       <ul class="ticks">
         <li class="reveal"><span class="ibox">{icon("factory")}</span><span>{P.t("tick1")}</span></li>
@@ -723,7 +717,7 @@ def build_home(lang):
 <section class="section products" id="products">
   <div class="wrap">
     <div class="sechead">
-      <div><p class="eyebrow reveal">{P.t("products")}</p><h2 class="reveal">{P.t("prod_h2")}</h2></div>
+      <div><p class="eyebrow reveal">{P.t("products")}</p><h2 class="reveal">{P.h("prod_h2")}</h2></div>
       <p class="sechead__aside reveal">{P.t("prod_aside")}</p>
     </div>
     <div class="tabs reveal" role="group" aria-label="{E(P.t("filter_products"))}"><button type="button" class="tab is-active" data-family="all">{P.t("all_products")}</button>{fam_tabs}</div>
@@ -739,7 +733,7 @@ def build_home(lang):
     </div>
     <div class="resp__copy">
       <p class="eyebrow reveal">{P.t("sustainability")}</p>
-      <h2 class="reveal">{P.t("resp_h2")}</h2>
+      <h2 class="reveal">{P.h("resp_h2")}</h2>
       <p class="reveal">{P.t("resp_p")}</p>
       <ul class="resp__list">
         <li class="reveal"><span class="ibox">{icon("cap")}</span><div><h3>{P.t("edu")}</h3><p>{P.t("edu_p")}</p></div></li>
@@ -754,7 +748,7 @@ def build_home(lang):
   <div class="wrap contact__in">
     <div class="contact__copy">
       <p class="eyebrow reveal">{P.t("contact")}</p>
-      <h2 class="reveal">{P.t("contact_h2")}</h2>
+      <h2 class="reveal">{P.h("contact_h2")}</h2>
       <p class="reveal">{P.t("contact_p")}</p>
       <ul class="contact__cards reveal">{ccards}</ul>
     </div>
@@ -898,7 +892,7 @@ def build_company(lang, i, slug):
 
 <section class="section caps" id="capabilities">
   <div class="wrap">
-    <div class="sechead"><div><p class="eyebrow reveal">{P.t("capabilities")}</p><h2 class="reveal">{P.t("what_we_do")}</h2></div></div>
+    <div class="sechead"><div><p class="eyebrow reveal">{P.t("capabilities")}</p><h2 class="reveal">{P.h("what_we_do")}</h2></div></div>
     <ol class="pillars pillars--4">{caps}</ol>
   </div>
 </section>
@@ -912,7 +906,7 @@ def build_company(lang, i, slug):
 
 <section class="section cchain" id="chain">
   <div class="wrap">
-    <div class="sechead"><div><p class="eyebrow reveal">{P.t("position")}</p><h2 class="reveal">{P.t("chain_h2")}</h2></div>
+    <div class="sechead"><div><p class="eyebrow reveal">{P.t("position")}</p><h2 class="reveal">{P.h("chain_h2")}</h2></div>
     <p class="sechead__aside reveal">{E(P.t("chain_aside", name=c["name"]))}</p></div>
     <ol class="vchain vchain--static reveal">{chain_static(P, c)}</ol>
   </div>
@@ -958,7 +952,7 @@ def build_404():
   <canvas class="topo" data-topo aria-hidden="true"></canvas>
   <div class="wrap nf__in">
     <p class="eyebrow eyebrow--light">Error 404</p>
-    <h1 class="display">{lines(P.t("nf_lines"))}</h1>
+    <h1 class="display">{lines(P.t("nf_lines"), True)}</h1>
     <p class="hero__lead intro" style="--i:3">{P.t("nf_p")}</p>
     <p class="hero__lead nf__fa intro" style="--i:3" lang="fa" dir="rtl">{fa["nf_p"]}</p>
     <div class="hero__cta intro" style="--i:4">
@@ -967,7 +961,9 @@ def build_404():
     </div>
   </div>
 </section>"""
-    return (head(P, "Page not found | MABNA Holding", "Page not found.", alternates=False)
+    fa_font = ('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400..500'
+               '&display=swap">\n')
+    return (head(P, "Page not found | MABNA Holding", "Page not found.", fa_font, alternates=False)
             + header(P, False) + body + footer(P, False))
 
 

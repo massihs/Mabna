@@ -62,7 +62,7 @@ BUSINESSES = [
     {
         "id": "industrial", "verb": "Transform", "name": "Industrial Production",
         "title": "Raw materials, made useful.",
-        "text": "Steelmaking, grinding media and refractory minerals: the group's plants turn raw "
+        "text": "Steelmaking, grinding media and refractory minerals: the group’s plants turn raw "
                 "materials into products that other industries run on, with quality controlled from "
                 "feed to finished goods.",
         "img": "business/industrial.webp",
@@ -84,7 +84,7 @@ BUSINESSES = [
     {
         "id": "trading", "verb": "Deliver", "name": "Mineral & Metal Trading",
         "title": "From our plants to your yard.",
-        "text": "A trading platform that connects the group's output, and that of partner producers, "
+        "text": "A trading platform that connects the group’s output, and that of partner producers, "
                 "with customers at home and abroad, backed by inspection, documentation and logistics.",
         "img": "business/trading.webp",
     },
@@ -121,7 +121,7 @@ PRODUCTS = [
     {"id": "steel-balls", "name": "Steel Grinding Balls", "family": "iron", "company": "mabna-foolad-parsian",
      "form": "Forged / cast balls, range of diameters",
      "text": "Grinding media engineered for wear resistance and impact toughness, the two factors "
-             "that set a mill's cost per tonne.",
+             "that set a mill’s cost per tonne.",
      "uses": ["Mineral processing", "Cement mills", "Power plants"]},
     {"id": "copper-cathode", "name": "Copper Cathode", "family": "copper", "company": "mabna-foolad-asia",
      "form": "Electrolytic cathode sheets",
@@ -193,11 +193,11 @@ PROJECTS = [
      "text": "Processing plant for refractory raw materials and foundry minerals."},
     {"id": "fahraj", "name": "Fahraj Iron Mine", "site": "fahraj", "area": "mining",
      "company": None, "img": "business/mining.webp",
-     "text": "Iron ore extraction supplying the group's steel value chain."},
+     "text": "Iron ore extraction supplying the group’s steel value chain."},
 ]
 
 # VERIFY: scopes, focus and product mapping are proposals based on each
-# company's name, business area and the projects it is associated with.
+# company’s name, business area and the projects it is associated with.
 COMPANIES = [
     {
         "slug": "mabna-foolad-asia",
@@ -206,7 +206,7 @@ COMPANIES = [
         "region": "Iran & regional markets",
         "cover": "business/trading.webp",
         "tagline": "Steel and raw materials, traded with the reach of a group.",
-        "lead": "Trading in metals is about trust as much as tonnage. We turn the group's production into dependable supply.",
+        "lead": "Trading in metals is about trust as much as tonnage. We turn the group’s production into dependable supply.",
         "intro": "Mabna Foolad Asia is the trading arm of MABNA Holding. It connects producers and "
                  "industrial buyers of iron, steel and copper products at home and abroad.",
         "about": [
@@ -223,7 +223,7 @@ COMPANIES = [
             ("bolt", "Copper", "Cathode and concentrate sourcing and sales."),
             ("check", "Assurance", "Logistics, inspection and export documentation."),
         ],
-        "quote": "From the mine gate to the customer's yard, every shipment carries the group's name.",
+        "quote": "From the mine gate to the customer’s yard, every shipment carries the group’s name.",
         "panels": ["trade-port", "molten-steel", "mining-pit"],
     },
     {
@@ -239,8 +239,8 @@ COMPANIES = [
         "about": [
             "The company combines production know-how with an understanding of how its products "
             "perform in the field. Grinding balls, for example, are specified around wear rate and "
-            "impact toughness, because that is what determines a mill's cost per tonne.",
-            "Working alongside the group's mining and trading companies, Mabna Foolad Parsian "
+            "impact toughness, because that is what determines a mill’s cost per tonne.",
+            "Working alongside the group’s mining and trading companies, Mabna Foolad Parsian "
             "benefits from secure access to raw materials and a direct route to market.",
         ],
         "activities": [
@@ -260,12 +260,12 @@ COMPANIES = [
         "cover": "business/mining.webp",
         "tagline": "Connecting mineral resources with regional markets.",
         "lead": "Reliable raw materials are the first link of a strong value chain.",
-        "intro": "Mabna Steel Caspian extends the group's reach towards the Caspian region, supplying "
+        "intro": "Mabna Steel Caspian extends the group’s reach towards the Caspian region, supplying "
                  "iron ore and copper raw materials to processors and steelmakers.",
         "about": [
             "Mabna Steel Caspian concentrates on the upstream end of the chain: sourcing concentrate, "
             "organising its transport and matching each grade with the right customer.",
-            "Close cooperation with the group's exploration and mining activities gives the company "
+            "Close cooperation with the group’s exploration and mining activities gives the company "
             "visibility on future volumes and the ability to commit to long-term supply.",
         ],
         "activities": [
@@ -286,14 +286,14 @@ COMPANIES = [
         "cover": "business/energy.webp",
         "tagline": "Steelmaking and solar power, side by side in Tiran.",
         "lead": "We are designing an industrial site where steel and clean energy are made in the same place.",
-        "intro": "Talayeh Afrooz Tirana (T.A.T.CO) develops the group's industrial and energy projects in "
+        "intro": "Talayeh Afrooz Tirana (T.A.T.CO) develops the group’s industrial and energy projects in "
                  "Tiran, Isfahan province: a steelmaking factory and a solar power plant built to work together.",
         "about": [
             "Steelmaking is energy-intensive. By pairing its steel factory with a solar plant on the same "
             "territory, T.A.T.CO is creating an industrial site where part of the electricity it "
             "consumes comes from a clean, local source.",
             "The Tiran site also hosts the knowledge-based pilot run by Ferro Poulad Alborz, making it "
-            "the place where the group's production, energy and innovation meet.",
+            "the place where the group’s production, energy and innovation meet.",
         ],
         "activities": [
             ("factory", "Steelmaking", "Development of the Tirana Steelmaking Factory."),
@@ -338,13 +338,13 @@ COMPANIES = [
         "cover": "business/industrial.webp",
         "tagline": "Proving new process technologies before they scale.",
         "lead": "We take ideas out of the laboratory and test them where steel is actually made.",
-        "intro": "Ferro Poulad Alborz runs the group's knowledge-based pilot in Tiran, where new "
+        "intro": "Ferro Poulad Alborz runs the group’s knowledge-based pilot in Tiran, where new "
                  "metallurgical processes are tested, measured and prepared for industrial scale.",
         "about": [
             "Between a laboratory result and a full-scale plant lies a pilot. Ferro Poulad Alborz builds "
             "and operates pilot lines that show how a process behaves with real raw materials and real "
             "operating constraints.",
-            "Located next to the group's steelmaking and solar projects in Tiran, the pilot benefits "
+            "Located next to the group’s steelmaking and solar projects in Tiran, the pilot benefits "
             "from shared infrastructure and immediate feedback from production teams.",
         ],
         "activities": [
@@ -371,8 +371,8 @@ COMPANIES = [
             "Furnaces, ladles and moulds depend on materials that keep their shape and strength in "
             "extreme heat. Dirgodaz Azar Mahan prepares minerals such as chromite sand and magnesium "
             "carbonate for refractory producers and steel foundries.",
-            "Kerman province is one of Iran's major mineral regions: the plant sits close to its raw "
-            "materials and to the group's mining activities.",
+            "Kerman province is one of Iran’s major mineral regions: the plant sits close to its raw "
+            "materials and to the group’s mining activities.",
         ],
         "activities": [
             ("flame", "Refractory minerals", "Processing of refractory raw materials."),
