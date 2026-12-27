@@ -437,6 +437,8 @@ def map_svg(P, site_ids=None, interactive=True, crop=None, label=None):
     return f"""<svg class="map" viewBox="{' '.join(str(round(v)) for v in vb)}" role="img" aria-label="{E(label or P.t("map_label"))}" preserveAspectRatio="xMidYMid meet">
 <rect class="map__sea-bg" x="-200" y="-200" width="{W + 400}" height="{H + 400}"/>
 <path class="map__nb" d="{MAP["neighbors"]}"/>
+<path class="map__plinth" d="{MAP["iran"]}" transform="translate(0 16)"/>
+<path class="map__plinth map__plinth--2" d="{MAP["iran"]}" transform="translate(0 8)"/>
 <g class="map__prov">{provs}</g>
 <path class="map__iran" d="{MAP["iran"]}"/>
 <g class="map__labels">{labels}{plabels}</g>
@@ -601,6 +603,10 @@ def build_home(lang):
       <div>
         <p class="eyebrow reveal">{P.t("about_mabna")}</p>
         <h2 class="reveal">{P.h("about_h2")}</h2>
+        <figure class="about__visual reveal">
+          <canvas class="mono3d" data-mono3d aria-hidden="true"></canvas>
+          <figcaption>{P.t("drag_3d")}</figcaption>
+        </figure>
       </div>
       <div class="about__body">
         <p class="lead reveal">{P.t("about_lead")}</p>
@@ -950,6 +956,7 @@ def build_404():
     body = f"""
 <section class="nf night">
   <canvas class="topo" data-topo aria-hidden="true"></canvas>
+  <canvas class="mono3d nf__3d" data-mono3d aria-hidden="true"></canvas>
   <div class="wrap nf__in">
     <p class="eyebrow eyebrow--light">Error 404</p>
     <h1 class="display">{lines(P.t("nf_lines"), True)}</h1>

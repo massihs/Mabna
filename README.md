@@ -31,15 +31,32 @@ les téléphones, accessibilité (clavier, `prefers-reduced-motion`), SEO (`href
   Fichiers générés dans `assets/img/brand/` : `logo.svg`, `logo-light.svg`, `logo.png`, `favicon.svg`,
   `favicon-32.png`, `apple-touch-icon.png`, ainsi que l'image de partage `assets/img/og-image.jpg`.
   L'ancien logo `assets/img/logos/mabna-mark.png` est conservé mais n'est plus utilisé.
-- **Couleurs** : bleu nuit encre (`#0c1a30`), laiton (`#8a6328` pour le texte, `#b38a4d`, `#c9a467`,
-  champagne `#dcc398`), fonds ivoire (`#fbf9f4`, `#f4f0e7`). Couleurs des métiers : ambre (énergie),
-  terre cuite (production), turquoise persan (investissement), sable (mines). Contrastes conformes WCAG AA.
+- **Couleurs** : une gamme de dix bleus, du bleu glacier (`#f3f6fb`) au bleu nuit (`#0c1a30`), avec
+  bleu acier (`#4677b0`) et bleu roi (`#234a7a`) ; fonds porcelaine et bleu glacier (`#f7f9fc`, `#edf2f8`) ;
+  sections sombres en dégradés de bleus éclairés d'une lumière froide. Le laiton (`#8a6328` pour le texte,
+  `#b38a4d`, `#c9a467`, champagne `#dcc398`) reste la couleur d'accent. Couleurs des métiers : ambre
+  (énergie), terre cuite (production), turquoise persan (investissement), sable (mines).
+  Contrastes conformes WCAG AA.
 - **Typographies** (Google Fonts) : *Newsreader* (titres, italique pour les mots mis en valeur) et *Geist*
   (texte, interface) en anglais ; *Markazi Text* (titres) et *Vazirmatn* (texte) en persan.
 - **Motif** : étoile à huit branches et croix (khatam), utilisé en filigrane (bandeaux sombres, pied de page,
   cartes) et en ornement des sur-titres.
 - **Icônes** : jeu sur mesure, trait fin, deux tons (le détail en laiton), dans `tools/brand.py` (`ICONS`).
 - Mise en valeur d'un titre : entourer les mots d'astérisques dans `i18n.py` (`*one value chain.*`).
+
+## Effets 3D
+
+- **Emblème en volume** (section « À propos » et page 404) : la pyramide du logo est dessinée en 3D dans un
+  `<canvas>` par `assets/js/main.js` (moteur maison, sans bibliothèque). Les trois strates descendent et
+  s'emboîtent quand la section apparaît, puis l'emblème tourne lentement ; on peut le faire pivoter à la
+  souris ou au doigt.
+- **Cartes inclinables** : piliers, sociétés, produits, contacts et grandes images s'inclinent en suivant la
+  souris, avec un reflet lumineux, une ombre qui se déplace et des éléments intérieurs en profondeur.
+- **Relief** : cadres d'icônes octogonaux biseautés, boutons à reflet, carte de l'Iran posée sur un socle
+  avec des provinces en nuances de bleu, cartes qui se redressent en 3D à l'apparition, photo du bandeau
+  d'accueil qui suit légèrement la souris.
+- Les effets au survol sont réservés aux souris ; tout est désactivé si le visiteur a demandé de réduire
+  les animations (`prefers-reduced-motion`).
 
 ## Version persane
 

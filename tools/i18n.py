@@ -44,6 +44,7 @@ UI = {
         "about_p": "Each of our seven companies has its own expertise and its own customers. Together they share "
                    "resources, know-how and a long-term view, which makes the group stronger than the sum of its parts.",
         "word_big": "مبنا", "word_def": "<b>mabnā</b> · Persian, noun<br>Foundation; the ground on which something is built.",
+        "drag_3d": "Three strata, one foundation. Drag to turn the emblem.",
         "glance_label": "MABNA at a glance",
         "biz_h2": "Five business areas, *one value chain.*",
         "biz_aside": "From exploration to delivery, each area feeds the next. Select a step to discover what we do "
@@ -164,6 +165,7 @@ UI = {
         "about_p": "هر یک از هفت شرکت ما تخصص و مشتریان خود را دارد. این شرکت‌ها منابع، دانش فنی و نگاهی "
                    "بلندمدت را با هم به اشتراک می‌گذارند و همین، گروه را از مجموع اجزایش نیرومندتر می‌کند.",
         "word_big": "مَبنا", "word_def": "<b>مَبنا</b> · اسم<br>پایه و بنیان؛ آنچه بنایی بر آن استوار می‌شود.",
+        "drag_3d": "سه لایه، یک بنیان. برای چرخاندن نشان، آن را بکشید.",
         "glance_label": "مبنا در یک نگاه",
         "biz_h2": "پنج حوزهٔ کسب‌وکار، *یک زنجیرهٔ ارزش.*",
         "biz_aside": "از اکتشاف تا عرضه، هر حوزه پشتوانهٔ حوزهٔ بعدی است. با انتخاب هر مرحله، با فعالیت‌ها و "

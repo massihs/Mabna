@@ -286,6 +286,224 @@
     $$(".reveal").forEach(function (el) { el.classList.add("is-in"); });
   }
 
+  /* ------------------------------------------------------------ 3D emblem: the logo's three strata as a solid */
+  var fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  function hex(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
+  function ramp(stops) {
+    stops = stops.map(function (s) { return [s[0], hex(s[1])]; });
+    return function (v) {
+      v = clamp(v, 0, 1);
+      for (var i = 1; i < stops.length; i++) {
+        if (v <= stops[i][0]) {
+          var a = stops[i - 1], b = stops[i], t = (v - a[0]) / (b[0] - a[0]);
+          return "rgb(" + [0, 1, 2].map(function (k) { return Math.round(a[1][k] + (b[1][k] - a[1][k]) * t); }).join(",") + ")";
+        }
+      }
+      return "rgb(" + stops[stops.length - 1][1].join(",") + ")";
+    };
+  }
+  var BLUE = ramp([[0, "#0a1628"], [0.32, "#14305a"], [0.58, "#24497a"], [0.8, "#3b679f"], [1, "#a3bfe2"]]);
+  var BRASS = ramp([[0, "#3e2a0e"], [0.35, "#8a6328"], [0.7, "#c9a467"], [1, "#f4e4c1"]]);
+  var LIGHT = (function (v) { var n = Math.hypot(v[0], v[1], v[2]); return [v[0] / n, v[1] / n, v[2] / n]; })([-0.5, 0.78, -0.55]);
+  /* strata in logo units (y down, 0 to 100): bottom y, half width at the bottom, top y, half width at the top */
+  var STRATA = [[96, 48, 70.33, 34.61], [62.83, 30.7, 37.17, 17.3], [29.67, 13.39, 4, 0]];
+  /* the pointed arch of the doorway, as in the logo: two arcs of radius 12.5 */
+  var ARCH = (function () {
+    var pts = [[-9, 96], [-9, 85.93]], i, a;
+    for (i = 1; i <= 8; i++) { a = Math.PI + (Math.atan2(-12, -3.5) + 2 * Math.PI - Math.PI) * i / 8; pts.push([3.5 + 12.5 * Math.cos(a), 85.93 + 12.5 * Math.sin(a)]); }
+    for (i = 1; i <= 8; i++) { a = Math.atan2(-12, 3.5) * (1 - i / 8); pts.push([-3.5 + 12.5 * Math.cos(a), 85.93 + 12.5 * Math.sin(a)]); }
+    pts.push([9, 96]);
+    return pts;
+  })();
+
+  function Mono3D(canvas) {
+    var ctx = canvas.getContext("2d"), W = 0, H = 0, dpr = 1, raf = 0, inView = false, last = 0;
+    var yaw = -0.62, vyaw = 0, pitch = 0.36, tPitch = 0.36, drag = null, t0 = 0;
+    var built = reduced ? 1 : 0, edge = "rgba(255,255,255,.07)", floor = "rgba(18,40,74,.3)";
+
+    function resize() {
+      var r = canvas.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2); W = r.width; H = r.height;
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      var dark = !!canvas.closest(".night") || getComputedStyle(doc).colorScheme === "dark";
+      edge = dark ? "rgba(159,186,219,.16)" : "rgba(255,255,255,.07)";
+      floor = dark ? "rgba(0,0,0,.45)" : "rgba(18,40,74,.28)";
+    }
+    function solids(lift) {
+      return STRATA.map(function (s, i) {
+        var yb = 50 - s[0] + lift[i], yt = 50 - s[2] + lift[i], b = s[1], t = s[3], dy = yt - yb, dh = b - t;
+        var bot = [[-b, yb, -b], [b, yb, -b], [b, yb, b], [-b, yb, b]], top = [[-t, yt, -t], [t, yt, -t], [t, yt, t], [-t, yt, t]];
+        var faces = [
+          { p: [bot[3], bot[2], top[2], top[3]], n: [0, dh, dy], side: [0, 1] },
+          { p: [bot[1], bot[0], top[0], top[1]], n: [0, dh, -dy], side: [0, -1] },
+          { p: [bot[2], bot[1], top[1], top[2]], n: [dy, dh, 0], side: [1, 1] },
+          { p: [bot[0], bot[3], top[3], top[0]], n: [-dy, dh, 0], side: [1, -1] }
+        ];
+        if (t > 0) faces.push({ p: top, n: [0, 1, 0], top: true });
+        return { faces: faces, apex: i === 2, base: i === 0, yb: yb, yt: yt, b: b, t: t };
+      });
+    }
+    function draw(now) {
+      var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+      var k = Math.min(W / 185, H / 158), cx = W / 2, cyy = H / 2 - 17 * k, D = 420;
+      function rot(v) {
+        var x = v[0] * cy + v[2] * sy, z = -v[0] * sy + v[2] * cy, y = v[1];
+        return [x, y * cp + z * sp, -y * sp + z * cp];
+      }
+      function proj(v) { var r = rot(v), s = D / (D + r[2]) * k; return [cx + r[0] * s, cyy - r[1] * s, r[2]]; }
+      function path(pts) { ctx.beginPath(); pts.forEach(function (q, i) { if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }); ctx.closePath(); }
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      var e = function (x) { return 1 - Math.pow(1 - clamp(x, 0, 1), 3); };
+      var p = built, lift = [0, 1, 2].map(function (i) { return (1 - e((p - i * 0.16) / 0.68)) * (34 + i * 26); });
+      var alpha = [0, 1, 2].map(function (i) { return e((p - i * 0.16) / 0.5); });
+
+      /* floor: a soft shadow and two rings, like a turntable */
+      var c0 = proj([0, -50, 0]), rx = Math.abs(proj([60, -50, 0])[0] - c0[0]) || 60 * k;
+      ctx.save(); ctx.translate(c0[0], c0[1]); ctx.scale(1, Math.max(sp, 0.12));
+      var g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx * 1.05);
+      g.addColorStop(0, floor); g.addColorStop(1, "rgba(18,40,74,0)");
+      ctx.globalAlpha = 0.4 + 0.6 * alpha[0]; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rx * 1.05, 0, 6.2832); ctx.fill(); ctx.restore();
+      [[66, "rgba(201,164,103,.55)", []], [82, "rgba(111,149,196,.38)", [2, 5]]].forEach(function (ring) {
+        var pts = [];
+        for (var a = 0; a <= 64; a++) { var t = a / 64 * 6.2832; pts.push(proj([ring[0] * Math.cos(t), -50, ring[0] * Math.sin(t)])); }
+        ctx.beginPath(); pts.forEach(function (q, i) { if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); });
+        ctx.setLineDash(ring[2]); ctx.strokeStyle = ring[1]; ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]);
+      });
+      /* tick marks on the inner ring every 45 degrees: the eight points of the star */
+      for (var m = 0; m < 8; m++) {
+        var ta = m / 8 * 6.2832, q1 = proj([62 * Math.cos(ta), -50, 62 * Math.sin(ta)]), q2 = proj([70 * Math.cos(ta), -50, 70 * Math.sin(ta)]);
+        ctx.beginPath(); ctx.moveTo(q1[0], q1[1]); ctx.lineTo(q2[0], q2[1]); ctx.strokeStyle = "rgba(201,164,103,.6)"; ctx.stroke();
+      }
+
+      /* solids, from the base up; within a convex solid only the faces turned to the camera are drawn */
+      solids(lift).forEach(function (s, i) {
+        ctx.globalAlpha = alpha[i];
+        s.faces.forEach(function (f) {
+          var n = rot(f.n), len = Math.hypot(n[0], n[1], n[2]); n = [n[0] / len, n[1] / len, n[2] / len];
+          var c = f.p.reduce(function (a, v) { return [a[0] + v[0] / 4, a[1] + v[1] / 4, a[2] + v[2] / 4]; }, [0, 0, 0]), rc = rot(c);
+          if (n[0] * rc[0] + n[1] * rc[1] + n[2] * (rc[2] + D) >= 0) return;
+          var lum = 0.27 + 0.73 * Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
+          var pts = f.p.map(proj);
+          path(pts);
+          if (s.apex) {
+            var ga = ctx.createLinearGradient(pts[3][0], pts[3][1], pts[0][0], pts[0][1]);
+            ga.addColorStop(0, BRASS(lum + 0.12)); ga.addColorStop(1, BRASS(lum - 0.08)); ctx.fillStyle = ga;
+          } else {
+            var gb = ctx.createLinearGradient(0, Math.min(pts[2][1], pts[3][1]), 0, Math.max(pts[0][1], pts[1][1]));
+            gb.addColorStop(0, BLUE(lum + (f.top ? 0.05 : 0.07))); gb.addColorStop(1, BLUE(lum - (f.top ? 0.02 : 0.1))); ctx.fillStyle = gb;
+          }
+          ctx.fill();
+          ctx.strokeStyle = f.top ? "rgba(201,222,255,.28)" : s.apex ? "rgba(255,240,210,.25)" : edge; ctx.lineWidth = 1; ctx.stroke();
+          if (s.base && f.side) {
+            /* the doorway, cut into each face of the base */
+            var door = ARCH.map(function (a) {
+              var Y = 50 - a[1] + lift[0], h = s.b + (s.t - s.b) * (Y - s.yb) / (s.yt - s.yb) + 0.2, u = a[0];
+              return proj(f.side[0] === 0 ? [u * f.side[1], Y, h * f.side[1]] : [h * f.side[1], Y, -u * f.side[1]]);
+            });
+            path(door);
+            var gd = ctx.createLinearGradient(0, Math.min.apply(null, door.map(function (q) { return q[1]; })), 0, Math.max.apply(null, door.map(function (q) { return q[1]; })));
+            gd.addColorStop(0, "#040a14"); gd.addColorStop(1, "#13243f"); ctx.fillStyle = gd; ctx.fill();
+            ctx.strokeStyle = "rgba(201,164,103,.35)"; ctx.stroke();
+          }
+        });
+      });
+      ctx.globalAlpha = 1;
+    }
+    function frame(now) {
+      raf = 0;
+      var dt = Math.min((now - (last || now)) / 1000, 0.05); last = now;
+      if (built < 1) { if (!t0) t0 = now; built = Math.min(1, (now - t0) / 1900); }
+      if (!drag) { vyaw *= Math.pow(0.04, dt); yaw += (0.24 + vyaw) * dt; }
+      if (built < 1) yaw += (1 - built) * 1.6 * dt;
+      pitch += (tPitch - pitch) * Math.min(1, dt * 5);
+      draw(now);
+      if (inView && !document.hidden) raf = requestAnimationFrame(frame);
+    }
+    function kick() { if (!raf && !reduced) { last = 0; raf = requestAnimationFrame(frame); } else if (reduced) draw(); }
+
+    canvas.addEventListener("pointerdown", function (e) {
+      drag = { x: e.clientX, yaw: yaw, t: performance.now(), lx: e.clientX };
+      canvas.setPointerCapture(e.pointerId); canvas.classList.add("is-drag");
+    });
+    canvas.addEventListener("pointermove", function (e) {
+      var r = canvas.getBoundingClientRect();
+      if (e.pointerType === "mouse") tPitch = 0.36 + ((e.clientY - r.top) / r.height - 0.5) * -0.3;
+      if (!drag) return;
+      var now = performance.now();
+      yaw = drag.yaw + (e.clientX - drag.x) * 0.012;
+      vyaw = clamp((e.clientX - drag.lx) * 0.012 / Math.max((now - drag.t) / 1000, 0.008), -6, 6); drag.lx = e.clientX; drag.t = now;
+      kick();
+    });
+    function end() { if (drag) { drag = null; canvas.classList.remove("is-drag"); } }
+    canvas.addEventListener("pointerup", end);
+    canvas.addEventListener("pointercancel", end);
+    canvas.addEventListener("pointerleave", function () { tPitch = 0.36; });
+
+    resize();
+    window.addEventListener("resize", function () { resize(); kick(); });
+    new MutationObserver(function () { resize(); kick(); }).observe(doc, { attributes: true, attributeFilter: ["data-theme"] });
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (en) { inView = en[0].isIntersecting; if (inView) kick(); }, { threshold: 0.15 }).observe(canvas);
+    } else { inView = true; built = 1; kick(); }
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) kick(); });
+    draw(0);
+  }
+  $$("[data-mono3d]").forEach(function (c) { new Mono3D(c); });
+
+  /* ------------------------------------------------------------ 3D tilt with a glare on cards (mouse only) */
+  if (!reduced && fine) {
+    $$(".pillar, .ccard, .pcard__btn, .contact__cards a, .split__media, .resp__media, .about__word").forEach(function (el) {
+      var raf = 0, glare = null;
+      function ready() {
+        if (el.classList.contains("reveal")) {
+          if (!el.classList.contains("is-in")) return false;
+          el.classList.remove("reveal", "is-in");
+        }
+        if (!glare) {
+          glare = document.createElement("span"); glare.className = "tilt__glare"; glare.setAttribute("aria-hidden", "true");
+          el.appendChild(glare); el.classList.add("tilt");
+        }
+        return true;
+      }
+      el.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse" && ready()) el.classList.add("is-tilting"); });
+      el.addEventListener("pointermove", function (e) {
+        if (e.pointerType !== "mouse" || !glare) return;
+        var r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        if (!el.classList.contains("is-tilting")) el.classList.add("is-tilting");
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(function () {
+          var m = r.width > 520 ? 3.5 : 7;
+          el.style.setProperty("--rx", ((0.5 - y) * m).toFixed(2) + "deg");
+          el.style.setProperty("--ry", ((x - 0.5) * m).toFixed(2) + "deg");
+          el.style.setProperty("--px", (x - 0.5).toFixed(3));
+          el.style.setProperty("--py", (y - 0.5).toFixed(3));
+          el.style.setProperty("--gx", (x * 100).toFixed(1) + "%");
+          el.style.setProperty("--gy", (y * 100).toFixed(1) + "%");
+        });
+      });
+      el.addEventListener("pointerleave", function () {
+        cancelAnimationFrame(raf); el.classList.remove("is-tilting");
+        ["--rx", "--ry", "--px", "--py"].forEach(function (k) { el.style.removeProperty(k); });
+      });
+    });
+    /* hero: the photograph and the copy move at different depths */
+    var heroEl = $(".hero");
+    if (heroEl) {
+      var hraf = 0;
+      heroEl.addEventListener("pointermove", function (e) {
+        if (e.pointerType !== "mouse") return;
+        cancelAnimationFrame(hraf);
+        hraf = requestAnimationFrame(function () {
+          heroEl.style.setProperty("--hx", (e.clientX / window.innerWidth - 0.5).toFixed(3));
+          heroEl.style.setProperty("--hy", (e.clientY / window.innerHeight - 0.5).toFixed(3));
+        });
+      });
+      heroEl.addEventListener("pointerleave", function () { heroEl.style.removeProperty("--hx"); heroEl.style.removeProperty("--hy"); });
+    }
+  }
+
   /* ------------------------------------------------------------ counters */
   function count(el) {
     var end = parseInt(el.dataset.count, 10), t0 = null;
