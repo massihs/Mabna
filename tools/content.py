@@ -20,6 +20,27 @@ STATS = [
     (50, "+", "Products"),
 ]
 
+# Full-screen slides of the home hero: (business id, wide image).
+HERO_SLIDES = [
+    ("mining", "business/mining.webp"),
+    ("industrial", "business/trading.webp"),
+    ("investment", "business/industrial-wide.webp"),
+    ("energy", "business/energy-wide.webp"),
+    ("trading", "business/investment.webp"),
+]
+
+# How the holding works: shown under "About".
+PILLARS = [
+    ("link", "Integrated value chain",
+     "Exploration, production, energy, innovation and trade under one roof, so that every link "
+     "strengthens the next."),
+    ("clock", "Long-term ownership",
+     "We build and hold industrial assets for the long run, investing steadily in capacity, "
+     "people and technology."),
+    ("shield", "Responsible growth",
+     "Clean energy at our industrial sites and lasting partnerships with the regions where we operate."),
+]
+
 HERO_PANELS = [
     ("trade-port", "Trade & logistics"),
     ("mining-pit", "Exploration & mining"),
