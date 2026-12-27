@@ -472,6 +472,7 @@ def product_card(P, p, i):
       <span class="pcard__fam">{E(P.d.families[p["family"]])}</span>
       <span class="pcard__name">{E(p["name"])}</span>
       <span class="pcard__co">{E(P.d.company[p["company"]]["name"])}</span>
+      <span class="pcard__text">{E(p["text"])}</span>
       <span class="pcard__more">{P.t("view_details")} {icon("plus")}</span>
     </span>
   </button>
@@ -495,7 +496,7 @@ def project_row(P, p):
 
 
 def chain_static(P, c):
-    return "".join(f"""<li class="{"is-on" if b["id"] in c["areas"] else ""}"><span class="vchain__dot">{icon(BUSINESS_ICON[b["id"]])}</span><span class="vchain__n">{P.nn(k + 1)}</span><span class="vchain__verb">{E(b["verb"])}</span><span class="vchain__name">{E(b["name"])}</span></li>"""
+    return "".join(f"""<li class="{"is-on" if b["id"] in c["areas"] else ""}"><span class="vchain__dot">{icon(BUSINESS_ICON[b["id"]])}</span><span class="vchain__verb">{E(b["verb"])}</span><span class="vchain__name">{E(b["name"])}</span></li>"""
                    for k, b in enumerate(P.d.businesses))
 
 
@@ -527,12 +528,12 @@ def build_home(lang):
     for i, b in enumerate(d.businesses):
         on = i == 0
         steps.append(f"""<button type="button" class="vchain__step{" is-active" if on else ""}" role="tab" id="tab-{b["id"]}" aria-controls="biz-{b["id"]}" aria-selected="{"true" if on else "false"}" tabindex="{0 if on else -1}" data-tab="{b["id"]}" style="--k:{i}">
-  <span class="vchain__dot">{icon(BUSINESS_ICON[b["id"]])}</span><span class="vchain__n">{P.nn(i + 1)}</span><span class="vchain__verb">{E(b["verb"])}</span><span class="vchain__name">{E(b["name"])}</span>
+  <span class="vchain__dot">{icon(BUSINESS_ICON[b["id"]])}</span><span class="vchain__verb">{E(b["verb"])}</span><span class="vchain__name">{E(b["name"])}</span>
 </button>""")
         cos = [c for c in d.companies if b["id"] in c["areas"]]
         co_links = "".join(f'<li><a href="{P.co(c["slug"])}">{P.logo(c)}<span>{E(c["name"])}</span>{icon("arrow-r")}</a></li>' for c in cos)
         panels.append(f"""<article class="bpanel{" is-active" if on else ""}" id="biz-{b["id"]}" role="tabpanel" aria-labelledby="tab-{b["id"]}" data-panel="{b["id"]}">
-  <div class="bpanel__img"><img src="{P.img(b["img"])}" alt="" loading="lazy"><span class="bpanel__num">{P.nn(i + 1)}</span></div>
+  <div class="bpanel__img"><img src="{P.img(b["img"])}" alt="" loading="lazy"></div>
   <div class="bpanel__body">
     <div class="bpanel__head"><span class="ibox">{icon(BUSINESS_ICON[b["id"]])}</span><p class="eyebrow">{E(b["verb"])}</p></div>
     <h3>{E(b["name"])}</h3>
@@ -817,7 +818,7 @@ def build_company(lang, i, slug):
     sep = P.ui["js"]["sep"]
     about = "".join(f'<p class="reveal">{E(t)}</p>' for t in c["about"])
     caps = "".join(f"""<li class="pillar reveal" style="--d:{k}">
-  <span class="ibox">{icon(ic)}</span><span class="pillar__n">{P.nn(k + 1)}</span>
+  <span class="ibox">{icon(ic)}</span>
   <h3>{E(t)}</h3><p>{E(desc)}</p>
 </li>""" for k, (ic, t, desc) in enumerate(c["activities"]))
     gallery = "".join(f"""<figure class="gal__item reveal" style="--d:{k}">
