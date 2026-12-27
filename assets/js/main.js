@@ -265,14 +265,17 @@
     var active = tabBtns[idx];
     if (active) centreIn(tabsEl, active);
   }
+  var pin = null;  /* set below when the value chain is pinned to the scroll */
   tabBtns.forEach(function (b, k) {
-    b.addEventListener("click", function () { showArea(b.dataset.tab); });
+    b.addEventListener("click", function () { if (pin && pin.on) pin.go(k, true); else showArea(b.dataset.tab); });
     b.addEventListener("keydown", function (e) {
       var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
       if (rtl) d = -d;
       if (!d) return;
       e.preventDefault();
-      showArea(tabBtns[(k + d + tabBtns.length) % tabBtns.length].dataset.tab, true);
+      var nk = (k + d + tabBtns.length) % tabBtns.length;
+      showArea(tabBtns[nk].dataset.tab, true);
+      if (pin && pin.on) pin.go(nk, false);
     });
   });
 
@@ -504,6 +507,129 @@
     }
   }
 
+  /* ------------------------------------------------------------ the value chain told by scrolling */
+  var track = $("[data-biz-track]");
+  if (track && tabBtns.length > 1 && !reduced) {
+    var stage = $(".biz__stage", track), STEP = 0.6;
+    var hdrH = function () { return hdr ? hdr.querySelector(".hdr__in").offsetHeight : 72; };
+    pin = { on: false, top: 0, len: 1, idx: -1 };
+    pin.measure = function () {
+      track.classList.add("is-pinned");  /* measure the stage with every panel stacked */
+      track.style.height = "";
+      var ok = window.innerWidth > 1000 && stage.offsetHeight + hdrH() + 28 < window.innerHeight;
+      pin.on = ok;
+      track.classList.toggle("is-pinned", ok);
+      pin.len = (tabBtns.length - 1) * window.innerHeight * STEP;
+      track.style.height = ok ? (stage.offsetHeight + pin.len) + "px" : "";
+      pin.top = track.getBoundingClientRect().top + window.scrollY - (hdrH() + 16);
+    };
+    pin.update = function () {
+      if (!pin.on) return;
+      var p = clamp((window.scrollY - pin.top) / pin.len, 0, 1), i = Math.round(p * (tabBtns.length - 1));
+      tabsEl.style.setProperty("--chain", p.toFixed(4));
+      if (i !== pin.idx) { pin.idx = i; showArea(tabBtns[i].dataset.tab); }
+    };
+    pin.go = function (k, smooth) {
+      window.scrollTo({ top: Math.ceil(pin.top + k / (tabBtns.length - 1) * pin.len) + 1, behavior: smooth ? "smooth" : "auto" });
+    };
+    var pinTick = false;
+    window.addEventListener("scroll", function () { if (!pinTick) { pinTick = true; requestAnimationFrame(function () { pin.update(); pinTick = false; }); } }, { passive: true });
+    window.addEventListener("resize", function () { pin.measure(); pin.update(); });
+    window.addEventListener("load", function () { pin.measure(); pin.update(); });
+    pin.measure(); pin.update();
+  }
+
+  /* ------------------------------------------------------------ entrances: icons drawn, photographs unveiled, titles word by word */
+  if ("IntersectionObserver" in window && !reduced) {
+    doc.classList.add("fx");
+    $$(".split__media, .resp__media, .gal__item").forEach(function (el) { el.classList.add("curtain"); });
+    var fxo = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var el = en.target;
+        if (el.classList.contains("curtain")) {
+          el.classList.add("is-shown");
+          setTimeout(function () { el.classList.add("is-done"); }, 1500);
+        } else if (el.classList.contains("atlas")) el.classList.add("is-in");
+        else el.classList.add("is-drawn");
+        fxo.unobserve(el);
+      });
+    }, { rootMargin: "0px 0px -10% 0px", threshold: 0.05 });
+    $$(".ibox, .vchain__dot, .curtain, .atlas").forEach(function (el) { fxo.observe(el); });
+
+    $$("h2.reveal").forEach(function (h) {
+      var wi = 0;
+      (function walk(node) {
+        Array.prototype.slice.call(node.childNodes).forEach(function (c) {
+          if (c.nodeType === 1) { walk(c); return; }
+          if (c.nodeType !== 3 || !c.nodeValue.trim()) return;
+          var frag = document.createDocumentFragment();
+          c.nodeValue.split(/(\s+)/).forEach(function (part) {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+            var w = document.createElement("span"), inner = document.createElement("span");
+            w.className = "w"; inner.textContent = part; inner.style.setProperty("--wi", wi++);
+            w.appendChild(inner); frag.appendChild(w);
+          });
+          node.replaceChild(frag, c);
+        });
+      })(h);
+      h.classList.add("split-h");
+    });
+  } else {
+    $$(".atlas").forEach(function (el) { el.classList.add("is-in"); });
+  }
+
+  /* ------------------------------------------------------------ magnetic accent buttons (mouse only) */
+  if (!reduced && fine) {
+    $$(".btn--accent").forEach(function (b) {
+      b.classList.add("is-mag");
+      b.addEventListener("pointermove", function (e) {
+        var r = b.getBoundingClientRect();
+        b.style.translate = ((e.clientX - r.left - r.width / 2) * 0.22).toFixed(1) + "px " + ((e.clientY - r.top - r.height / 2) * 0.32).toFixed(1) + "px";
+      });
+      b.addEventListener("pointerleave", function () { b.style.translate = ""; });
+    });
+  }
+
+  /* ------------------------------------------------------------ sparks over the molten-steel slide */
+  var sparkC = $("[data-sparks]");
+  if (sparkC && !reduced && window.innerWidth > 900 && "IntersectionObserver" in window) {
+    var sctx = sparkC.getContext("2d"), sw = 0, sh = 0, sdpr = 1, parts = [], sOn = false, sView = true, sLast = 0;
+    var sSlide = $$("[data-slide]")[+sparkC.dataset.sparks];
+    var sResize = function () {
+      var r = sparkC.getBoundingClientRect();
+      sdpr = Math.min(window.devicePixelRatio || 1, 2); sw = r.width; sh = r.height;
+      sparkC.width = Math.round(sw * sdpr); sparkC.height = Math.round(sh * sdpr);
+    };
+    sResize(); window.addEventListener("resize", sResize);
+    var spawn = function () {
+      var a = -Math.PI / 2 + (Math.random() - 0.5) * 1.7, v = 90 + Math.random() * 260;
+      parts.push({ x: sw * (0.64 + Math.random() * 0.1), y: sh * (0.66 + Math.random() * 0.08), vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0, max: 0.5 + Math.random() * 0.9, s: 0.6 + Math.random() * 1.6 });
+    };
+    var sFrame = function (t) {
+      var dt = Math.min((t - (sLast || t)) / 1000, 0.05); sLast = t;
+      var active = !!sSlide && sSlide.classList.contains("is-active");
+      sparkC.classList.toggle("is-on", active);
+      if (active) for (var n = 0; n < 6; n++) spawn();
+      sctx.setTransform(sdpr, 0, 0, sdpr, 0, 0); sctx.clearRect(0, 0, sw, sh);
+      sctx.globalCompositeOperation = "lighter";
+      parts = parts.filter(function (p) {
+        p.life += dt; if (p.life > p.max) return false;
+        p.vy += 600 * dt; p.vx *= 0.99; p.x += p.vx * dt; p.y += p.vy * dt;
+        var k = 1 - p.life / p.max;
+        sctx.strokeStyle = "rgba(255," + Math.round(150 + 90 * k) + "," + Math.round(60 * k) + "," + (0.9 * k).toFixed(2) + ")";
+        sctx.lineWidth = p.s; sctx.beginPath(); sctx.moveTo(p.x, p.y); sctx.lineTo(p.x - p.vx * 0.022, p.y - p.vy * 0.022); sctx.stroke();
+        return true;
+      });
+      if (parts.length > 600) parts.splice(0, parts.length - 600);
+      if (sView && !document.hidden) requestAnimationFrame(sFrame); else { sOn = false; sLast = 0; }
+    };
+    var sKick = function () { if (!sOn) { sOn = true; requestAnimationFrame(sFrame); } };
+    new IntersectionObserver(function (en) { sView = en[0].isIntersecting; if (sView) sKick(); }).observe(sparkC);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden && sView) sKick(); });
+  }
+
   /* ------------------------------------------------------------ counters */
   function count(el) {
     var end = parseInt(el.dataset.count, 10), t0 = null;
@@ -549,6 +675,7 @@
     var area = id.slice(4), sec = document.getElementById("businesses");
     if (!sec || !tabBtns.some(function (b) { return b.dataset.tab === area; })) return false;
     showArea(area);
+    if (pin && pin.on) { tabBtns.forEach(function (b, k) { if (b.dataset.tab === area) pin.go(k, smooth); }); return true; }
     scrollToEl(sec, smooth);
     return true;
   }
@@ -624,7 +751,30 @@
       }
       resetBtn.hidden = !st.site && st.area === "all";
       emptyEl.hidden = n > 0;
+      zoomTo(st.site);
     };
+    /* the view moves towards the selected site */
+    var mapSvg = $(".map", atlas), vb0 = mapSvg.getAttribute("viewBox").split(" ").map(Number), vbNow = vb0.slice(), zraf = 0;
+    function zoomTo(site) {
+      var target = vb0.slice();
+      if (site) {
+        var mk = marks.filter(function (m) { return m.dataset.site === site; })[0];
+        var xy = (mk.getAttribute("transform").match(/[-\d.]+/g) || [0, 0]).map(Number), z = 1.8;
+        var w = vb0[2] / z, h = vb0[3] / z;
+        target = [clamp(xy[0] - w / 2, vb0[0], vb0[0] + vb0[2] - w), clamp(xy[1] - h / 2, vb0[1], vb0[1] + vb0[3] - h), w, h];
+      }
+      if (target.join() === vbNow.join()) return;
+      var from = vbNow.slice(), t0 = null;
+      cancelAnimationFrame(zraf);
+      (function step(t) {
+        if (!t0) t0 = t;
+        var p = reduced ? 1 : Math.min((t - t0) / 1100, 1), e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+        vbNow = from.map(function (v, i) { return v + (target[i] - v) * e; });
+        mapSvg.setAttribute("viewBox", vbNow.map(function (v) { return v.toFixed(1); }).join(" "));
+        mapSvg.style.setProperty("--z", (vb0[2] / vbNow[2]).toFixed(3));
+        if (p < 1) zraf = requestAnimationFrame(step); else vbNow = target.slice();
+      })(performance.now());
+    }
     chipsEl.forEach(function (c) { c.addEventListener("click", function () { st.area = c.dataset.area; apply(); centreIn(c.parentElement, c); }); });
     marks.forEach(function (m) {
       var pick = function () { st.site = st.site === m.dataset.site ? null : m.dataset.site; apply(); };

@@ -11,6 +11,7 @@ import datetime
 import html
 import json
 import os
+import re
 import sys
 from types import SimpleNamespace
 
@@ -33,7 +34,8 @@ from brand import BUSINESS_ICON, DIRECTIONAL, ICONS, emblem  # noqa: E402
 def icon(name, cls="ico"):
     if name in DIRECTIONAL:
         cls += " ico--dir"
-    return f'<svg class="{cls}" viewBox="0 0 24 24" aria-hidden="true">{ICONS[name]}</svg>'
+    shapes = re.sub(r"<(path|circle|rect|line|polyline|polygon|ellipse)\b", r'<\1 pathLength="1"', ICONS[name])
+    return f'<svg class="{cls}" viewBox="0 0 24 24" aria-hidden="true">{shapes}</svg>'
 
 
 ARROW = icon("arrow-r")
@@ -430,11 +432,13 @@ def map_svg(P, site_ids=None, interactive=True, crop=None, label=None):
                  if interactive else "")
         big = n > 1 and interactive
         sites.append(f"""<g class="site" data-site="{sid}" data-areas="{areas}" transform="translate({x:.1f} {y:.1f})"{attrs}>
+  <path class="site__pillar" d="M-3 0V{-(26 + 16 * n)}h6V0z"/><ellipse class="site__cap" cy="{-(26 + 16 * n)}" rx="3" ry="1.4"/>
   <g class="site__mk"><circle class="site__halo" r="22"/><circle class="site__ring" r="11"/><circle class="site__dot" r="{8 if big else 6}"/>
   {f'<text class="site__n" y="3.5">{P.n(n)}</text>' if big else ''}
   <text class="site__label" x="{-16 if P.rtl else 16}" y="-12">{E(s["name"])}</text></g>
 </g>""")
     return f"""<svg class="map" viewBox="{' '.join(str(round(v)) for v in vb)}" role="img" aria-label="{E(label or P.t("map_label"))}" preserveAspectRatio="xMidYMid meet">
+<defs><linearGradient id="mpillar" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#dcc398" stop-opacity=".85"/><stop offset="1" stop-color="#dcc398" stop-opacity="0"/></linearGradient></defs>
 <rect class="map__sea-bg" x="-200" y="-200" width="{W + 400}" height="{H + 400}"/>
 <path class="map__nb" d="{MAP["neighbors"]}"/>
 <path class="map__plinth" d="{MAP["iran"]}" transform="translate(0 16)"/>
@@ -540,7 +544,7 @@ def build_home(lang):
 </article>""")
 
     cards = "".join(f"""<li class="reveal" style="--d:{i % 4}"><a class="ccard" href="{P.co(c["slug"])}">
-  <span class="ccard__media"><img src="{P.img(c["cover"])}" alt="" loading="lazy"></span>
+  <span class="ccard__media" style="view-transition-name: co-{c["slug"]}"><img src="{P.img(c["cover"])}" alt="" loading="lazy"></span>
   <span class="ccard__body">{P.logo(c, "logo-tile ccard__logo")}
     <span class="ccard__tags">{E(P.areas_of(c))}</span>
     <span class="ccard__name">{E(c["name"])}</span>
@@ -567,6 +571,7 @@ def build_home(lang):
     ccards = "".join(f'<li><a {attrs}><span class="ibox">{icon(ic)}</span><span><b>{t}</b><small>{desc}</small></span></a></li>'
                      for ic, t, desc, attrs in contact_cards)
     n_proj, n_sites, n_prov = len(d.projects), len(d.sites), len(EN.HIGHLIGHT_PROVINCES)
+    marquee = "".join(f'<span>{E(b["name"])}</span><i></i>' for b in d.businesses)
 
     jsonld = {
         "@context": "https://schema.org", "@type": "Organization", "name": P.t("holding"),
@@ -580,6 +585,7 @@ def build_home(lang):
 <section class="hero night" id="top" data-slider>
   <div class="hero__slides">{slides}</div>
   <div class="hero__shade" aria-hidden="true"></div>
+  <canvas class="sparks" data-sparks="{[b for b, _ in EN.HERO_SLIDES].index("industrial")}" aria-hidden="true"></canvas>
   <div class="wrap hero__in">
     <div class="hero__copy">
       <p class="eyebrow eyebrow--light intro" style="--i:0">{P.t("hero_eyebrow")}</p>
@@ -622,14 +628,20 @@ def build_home(lang):
   </div>
 </section>
 
+<div class="marquee" aria-hidden="true"><div class="marquee__track">{marquee}{marquee}</div></div>
+
 <section class="section biz" id="businesses">
   <div class="wrap">
     <div class="sechead">
       <div><p class="eyebrow reveal">{P.t("biz_areas")}</p><h2 class="reveal">{P.h("biz_h2")}</h2></div>
       <p class="sechead__aside reveal">{P.t("biz_aside")}</p>
     </div>
-    <div class="vchain reveal" role="tablist" aria-label="{E(P.t("biz_areas"))}" data-tabs>{"".join(steps)}</div>
-    <div class="biz__panels">{"".join(panels)}</div>
+    <div class="biz__track" data-biz-track>
+      <div class="biz__stage">
+        <div class="vchain reveal" role="tablist" aria-label="{E(P.t("biz_areas"))}" data-tabs>{"".join(steps)}<span class="vchain__pulse" aria-hidden="true"></span></div>
+        <div class="biz__panels">{"".join(panels)}</div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -859,7 +871,7 @@ def build_company(lang, i, slug):
 
     body = f"""
 <section class="chero night">
-  <div class="chero__media">{P.pic(c["cover"], cls="chero__img")}</div>
+  <div class="chero__media" style="view-transition-name: co-{c["slug"]}">{P.pic(c["cover"], cls="chero__img")}</div>
   <div class="chero__shade" aria-hidden="true"></div>
   <div class="wrap chero__in">
     <nav class="crumbs intro" style="--i:0" aria-label="{E(P.t("crumbs"))}"><a href="{P.home()}">{P.t("home")}</a>{icon("chev-r")}<a href="{P.home("#companies")}">{P.t("companies")}</a>{icon("chev-r")}<span aria-current="page">{E(c["name"])}</span></nav>
@@ -941,7 +953,7 @@ def build_company(lang, i, slug):
     <span class="nextco__k">{icon("arrow-l")} {P.t("prev_company")}</span><span class="nextco__name">{E(prv["name"])}</span>
   </a>
   <a class="nextco__next" href="{P.co(nxt["slug"])}">
-    <img src="{P.img(nxt["cover"])}" alt="" loading="lazy">
+    <img src="{P.img(nxt["cover"])}" alt="" loading="lazy" style="view-transition-name: co-{nxt["slug"]}">
     <span class="nextco__k">{P.t("next_company")} {ARROW}</span><span class="nextco__name">{E(nxt["name"])}</span>
   </a>
 </nav>

@@ -58,6 +58,22 @@ les téléphones, accessibilité (clavier, `prefers-reduced-motion`), SEO (`href
 - Les effets au survol sont réservés aux souris ; tout est désactivé si le visiteur a demandé de réduire
   les animations (`prefers-reduced-motion`).
 
+## Effets de mouvement et traitement photo
+
+- **Étalonnage photo unifié** : toutes les photos (`assets/img/business`, `hero`, `m`) partagent le même grade (ombres bleutées, hautes lumières champagne, saturation légèrement réduite). Pour une nouvelle image : `python3 tools/grade_images.py chemin/vers/image.webp` (une seule fois par image, l'effet est cumulatif).
+- **Chaîne de valeur racontée au défilement** : sur grand écran, la section « Métiers » reste fixe pendant que le défilement fait avancer les cinq étapes ; la ligne laiton se remplit et les photos se fondent. Les onglets, le clavier et les liens `#biz-*` continuent de fonctionner. Sur mobile, ou si l'écran est trop bas, la section reste en onglets classiques.
+- **Transition carte → page société** : la photo de la carte « s'envole » vers le bandeau de la page société (View Transitions, Chrome, Edge et Safari récents ; les autres navigateurs changent de page normalement).
+- **Icônes dessinées trait par trait**, **rideau marine** qui découvre les photos et **titres révélés mot à mot** à l'apparition.
+- **Reflet laiton** qui parcourt la ligne de la chaîne de valeur.
+- **Carte des projets** : colonnes de lumière au-dessus de chaque site (hauteur = nombre de projets) et zoom animé vers le site choisi.
+- **Étincelles** de métal en fusion sur la diapositive « Production industrielle » du bandeau d'accueil (grand écran uniquement).
+- **Arc persan** repris sur les cadres photo (développement durable, galeries).
+- **Grain photographique** discret sur les fonds sombres.
+- **Bandeau défilant** des cinq métiers (anglais et persan).
+- **Boutons laiton magnétiques** à la souris.
+
+Tous ces effets sont désactivés si le visiteur a demandé moins d'animations dans son système (`prefers-reduced-motion`).
+
 ## Version persane
 
 - Pages générées dans `fa/` avec `lang="fa"` et `dir="rtl"`, polices Markazi Text et Vazirmatn, chiffres persans,
