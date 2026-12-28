@@ -975,6 +975,7 @@ def build_company(lang, i, slug):
 
 <nav class="nextco" aria-label="{E(P.t("more_companies"))}">
   <a class="nextco__prev" href="{P.co(prv["slug"])}">
+    <img src="{P.img(prv["cover"])}" alt="" loading="lazy">
     <span class="nextco__k">{icon("arrow-l")} {P.t("prev_company")}</span><span class="nextco__name">{E(prv["name"])}</span>
   </a>
   <a class="nextco__next" href="{P.co(nxt["slug"])}">

@@ -559,8 +559,8 @@
      slightly under the finger on touch screens. Headers, the featured project, the map and the 404
      page follow the mouse at several depths. Nothing here runs when reduced motion is requested. */
   if (!reduced) {
-    var TILT = ".pillar, .ccard, .pcard__btn, .contact__cards a, .duo__img, .bpanel__img, .about__word, .glance, .nextco a, .gal__item, .drawer__img";
-    var NOGLARE = ".gal__item, .drawer__img, .nextco a, .bpanel__img";
+    var TILT = ".pillars, .ccard, .pcard__btn, .contact__cards a, .duo__img, .bpanel__img, .about__word, .glance, .nextco a, .gal__item, .drawer__img";
+    var NOGLARE = ".pillars, .gal__item, .drawer__img, .nextco a, .bpanel__img";
     var tilt = function (el) {
       var raf = 0, pressT = 0;
       var prep = function () {
@@ -617,7 +617,7 @@
        screen, stand straight in the middle and tip away under the header; the project map and the
        featured project tilt as they pass. */
     if (window.matchMedia("(hover: none)").matches) {
-      var DEPTH = ".pillar, .glance, .gal__item, .bpanel__img, .feature__card, .prow, .duo__img, .contact__cards li, .nextco a, .pcard, .ccard, .about__word, .sechead, .about__head, .form";
+      var DEPTH = ".pillars, .glance, .gal__item, .bpanel__img, .feature__card, .prow, .duo__img, .contact__cards li, .nextco a, .pcard, .ccard, .about__word, .sechead, .about__head, .form";
       var deep = $$(DEPTH).filter(function (el) { return !el.closest("[data-track], .drawer, .mega, .menu"); });
       var tables = $$(".atlas__map, .coproj__map, .feature");
       deep.forEach(function (el) { el.classList.remove("reveal", "is-in"); el.classList.add("depth"); });
