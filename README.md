@@ -71,8 +71,16 @@ Direction : un site d'entreprise industrielle sobre, sans ornements ni effets d�
     sociétés qui tournent comme une pièce, photo du projet phare qui bascule au passage ; sur Android,
     le bandeau suit aussi l'inclinaison du téléphone (l'iPhone demanderait une autorisation : non utilisé) ;
   - réglages dans le bloc « 3D depth » de `style.css` et le module « 3D depth » de `main.js`.
-    Tout est désactivé si le visiteur a demandé moins d'animations (sur iPhone :
-    Réglages › Accessibilité › Mouvement › Réduire les animations).
+- **Effets visuels** (PC et mobile, bloc « visual effects » de `style.css` et de `main.js`) :
+  - les photos se dévoilent depuis le bas en entrant dans l'écran, puis se posent dans leur cadre ;
+  - les titres de section montent mot à mot derrière leur ligne (anglais et persan) ;
+  - les icônes au trait se dessinent (piliers, contacts, listes, onglets métiers) ;
+  - sur les pages sociétés, le cuivre coule le long de la chaîne de valeur, de la mine au marché ;
+  - une fine ligne cuivrée sous l'en-tête indique la progression de la lecture ;
+  - une ligne cuivrée se trace sous les cartes sociétés et produits au survol (ou sur la carte de devant
+    des carrousels sur téléphone), et les liens se soulignent depuis le début du texte.
+- La 3D et les effets visuels sont désactivés si le visiteur a demandé moins d'animations (sur iPhone :
+  Réglages › Accessibilité › Mouvement › Réduire les animations) ; seule la ligne de progression reste.
 - Les liens vers `style.css` et `main.js` portent une empreinte du fichier (`?v=…`), recalculée par
   `tools/build.py` : après une modification, les navigateurs (Safari en particulier) chargent la nouvelle version.
 - Étalonnage photo unifié : pour une nouvelle image, `python3 tools/grade_images.py chemin/vers/image.webp`

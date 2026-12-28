@@ -1263,6 +1263,47 @@ html[lang="fa"] .tags li, html[lang="fa"] .chip, html[lang="fa"] .tab, html[lang
   }
 }
 
+/* ---------------------------------------------------------------- visual effects */
+/* reading progress along the bottom of the header (hidden over the dark top of the page) */
+.hdr__pg { position: absolute; inset: auto 0 -1px 0; height: 2px; background: linear-gradient(90deg, var(--brass-hi), var(--accent)); transform: scaleX(0); transform-origin: 0 50%; pointer-events: none; transition: opacity .35s; }
+[dir="rtl"] .hdr__pg { transform-origin: 100% 50%; background: linear-gradient(270deg, var(--brass-hi), var(--accent)); }
+.hdr.is-top:not(.is-mega) .hdr__pg, .hdr.is-menu .hdr__pg { opacity: 0; }
+/* a copper line under the company and product cards: drawn under the mouse, or on the front card of a carousel */
+.ccard, .pcard__btn { position: relative; }
+.ccard::after, .pcard__btn::after { content: ""; position: absolute; z-index: 2; inset: auto 0 0 0; height: 2px; background: var(--accent-fill); transform: scaleX(0); transform-origin: 0 50%; transition: transform .7s var(--ease); pointer-events: none; }
+[dir="rtl"] .ccard::after, [dir="rtl"] .pcard__btn::after { transform-origin: 100% 50%; }
+.is-front .ccard::after, .is-front .pcard__btn::after { transform: none; }
+@media (hover: hover) and (pointer: fine) {
+  .ccard:hover::after, .pcard__btn:hover::after { transform: none; }
+  /* text links: the underline is drawn from the start of the line */
+  .link { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .45s var(--ease); }
+  [dir="rtl"] .link { background-position: 100% 100%; }
+  .link:hover { text-decoration: none; background-size: 100% 1px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* photographs are uncovered from the bottom, then settle into their frame
+     (the frame stays unclipped, so the page can tell when it comes into view) */
+  .js .unveil:not(.is-in) > img { clip-path: inset(100% 0 0 0); transform: scale(1.2); }
+  .js .unveil.is-in:not(.is-done) > img { clip-path: inset(0 0 0 0); transition: clip-path 1.25s cubic-bezier(.7, 0, .2, 1), transform 1.8s var(--ease); }
+  /* headlines: the words rise one after another from behind their line */
+  .js h2.reveal.split { opacity: 1; transform: none; }
+  .split .w { display: inline-block; overflow: hidden; vertical-align: top; padding: .08em .05em .2em; margin: -.08em -.05em -.2em; }
+  .js .split .w > span { display: inline-block; transform: translateY(115%); transition: transform 1s var(--ease); transition-delay: calc(var(--wi, 0) * 55ms + var(--d, 0) * 60ms + 60ms); }
+  .js .split.is-in .w > span { transform: none; }
+  /* line icons draw themselves */
+  .js .draw .ico > * { stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.5s var(--ease); transition-delay: calc(var(--di, 0) * 90ms + .15s); }
+  .js .draw.is-in .ico > * { stroke-dashoffset: 0; }
+  .js .draw.is-done .ico > * { stroke-dasharray: none; }
+  /* value chain: copper flows from the mine to the market */
+  .js .vchain::after { content: ""; position: absolute; inset-inline-start: calc(var(--node) / 2); inset-inline-end: calc(100% / var(--n) - var(--node) / 2); top: calc(var(--node) / 2 - .5px); height: 2px; background: var(--accent-fill); transform: scaleX(0); transform-origin: 0 50%; transition: transform 1.4s cubic-bezier(.6, 0, .2, 1) .25s; }
+  [dir="rtl"] .vchain::after { transform-origin: 100% 50%; }
+  .js .vchain.is-in::after { transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 900px) {
+  .js .vchain::after { inset-inline-end: auto; top: 22px; bottom: 40px; width: 2px; height: auto; margin-inline-start: -.5px; transform: scaleY(0); transform-origin: 50% 0; }
+  [dir="rtl"] .vchain::after { transform-origin: 50% 0; }
+}
+
 /* ---------------------------------------------------------------- motion prefs */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }

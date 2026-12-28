@@ -263,6 +263,57 @@
   } else {
     $$(".reveal").forEach(function (el) { el.classList.add("is-in"); });
   }
+  /* ------------------------------------------------------------ visual effects */
+  if ("IntersectionObserver" in window && !reduced) {
+    /* headlines: the words rise one after another from behind their line */
+    var split = function (h) {
+      var n = 0;
+      (function walk(node) {
+        Array.prototype.slice.call(node.childNodes).forEach(function (c) {
+          if (c.nodeType === 1) { if (c.tagName !== "BR") walk(c); return; }
+          if (c.nodeType !== 3 || !c.nodeValue.trim()) return;
+          var frag = document.createDocumentFragment();
+          c.nodeValue.split(/([ \t\n\r]+)/).forEach(function (part) {
+            if (!part) return;
+            if (!part.trim()) { frag.appendChild(document.createTextNode(part)); return; }
+            var w = document.createElement("span"), i = document.createElement("span");
+            w.className = "w"; i.textContent = part; i.style.setProperty("--wi", n++);
+            w.appendChild(i); frag.appendChild(w);
+          });
+          node.replaceChild(frag, c);
+        });
+      })(h);
+      h.classList.add("split");
+    };
+    $$("h2.reveal").forEach(split);
+    /* photographs are uncovered from the bottom and settle; line icons draw themselves */
+    var vio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var el = en.target;
+        vio.unobserve(el);
+        el.classList.add("is-in");
+        setTimeout(function () { el.classList.add("is-done"); }, 1900);
+      });
+    }, { rootMargin: "0px 0px -6% 0px", threshold: 0.01 });
+    $$(".duo__img, .gal__img, .bpanel__img, .ccard__media, .prow__img, .feature__img").forEach(function (el) {
+      if (el.closest(".drawer, .mega, .menu")) return;
+      el.classList.add("unveil"); vio.observe(el);
+    });
+    $$(".ibox, .ticks li, .btabs").forEach(function (el) {
+      $$(".ico", el).forEach(function (ic, i) { ic.style.setProperty("--di", i); });
+      el.classList.add("draw"); vio.observe(el);
+    });
+  }
+  /* reading progress: a copper line along the bottom of the header */
+  var pgBar = null;
+  if (hdr) { pgBar = document.createElement("span"); pgBar.className = "hdr__pg"; pgBar.setAttribute("aria-hidden", "true"); hdr.appendChild(pgBar); }
+  function progress() {
+    if (!pgBar) return;
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    pgBar.style.transform = "scaleX(" + (max > 0 ? clamp(window.scrollY / max, 0, 1) : 0).toFixed(4) + ")";
+  }
+
   $$(".figs__list, .facts, .atlas__kpis, .feature__facts, .ftr__grid, .vchain, .mega__biz, .mega__cos, .gal__grid").forEach(function (list) {
     Array.prototype.forEach.call(list.children, function (c, i) { c.style.setProperty("--i", i); });
   });
@@ -301,8 +352,9 @@
       f.style.setProperty("--fp", p.toFixed(3));
     });
   }
-  window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(function () { updateHeader(); headDepth(); ticking = false; }); } }, { passive: true });
-  updateHeader(); headDepth();
+  window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(function () { updateHeader(); headDepth(); progress(); ticking = false; }); } }, { passive: true });
+  window.addEventListener("resize", progress);
+  updateHeader(); headDepth(); progress();
 
   /* anchors: offset for the fixed header, and #biz-* opens the matching business area */
   function scrollToEl(el, smooth) {
@@ -623,7 +675,7 @@
       var deep = $$(DEPTH).filter(function (el) { return !el.closest("[data-track], .drawer, .mega, .menu"); });
       var tables = $$(".atlas__map, .coproj__map, .feature");
       var pars = $$(".gal__img, .duo__img, .bpanel__img, .ccard__media, .nextco a, .prow__img").filter(function (el) { return !el.closest(".drawer, .mega, .menu"); });
-      var hdr = $(".hdr"), clipOK = !!(window.CSS && CSS.supports && CSS.supports("overflow-x", "clip"));
+      var clipOK = !!(window.CSS && CSS.supports && CSS.supports("overflow-x", "clip"));
       deep.forEach(function (el) { el.classList.remove("reveal", "is-in"); el.classList.add("depth"); });
       pars.forEach(function (el) { el.classList.add("par"); });
       /* k: 1 entering at the bottom, 0 straight, below 0 leaving under the header; o: the hinge, in px from the top of the block */
