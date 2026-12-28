@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Administration | MABNA Holding</title>
+<link rel="icon" href="../assets/img/brand/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&family=Vazirmatn:wght@400..700&display=swap">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<noscript><p class="noscript">L’administration nécessite JavaScript.</p></noscript>
+
+<!-- ============================================================ connexion -->
+<main class="login" id="login" hidden>
+  <div class="login__card">
+    <div class="login__brand">
+      <img src="../assets/img/brand/logo-light.svg" alt="" width="44" height="44">
+      <div><b>MABNA</b><span>Administration du site</span></div>
+    </div>
+    <h1>Connexion</h1>
+    <p class="login__lead">Le contenu du site est enregistré dans son dépôt GitHub. Connectez-vous avec un jeton d’accès GitHub qui peut modifier ce dépôt.</p>
+    <form id="loginForm" autocomplete="off">
+      <label class="field">
+        <span class="field__label">Dépôt GitHub</span>
+        <input name="repo" required placeholder="utilisateur/depot" pattern="[\w.\-]+/[\w.\-]+" spellcheck="false">
+      </label>
+      <label class="field">
+        <span class="field__label">Jeton d’accès personnel</span>
+        <input name="token" type="password" required placeholder="github_pat_…" spellcheck="false">
+      </label>
+      <label class="check"><input type="checkbox" name="remember"> <span>Rester connecté sur cet appareil</span></label>
+      <p class="login__error" id="loginError" role="alert" hidden></p>
+      <button class="btn btn--primary btn--block" type="submit">Se connecter</button>
+    </form>
+    <details class="help">
+      <summary>Comment créer un jeton d’accès ?</summary>
+      <ol>
+        <li>Sur GitHub : <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</b>.</li>
+        <li><b>Repository access</b> : « Only select repositories », puis choisissez le dépôt du site.</li>
+        <li><b>Permissions → Repository permissions</b> : <b>Contents</b> en « Read and write » ; <b>Actions</b> en « Read-only » pour suivre la mise en ligne.</li>
+        <li>Choisissez une date d’expiration, générez le jeton et collez-le ici. Ne le partagez jamais.</li>
+      </ol>
+    </details>
+  </div>
+</main>
+
+<!-- ============================================================ application -->
+<div class="app" id="app" hidden>
+  <aside class="side" id="side">
+    <div class="side__brand">
+      <img src="../assets/img/brand/logo-light.svg" alt="" width="34" height="34">
+      <div><b>MABNA</b><span>Administration</span></div>
+    </div>
+    <nav class="side__nav" id="nav" aria-label="Sections"></nav>
+    <div class="side__foot">
+      <div class="side__repo" id="repoInfo"></div>
+      <button class="side__link" type="button" data-action="logout">Se déconnecter</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="top">
+      <button class="top__menu" type="button" data-action="menu" aria-label="Menu" aria-expanded="false"><span></span></button>
+      <div class="top__title"><nav class="crumbs" id="crumbs" aria-label="Fil d’Ariane"></nav></div>
+      <div class="top__actions">
+        <button class="btn btn--ghost" type="button" data-action="undo" id="undoBtn" title="Annuler la dernière modification (Ctrl+Z)" disabled>Annuler</button>
+        <button class="btn btn--primary" type="button" data-action="go-publish" id="publishBtn"><span>Publier</span><b class="badge" id="changeCount" hidden>0</b></button>
+      </div>
+    </header>
+    <div class="view" id="view" tabindex="-1"></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<dialog class="dialog" id="dialog"><form method="dialog" class="dialog__in" id="dialogForm"></form></dialog>
+<div class="loading" id="loading" hidden><span></span><p id="loadingText">Chargement…</p></div>
+
+<script src="admin.js"></script>
+</body>
+</html>

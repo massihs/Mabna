@@ -42,7 +42,7 @@ les téléphones, accessibilité (clavier, `prefers-reduced-motion`), SEO (`href
 - **Motif** : étoile à huit branches et croix (khatam), utilisé en filigrane (bandeaux sombres, pied de page,
   cartes) et en ornement des sur-titres.
 - **Icônes** : jeu sur mesure, trait fin, deux tons (le détail en laiton), dans `tools/brand.py` (`ICONS`).
-- Mise en valeur d'un titre : entourer les mots d'astérisques dans `i18n.py` (`*one value chain.*`).
+- Mise en valeur d'un titre : entourer les mots d'astérisques dans `content/ui.json` ou l’administration (`*one value chain.*`).
 
 ## Effets 3D
 
@@ -81,7 +81,7 @@ Tous ces effets sont désactivés si le visiteur a demandé moins d'animations d
 - Mise en page en miroir grâce aux propriétés CSS logiques (flèches, menus, carte, tiroir, diaporama).
 - Typographie : lettres persanes (ی ک), demi-espaces (می‌شود، شرکت‌ها), « هٔ » pour l'ezafe,
   ponctuation persane (، ؛ « »), aucun espacement de lettres (il casse les liaisons).
-- Textes : `tools/content_fa.py` (contenus) et `tools/i18n.py` (interface, y compris les textes JavaScript).
+- Textes : côté `fa` de `content/site.json` (contenus) et de `content/ui.json` (interface, y compris les textes JavaScript).
 
 ## Structure
 
@@ -92,9 +92,14 @@ fa/index.html, fa/companies/*.html       pages persanes (générées)
 assets/css/style.css                     design system (clair, sombre, RTL, mobile)
 assets/js/main.js                        interactions
 assets/img/                              images WebP, logos PNG ; assets/img/m/ = recadrages mobiles
-tools/content.py                         contenu anglais (textes, sociétés, projets, produits)
-tools/content_fa.py                      contenu persan (mêmes clés)
-tools/i18n.py                            textes d'interface EN / FA
+assets/img/uploads/                      images ajoutées depuis l'administration
+content/site.json                        tout le contenu, en anglais et en persan
+content/ui.json                          textes d'interface EN / FA
+admin/                                   page d'administration (index.html, admin.js, admin.css)
+admin/meta.json                          icônes et provinces pour l'administration (généré)
+.github/workflows/build-site.yml         reconstruit les pages à chaque publication
+tools/store.py, content.py, content_fa.py, i18n.py   lisent content/*.json pour build.py
+tools/check_content.py                   vérifie le contenu (identifiants, images, références, persan)
 tools/build.py                           génère toutes les pages
 tools/brand.py                           emblème, icônes, motif (SVG)
 tools/make_brand.py                      génère logos, favicons et image de partage (assets/img/brand/)
@@ -105,13 +110,52 @@ tools/make_map.py                        régénère map_data.json
 tools/process_images.py                  extraction + super-résolution (EDSR) des images
 ```
 
-## Modifier le contenu
+## Administration du site
+
+La page **/admin/** (par exemple `https://mabnasteel.com/admin/`) permet de gérer tout le site sans toucher au code :
+sociétés, métiers, produits, projets et sites de la carte, diaporama, chiffres clés, photos, textes de l'interface,
+en anglais et en persan. Elle n'est pas référencée par Google (`noindex`, exclue dans `robots.txt`).
+
+**Comment ça marche.** Le contenu est enregistré dans `content/site.json` et `content/ui.json`.
+L'administration lit et écrit ces fichiers directement dans le dépôt GitHub. Chaque publication est un commit ;
+le workflow « Build site » vérifie le contenu (`check_content.py`), régénère les pages (`build.py`) et les commite ;
+l'hébergeur (Cloudflare) met ensuite le site à jour. Compter une à deux minutes.
+
+**Se connecter.** Il faut un jeton d'accès GitHub (« fine-grained personal access token ») :
+
+1. GitHub → *Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token*.
+2. *Repository access* : « Only select repositories » → le dépôt du site.
+3. *Repository permissions* : **Contents : Read and write**, **Actions : Read-only** (pour suivre la mise en ligne).
+4. Sur `/admin/`, saisir `propriétaire/dépôt` et le jeton. Choisir ensuite la branche que l'hébergeur publie
+   (*Publication → Changer de branche*).
+
+Sans jeton valide, personne ne peut rien modifier : la page est publique mais toutes les écritures passent par GitHub.
+Le jeton reste dans le navigateur (onglet en cours, ou appareil si « Rester connecté » est coché) ; il n'est envoyé
+qu'à `api.github.com`. Révoquer le jeton sur GitHub suffit à couper l'accès.
+
+**Fonctions.**
+
+- Tableau de bord : état de la publication, de la dernière reconstruction, liste des points à vérifier.
+- Ajout, modification, duplication, suppression et réordonnancement de chaque élément ; champs anglais et persan
+  côte à côte. En persan, ي et ك sont corrigés automatiquement en ی et ک ; bouton « نیم‌فاصله » pour la demi-espace.
+- Les identifiants se créent à partir du nom anglais ; renommer un identifiant met à jour les références.
+  Une suppression qui casserait une autre page (ex. une société qui a encore des produits) est bloquée.
+- Médiathèque : envoi d'images par glisser-déposer, redimensionnées et converties en WebP dans le navigateur,
+  avec l'étalonnage photo MABNA en option ; suppression des images inutilisées.
+- Textes de l'interface : tous les titres, boutons et messages, classés par section, avec recherche.
+- Les modifications non publiées sont gardées dans le navigateur ; bouton Annuler (Ctrl+Z) ;
+  contrôle avant publication (mêmes règles que `check_content.py`) ; alerte si quelqu'un a publié entre-temps.
+
+## Modifier le contenu à la main
 
 ```bash
-python3 tools/build.py        # après toute modification de content.py, content_fa.py ou i18n.py
-python3 tools/make_mobile.py  # si une image de assets/img/business/ change
-python3 tools/make_brand.py   # si l'emblème change (nécessite Node et Playwright)
+python3 tools/check_content.py   # vérifie content/site.json et content/ui.json
+python3 tools/build.py           # régénère les pages (fait automatiquement par GitHub Actions)
+python3 tools/make_mobile.py     # si une image de assets/img/business/ change
+python3 tools/make_brand.py      # si l'emblème change (nécessite Node et Playwright)
 ```
+
+Dans `content/site.json`, chaque texte a la forme `{"en": "…", "fa": "…"}` ; un texte persan vide affiche l'anglais.
 
 ## Avant la mise en ligne
 
@@ -121,7 +165,7 @@ python3 tools/make_brand.py   # si l'emblème change (nécessite Node et Playwri
 - **Images** : extraites des captures d'écran puis agrandies par super-résolution. Pour un rendu optimal,
   remplacer les fichiers de `assets/img/` par les originaux haute définition (mêmes noms, format WebP),
   puis relancer `make_mobile.py`.
-- **Contenus marqués `VERIFY`** dans `tools/content.py` : périmètre et activités de chaque société,
+- **Contenus à confirmer** (depuis l'administration) : périmètre et activités de chaque société,
   rattachement des produits, localisation de Neystanak et d'Arna Nano Faravar, adresse e-mail.
-- **Noms persans des sociétés** (`tools/content_fa.py`) : faire confirmer l'orthographe officielle.
+- **Noms persans des sociétés** : faire confirmer l'orthographe officielle.
 - **Formulaire** : il ouvre la messagerie du visiteur (`mailto:`). Brancher un service d'envoi si besoin.
