@@ -98,22 +98,66 @@
       if (on && !timer) { started = Date.now(); timer = setTimeout(function () { timer = null; go(cur + 1); }, remain); }
       else if (!on) stop();
     };
+    /* 3D: the photographs change like the slats of a turning billboard. Each slat is a prism showing the
+       outgoing photograph on its front and the incoming one on its side, both framed exactly as on screen,
+       so the hand-over is seamless. The slides sit in a camera that orbits slowly. */
+    var cam = null, turnLayer = null, turnT = null;
+    if (!reduced && window.CSS && CSS.supports && CSS.supports("transform-style", "preserve-3d")) {
+      cam = document.createElement("div");
+      cam.className = "hero__cam";
+      slides.forEach(function (s) { cam.appendChild(s); });
+      $(".hero__slides", slider).appendChild(cam);
+    }
+    var endTurn = function () {
+      clearTimeout(turnT);
+      if (turnLayer) { turnLayer.parentNode.removeChild(turnLayer); turnLayer = null; }
+      slider.classList.remove("is-flipping");
+    };
+    var billboard = function (from, to, dir) {
+      endTurn();
+      if (!cam) return false;
+      var a = $("img", from), b = $("img", to), W = cam.clientWidth, H = cam.clientHeight;
+      if (!a || !b || !a.complete || !b.complete || !a.naturalWidth || !b.naturalWidth || !W || !H) return false;
+      var n = W < 700 ? 5 : 7, w = W / n, turn = (dir > 0) !== rtl ? -1 : 1;
+      /* the outgoing photograph at its current zoom, the incoming one at the zoom it starts from */
+      var m = /matrix\(([-\d.e]+)/.exec(getComputedStyle(a).transform), za = m ? parseFloat(m[1]) : 1;
+      var zb = parseFloat(getComputedStyle(slider).getPropertyValue("--z0")) || 1;
+      var paint = function (el, img, z, x) {
+        var r = Math.max(W / img.naturalWidth, H / img.naturalHeight) * z, iw = img.naturalWidth * r, ih = img.naturalHeight * r;
+        el.style.backgroundImage = 'url("' + img.currentSrc.replace(/"/g, "%22") + '")';
+        el.style.backgroundSize = iw + "px " + ih + "px";
+        el.style.backgroundPosition = ((W - iw) / 2 - x + 1) + "px " + ((H - ih) / 2) + "px";
+      };
+      turnLayer = document.createElement("div");
+      turnLayer.className = "hero__turn";
+      turnLayer.setAttribute("aria-hidden", "true");
+      turnLayer.style.setProperty("--w", w + "px");
+      turnLayer.style.setProperty("--turn", String(turn));
+      for (var k = 0; k < n; k++) {
+        var p = document.createElement("div"), f = document.createElement("i"), nx = document.createElement("i");
+        p.className = "hero__prism";
+        p.style.left = (k * w) + "px";
+        /* the wave starts on the side the new photograph comes from */
+        p.style.setProperty("--k", String(turn < 0 ? n - 1 - k : k));
+        f.className = "f"; nx.className = "n";
+        paint(f, a, za, k * w); paint(nx, b, zb, k * w);
+        p.appendChild(f); p.appendChild(nx); turnLayer.appendChild(p);
+      }
+      cam.appendChild(turnLayer);
+      slider.classList.add("is-flipping");
+      turnT = setTimeout(endTurn, 1250 + (n - 1) * 85 + 100);
+      return true;
+    };
     var load = function (k) {
       var s = slides[(k + slides.length) % slides.length];
       $$("[data-srcset]", s).forEach(function (el) { el.srcset = el.dataset.srcset; el.removeAttribute("data-srcset"); });
       $$("img[data-src]", s).forEach(function (el) { el.src = el.dataset.src; el.removeAttribute("data-src"); });
     };
     var go = function (i) {
-      var dir = i < cur ? -1 : 1;
-      if (slider.style.getPropertyValue("--hdir") !== String(dir)) {
-        /* the waiting slides move to the side they will come from, without animating */
-        slider.classList.add("is-turning");
-        slider.style.setProperty("--hdir", String(dir));
-        void slider.offsetWidth;
-        slider.classList.remove("is-turning");
-      }
+      var dir = i < cur ? -1 : 1, from = slides[cur];
       cur = (i + slides.length) % slides.length;
-      load(cur); load(cur + 1);
+      load(cur); load(cur + 1); load(cur - 1);
+      if (from !== slides[cur]) billboard(from, slides[cur], dir);
       slides.forEach(function (s, k) {
         var was = s.classList.contains("is-active");
         s.classList.toggle("is-active", k === cur);
@@ -159,7 +203,10 @@
       if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
       go(cur + ((dx < 0) !== rtl ? 1 : -1));
     }, { passive: true });
-    if (window.requestIdleCallback) requestIdleCallback(function () { load(1); }); else setTimeout(function () { load(1); }, 1500);
+    /* the neighbours are fetched ahead, so the billboard can turn to them; a tab is fetched when the mouse reaches it */
+    var ahead = function () { load(1); load(-1); };
+    if (window.requestIdleCallback) requestIdleCallback(ahead); else setTimeout(ahead, 1500);
+    stabs.forEach(function (t, k) { t.addEventListener("pointerenter", function () { load(k); }); t.addEventListener("focus", function () { load(k); }); });
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(function (en) { inView = en[0].isIntersecting; sync(); }).observe(slider);
     }

@@ -56,7 +56,12 @@ Direction : un site d'entreprise industrielle sobre, sans ornements ni effets d�
   - cartes (sociétés, produits, piliers, contacts, galerie, photos) qui s'inclinent sous la souris
     avec un léger reflet, le logo ou la photo restant en retrait ; sur écran tactile, légère pression au toucher ;
   - bandeau d'accueil et bandeau des pages sociétés : parallaxe à la souris, le contenu recule en profondeur
-    au défilement, changement de diapositive en avancée de caméra ;
+    au défilement ;
+  - diaporama d'accueil (PC et mobile) : les photos changent comme les lamelles d'un panneau rotatif
+    (prismes 3D qui pivotent en vague, côté d'où arrive la nouvelle photo, avec ombre et lumière), la caméra
+    tourne lentement autour des photos et chaque photo se pose pendant son affichage ; le passage se fait sans
+    saut car les lamelles reprennent exactement le cadrage à l'écran. Les photos voisines et celle d'un onglet
+    survolé sont chargées à l'avance ; si une photo n'est pas encore chargée, le changement se fait en fondu ;
   - blocs et listes qui se déplient en perspective à l'apparition, onglets métiers qui pivotent,
     cartes de produits filtrées qui se retournent, carrousels en « cover-flow » sur téléphone ;
   - carte des projets inclinée en plan-relief (clic et survol des sites conservés), menu déroulant,
