@@ -847,7 +847,7 @@ def build_company(lang, i, slug):
   <h3>{E(t)}</h3><p>{E(desc)}</p>
 </li>""" for k, (ic, t, desc) in enumerate(c["activities"]))
     gallery = "".join(f"""<figure class="gal__item reveal" style="--d:{k}">
-  <img src="{P.img(EN.GALLERY_IMG[n])}" alt="" loading="lazy"><figcaption>{E(d.panels[n])}</figcaption></figure>"""
+  <span class="gal__img"><img src="{P.img(EN.GALLERY_IMG[n])}" alt="" loading="lazy"></span><figcaption>{E(d.panels[n])}</figcaption></figure>"""
                       for k, n in enumerate(c["panels"]))
 
     sub = [(P.t("overview"), "#overview"), (P.t("capabilities"), "#capabilities"), (P.t("value_chain"), "#chain")]

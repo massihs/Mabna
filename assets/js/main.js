@@ -614,37 +614,51 @@
       el.addEventListener("pointerup", function (e) { if (e.pointerType !== "mouse") setTimeout(release, 140); });
       el.addEventListener("pointercancel", release);
     };
-    /* touch screens: the depth follows the finger. Blocks lean back as they rise from the bottom of the
-       screen, stand straight in the middle and tip away under the header; the project map and the
-       featured project tilt as they pass. */
+    /* touch screens: the depth follows the finger. Blocks stand up as they rise from the bottom of the
+       screen, hinged on the line where they cross it, are straight for most of the screen and fold away
+       under the header; photographs move inside their frames like views through a window; the project
+       map and the featured project tilt as they pass. */
     if (window.matchMedia("(hover: none)").matches) {
       var DEPTH = ".pillars, .glance, .gal__item, .bpanel__img, .feature__card, .duo__img, .contact__cards li, .nextco a, .pcard, .ccard, .about__word, .sechead, .about__head, .form";
       var deep = $$(DEPTH).filter(function (el) { return !el.closest("[data-track], .drawer, .mega, .menu"); });
       var tables = $$(".atlas__map, .coproj__map, .feature");
+      var pars = $$(".gal__img, .duo__img, .bpanel__img, .ccard__media, .nextco a, .prow__img").filter(function (el) { return !el.closest(".drawer, .mega, .menu"); });
+      var hdr = $(".hdr"), clipOK = !!(window.CSS && CSS.supports && CSS.supports("overflow-x", "clip"));
       deep.forEach(function (el) { el.classList.remove("reveal", "is-in"); el.classList.add("depth"); });
-      var setK = function (el, k) {
-        k = Math.round(k * 1000) / 1000;
-        if (el.__dk === k) return;
-        el.__dk = k;
+      pars.forEach(function (el) { el.classList.add("par"); });
+      /* k: 1 entering at the bottom, 0 straight, below 0 leaving under the header; o: the hinge, in px from the top of the block */
+      var setK = function (el, k, o) {
+        k = Math.round(k * 1000) / 1000; o = Math.round(o);
+        if (el.__dk === k && (k === 0 || el.__do === o)) return;
+        el.__dk = k; el.__do = o;
         el.style.setProperty("--dk", String(k));
         el.style.setProperty("--da", String(Math.abs(k)));
-        el.style.setProperty("--do", k < 0 ? "0%" : "100%");
+        el.style.setProperty("--do", o + "px");
       };
       var dRaf = 0;
       var depth = function () {
         dRaf = 0;
         var H = window.innerHeight, rest = Math.max(0, document.documentElement.scrollHeight - window.scrollY - H);
+        var top = hdr ? Math.max(0, hdr.getBoundingClientRect().bottom) : 0;
         var rs = deep.map(function (el) { return el.getBoundingClientRect(); }), ts = tables.map(function (el) { return el.getBoundingClientRect(); });
+        var ps = pars.map(function (el) { return el.getBoundingClientRect(); });
         deep.forEach(function (el, i) {
           var r = rs[i];
           if (!r.height) return;
-          if (r.top > H) { setK(el, 1); return; }
+          if (r.top > H) { setK(el, 1, 0); return; }
           if (r.bottom < 0) return;
-          /* straight by the middle of the screen, or by the end of the page for the last blocks */
-          var lim = Math.max(H * .52, r.top - rest);
-          if (r.top > lim) setK(el, clamp((r.top - lim) / Math.max(H - lim, 1), 0, 1));
-          else if (r.bottom < H * .3) setK(el, -clamp(1 - r.bottom / (H * .3), 0, 1) * .6);
-          else setK(el, 0);
+          /* straight from two thirds of the screen, or by the end of the page for the last blocks */
+          var lim = Math.max(H * .66, r.top - rest);
+          /* older browsers that cannot clip the page sideways hinge on the far edge, so nothing comes forward */
+          if (r.top > lim) setK(el, clamp((r.top - lim) / Math.max(H - lim, 1), 0, 1), clipOK ? clamp(H - r.top, 0, r.height) : r.height);
+          else if (r.bottom < top + H * .22) setK(el, -clamp(1 - (r.bottom - top) / (H * .22), 0, 1) * .7, clipOK ? clamp(top - r.top, 0, r.height) : 0);
+          else setK(el, 0, 0);
+        });
+        pars.forEach(function (el, i) {
+          var r = ps[i];
+          if (!r.height || r.bottom < -40 || r.top > H + 40) return;
+          var p = Math.round(clamp((r.top + r.height / 2 - H / 2) / (H / 2 + r.height / 2), -1, 1) * 1000) / 1000;
+          if (el.__dp !== p) { el.__dp = p; el.style.setProperty("--dp", String(p)); }
         });
         tables.forEach(function (el, i) {
           var r = ts[i];

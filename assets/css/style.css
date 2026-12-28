@@ -114,6 +114,8 @@ body {
   overflow-x: hidden; text-rendering: optimizeLegibility;
 }
 body.is-locked { overflow: hidden; }
+/* blocks turned in depth must not widen the page on phones */
+main { overflow-x: clip; }
 img { max-width: 100%; height: auto; display: block; }
 [hidden] { display: none !important; }
 a { color: inherit; text-decoration: none; }
@@ -329,9 +331,10 @@ p { margin: 0 0 1em; }
 .figs__list sup { font-size: .55em; line-height: 1.2; top: 0; margin-inline-start: 2px; color: var(--accent); }
 .figs__list li > span { display: block; margin-top: 8px; font-size: .88rem; line-height: 1.4; color: var(--muted); }
 @media (max-width: 760px) {
-  .figs__list { display: flex; flex-wrap: wrap; }
-  .figs__list li, .figs__list li:first-child { flex: 1 1 30%; padding-block: 18px 16px; padding-inline: 0 12px; border-inline-start: 0; }
-  .figs__list li:nth-child(n+4) { border-top: 1px solid var(--line); }
+  .figs__list { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .figs__list li, .figs__list li:first-child { grid-column: span 2; padding-block: 18px 16px; padding-inline: 0 12px; border-inline-start: 0; }
+  .figs__list li:nth-child(n+4) { grid-column: span 3; border-top: 1px solid var(--line); }
+  .figs__list li:nth-child(5) { padding-inline-start: 16px; border-inline-start: 1px solid var(--line); }
   .figs__list b { font-size: 1.8rem; }
   .figs__list li > span { font-size: .78rem; margin-top: 6px; }
 }
@@ -775,7 +778,8 @@ p { margin: 0 0 1em; }
 
 .gal__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .gal__item { margin: 0; }
-.gal__item img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--r-lg); }
+.gal__img { display: block; border-radius: var(--r-lg); overflow: hidden; background: var(--bg-3); }
+.gal__item img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--r-lg); }
 .gal__item figcaption { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: .86rem; color: var(--muted); }
 .gal__item figcaption::before { content: ""; width: 16px; height: 2px; background: var(--accent-fill); }
 .gal { padding-bottom: clamp(48px, 5vw, 72px); }
@@ -945,6 +949,8 @@ a, button, label { -webkit-tap-highlight-color: transparent; }
   .ftr__grid { grid-template-columns: 1fr 1fr; }
   .ftr__intro { grid-column: 1 / -1; }
   .ftr ul { font-size: .88rem; }
+  .ftr__grid > div:last-child { grid-column: 1 / -1; }
+  .ftr__grid > div:last-child ul { grid-template-columns: 1fr 1fr; column-gap: 20px; }
 }
 
 /* ---------------------------------------------------------------- page transitions: the company photograph travels between pages */
@@ -1228,10 +1234,17 @@ html[lang="fa"] .tags li, html[lang="fa"] .chip, html[lang="fa"] .tab, html[lang
 
   /* touch screens: the depth follows the finger (see main.js) */
   @media (hover: none) {
-    /* blocks lean back as they rise from the bottom of the screen and tip away under the header */
-    .depth { transform: perspective(1000px) translate3d(0, calc(var(--dk, 0) * 38px), calc(var(--da, 0) * -120px)) rotateX(calc(var(--dk, 0) * 30deg));
-      transform-origin: 50% var(--do, 100%); opacity: calc(1 - var(--da, 0) * .35); transition: scale .2s var(--ease); }
+    /* blocks stand up as they rise from the bottom of the screen, hinged where they cross it, and fold away under the header */
+    .depth { transform: perspective(820px) translateZ(calc(var(--da, 0) * -40px)) rotateX(calc(var(--dk, 0) * 24deg));
+      transform-origin: 50% var(--do, 100%); opacity: calc(1 - var(--da, 0) * .1); transition: scale .2s var(--ease); }
     .depth:active { scale: .975; }
+    /* section heads come apart in layers: the title and the text beside it rise behind the label */
+    .sechead.depth > div > h2, .about__head.depth > h2 { translate: 0 calc(var(--dk, 0) * 22px); }
+    .sechead.depth > .sechead__aside, .sechead.depth > .link, .about__head.depth > .about__word { translate: 0 calc(var(--dk, 0) * 46px); }
+    /* photographs move more slowly than their frames, as if seen through a window */
+    .par { overflow: hidden; }
+    .par > img { scale: 1.16; translate: 0 calc(var(--dp, 0) * -6.5%); }
+    .nextco a.par > img { scale: 1.2; }
     .js .reveal { transform: perspective(900px) translate3d(0, 34px, -60px) rotateX(18deg); }
     .js .reveal.is-in { transform: none; }
     /* hero: the slides turn like the faces of a carousel when they change */

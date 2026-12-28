@@ -62,8 +62,10 @@ Direction : un site d'entreprise industrielle sobre, sans ornements ni effets d�
   - carte des projets inclinée en plan-relief (clic et survol des sites conservés), menu déroulant,
     menu mobile et tiroir produit qui s'ouvrent en rotation ;
   - sur téléphone et tablette (iPhone compris), la profondeur suit le doigt : les blocs se redressent
-    en montant dans l'écran puis basculent en passant sous l'en-tête, les diapositives d'accueil pivotent
-    comme les faces d'un carrousel au glissé, la carte des projets se redresse en passant ;
+    en montant dans l'écran, articulés sur le bord de l'écran (sans laisser de vide ni pâlir), puis se
+    replient en passant sous l'en-tête ; les photos bougent moins vite que leur cadre, comme vues par une
+    fenêtre ; les titres de section se séparent en plans ; les diapositives d'accueil pivotent comme les
+    faces d'un carrousel au glissé ; la carte des projets se redresse en passant ;
   - sur PC comme sur mobile : caméra qui se déplace en 3D sur les photos du bandeau, onglets métiers
     qui tournent comme les faces d'un cube, produits qui pivotent lentement sur leur socle, logos des
     sociétés qui tournent comme une pièce, photo du projet phare qui bascule au passage ; sur Android,
@@ -137,6 +139,11 @@ l'hébergeur (Cloudflare) met ensuite le site à jour. Compter une à deux minut
 passe toute l'interface en persan, de droite à gauche, avec chiffres persans et dates du calendrier persan.
 Le choix est gardé sur l'appareil. Les textes anglais sont écrits dans `admin.js` et `index.html` ;
 leur traduction persane est dans `admin/i18n-fa.js` (un texte sans traduction s'affiche en anglais).
+
+**Sur téléphone.** L'administration s'utilise aussi sur mobile : menu latéral avec bouton de fermeture,
+formulaire en premier dans l'éditeur (état au-dessus, actions en dessous), listes compactes, médiathèque
+sur trois colonnes, onglets qui défilent horizontalement, champs en 16 px (l'iPhone ne zoome plus à la saisie)
+et boutons à la taille du doigt.
 
 Sans jeton valide, personne ne peut rien modifier : la page est publique mais toutes les écritures passent par GitHub.
 Le jeton reste dans le navigateur (onglet en cours, ou appareil si « Rester connecté » est coché) ; il n'est envoyé
