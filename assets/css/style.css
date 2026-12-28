@@ -1038,6 +1038,47 @@ html[lang="fa"] .tags li, html[lang="fa"] .chip, html[lang="fa"] .tab, html[lang
   html[lang="fa"] .nextco__name { font-size: 1.4rem; }
 }
 
+/* ---------------------------------------------------------------- phones: comfort
+   Project cards swipe like the other carousels instead of scrolling inside the page, rails that
+   scroll sideways fade at the edge where more items wait, small labels stay readable and every
+   control is large enough for a finger. */
+.fade-e { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); }
+.fade-s { -webkit-mask-image: linear-gradient(90deg, transparent, #000 44px); mask-image: linear-gradient(90deg, transparent, #000 44px); }
+.fade-s.fade-e { -webkit-mask-image: linear-gradient(90deg, transparent, #000 44px, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, transparent, #000 44px, #000 calc(100% - 44px), transparent); }
+[dir="rtl"] .fade-e { -webkit-mask-image: linear-gradient(270deg, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(270deg, #000 calc(100% - 44px), transparent); }
+[dir="rtl"] .fade-s { -webkit-mask-image: linear-gradient(270deg, transparent, #000 44px); mask-image: linear-gradient(270deg, transparent, #000 44px); }
+[dir="rtl"] .fade-s.fade-e { -webkit-mask-image: linear-gradient(270deg, transparent, #000 44px, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(270deg, transparent, #000 44px, #000 calc(100% - 44px), transparent); }
+@media (max-width: 640px) {
+  /* project atlas: one card per project, side by side */
+  [data-prows].prows { display: flex; gap: 12px; max-height: none; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
+    padding: 16px 18px 20px; scroll-padding-inline: 18px; scrollbar-width: none; -webkit-mask: none; mask: none; }
+  [data-prows].prows::-webkit-scrollbar { display: none; }
+  [data-prows].prows.fade-e { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+  [dir="rtl"] [data-prows].prows.fade-e { -webkit-mask-image: linear-gradient(270deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(270deg, #000 calc(100% - 28px), transparent); }
+  [data-prows].prows.fade-s, [data-prows].prows.fade-s.fade-e { -webkit-mask-image: none; mask-image: none; }
+  [data-prows] .prow { flex: 0 0 84%; display: flex; flex-direction: column; gap: 0; padding: 0; scroll-snap-align: start; border: 1px solid var(--line); background: rgba(255, 255, 255, .04); overflow: hidden; }
+  [data-prows] .prow:only-child { flex-basis: 100%; }
+  [data-prows] .prow__img { aspect-ratio: 16 / 9; border-radius: 0; }
+  [data-prows] .prow__body { display: flex; flex-direction: column; flex: 1; padding: 16px 16px 18px; }
+  [data-prows] .prow__co { margin-top: auto; }
+
+  /* readable labels */
+  .hero__kicker { font-size: .72rem; }
+  .ccard__tags, .pcard__fam, .feature__facts dt, .facts dt { font-size: .72rem; }
+  .pcard__co, .prow__meta { font-size: .8rem; }
+
+  /* large enough for a finger */
+  .tab { min-height: 42px; padding: 0 18px; }
+  .link { padding: 10px 0; }
+  .prow__co { padding: 10px 0; margin: -10px 0; }
+  .ftr ul { gap: 2px; }
+  .ftr ul a { display: inline-block; padding: 8px 0; }
+  .ftr__mail { padding: 8px 0; }
+  .lang--ftr { min-height: 40px; padding: 0 14px; }
+  .theme button { min-height: 38px; padding: 0 14px; }
+  .crumbs a, .ftr__top-link { display: inline-block; padding: 10px 0; margin: -10px 0; }
+}
+
 /* =========================================================================
    3D depth
    Physical and restrained: blocks stand up as they enter, cards tilt under the mouse and give under
@@ -1189,7 +1230,7 @@ html[lang="fa"] .tags li, html[lang="fa"] .chip, html[lang="fa"] .tab, html[lang
   @media (hover: none) {
     /* blocks lean back as they rise from the bottom of the screen and tip away under the header */
     .depth { transform: perspective(1000px) translate3d(0, calc(var(--dk, 0) * 38px), calc(var(--da, 0) * -120px)) rotateX(calc(var(--dk, 0) * 30deg));
-      transform-origin: 50% var(--do, 100%); opacity: calc(1 - var(--da, 0) * .55); transition: scale .2s var(--ease); }
+      transform-origin: 50% var(--do, 100%); opacity: calc(1 - var(--da, 0) * .35); transition: scale .2s var(--ease); }
     .depth:active { scale: .975; }
     .js .reveal { transform: perspective(900px) translate3d(0, 34px, -60px) rotateX(18deg); }
     .js .reveal.is-in { transform: none; }

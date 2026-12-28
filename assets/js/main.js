@@ -362,7 +362,8 @@
     var resetBtn = $("[data-reset]"), emptyEl = $("[data-empty]");
     var st = { area: "all", site: null };
     var apply = function () {
-      var n = 0;
+      var n = 0, rowsBox = rowsEl.length ? rowsEl[0].parentElement : null;
+      if (rowsBox) { rowsBox.scrollTop = 0; rowsBox.scrollLeft = 0; }
       rowsEl.forEach(function (r) {
         var ok = (st.area === "all" || r.dataset.area === st.area) && (!st.site || r.dataset.site === st.site);
         r.hidden = !ok; r.classList.remove("is-swap");
@@ -617,7 +618,7 @@
        screen, stand straight in the middle and tip away under the header; the project map and the
        featured project tilt as they pass. */
     if (window.matchMedia("(hover: none)").matches) {
-      var DEPTH = ".pillars, .glance, .gal__item, .bpanel__img, .feature__card, .prow, .duo__img, .contact__cards li, .nextco a, .pcard, .ccard, .about__word, .sechead, .about__head, .form";
+      var DEPTH = ".pillars, .glance, .gal__item, .bpanel__img, .feature__card, .duo__img, .contact__cards li, .nextco a, .pcard, .ccard, .about__word, .sechead, .about__head, .form";
       var deep = $$(DEPTH).filter(function (el) { return !el.closest("[data-track], .drawer, .mega, .menu"); });
       var tables = $$(".atlas__map, .coproj__map, .feature");
       deep.forEach(function (el) { el.classList.remove("reveal", "is-in"); el.classList.add("depth"); });
@@ -696,6 +697,23 @@
       });
     }
   }
+
+  /* ------------------------------------------------------------ rails that scroll sideways fade at the edge where more items wait */
+  $$(".btabs, .tabs, .atlas__filters, .subnav__links, [data-prows]").forEach(function (el) {
+    var raf = 0;
+    var upd = function () {
+      raf = 0;
+      var max = el.scrollWidth - el.clientWidth, x = Math.abs(el.scrollLeft), more = max > 4;
+      el.classList.toggle("fade-s", more && x > 4);
+      el.classList.toggle("fade-e", more && x < max - 4);
+    };
+    var kick = function () { if (!raf) raf = requestAnimationFrame(upd); };
+    el.addEventListener("scroll", kick, { passive: true });
+    window.addEventListener("resize", kick);
+    window.addEventListener("load", kick);
+    if ("MutationObserver" in window) new MutationObserver(kick).observe(el, { subtree: true, attributes: true, attributeFilter: ["hidden"] });
+    upd();
+  });
 
   /* ------------------------------------------------------------ language switch keeps the current section */
   $$("[data-lang-switch]").forEach(function (a) {
