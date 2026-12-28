@@ -1,5 +1,6 @@
 # Rebuilds the HTML pages whenever the content changes (for example after a
-# publication from the admin page), then commits the result to the same branch.
+# publication from the admin page) or the stylesheet or script changes (their URLs
+# carry a fingerprint of the file), then commits the result to the same branch.
 name: Build site
 
 on:
@@ -8,6 +9,8 @@ on:
       - "content/**"
       - "tools/**"
       - "assets/img/uploads/**"
+      - "assets/css/style.css"
+      - "assets/js/main.js"
       - ".github/workflows/build-site.yml"
   workflow_dispatch:
 

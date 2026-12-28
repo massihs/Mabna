@@ -8,6 +8,7 @@ Outputs: index.html, companies/*.html          English, left to right
          404.html, sitemap.xml, robots.txt
 """
 import datetime
+import hashlib
 import html
 import json
 import os
@@ -29,6 +30,17 @@ LANGS = ("en", "fa")
 
 # ------------------------------------------------------------------ icons and brand
 from brand import DIRECTIONAL, ICONS, emblem  # noqa: E402
+
+
+def _version(rel):
+    """Short fingerprint of an asset, added to its URL so browsers (Safari on iPhone above all)
+    fetch the new file as soon as it changes instead of keeping the old one in cache."""
+    with open(os.path.join(ROOT, rel), "rb") as f:
+        return hashlib.sha1(f.read()).hexdigest()[:10]
+
+
+CSS_V = _version("assets/css/style.css")
+JS_V = _version("assets/js/main.js")
 
 
 BIZ_ICON = {b["id"]: b.get("icon") or "layers" for b in EN.BUSINESSES}
@@ -227,7 +239,7 @@ def head(P, title, desc, extra="", alternates=True):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 {fonts}
-<link rel="stylesheet" href="{P.base}assets/css/style.css">
+<link rel="stylesheet" href="{P.base}assets/css/style.css?v={CSS_V}">
 <script>document.documentElement.classList.add('js');try{{var t=localStorage.getItem('mabna-theme');if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script>
 <script type="application/json" id="i18n">{json.dumps(js, ensure_ascii=False)}</script>
 {extra}</head>
@@ -403,7 +415,7 @@ def footer(P, products=True):
     </div>
   </div>
 </footer>{drawer}
-<script src="{P.base}assets/js/main.js" defer></script>
+<script src="{P.base}assets/js/main.js?v={JS_V}" defer></script>
 </body>
 </html>
 """

@@ -104,6 +104,14 @@
       $$("img[data-src]", s).forEach(function (el) { el.src = el.dataset.src; el.removeAttribute("data-src"); });
     };
     var go = function (i) {
+      var dir = i < cur ? -1 : 1;
+      if (slider.style.getPropertyValue("--hdir") !== String(dir)) {
+        /* the waiting slides move to the side they will come from, without animating */
+        slider.classList.add("is-turning");
+        slider.style.setProperty("--hdir", String(dir));
+        void slider.offsetWidth;
+        slider.classList.remove("is-turning");
+      }
       cur = (i + slides.length) % slides.length;
       load(cur); load(cur + 1);
       slides.forEach(function (s, k) {
@@ -175,10 +183,10 @@
       items.forEach(function (it) {
         var b = it.getBoundingClientRect();
         var d = clamp(rtl ? ((r.right - pad) - b.right) / b.width : (b.left - (r.left + pad)) / b.width, -1.4, 2.4);
-        var a = clamp(d * 15, -24, 22) * (rtl ? -1 : 1);
+        var a = clamp(d * 34, -52, 46) * (rtl ? -1 : 1);
         it.style.transformOrigin = (d >= 0) !== rtl ? "0 50%" : "100% 50%";
-        it.style.transform = Math.abs(d) < .01 ? "" : "perspective(1000px) rotateY(" + a.toFixed(2) + "deg) translateZ(" + (-Math.abs(d) * 36).toFixed(1) + "px)";
-        it.style.opacity = d < 0 ? clamp(1 + d * .7, .25, 1).toFixed(2) : "";
+        it.style.transform = Math.abs(d) < .01 ? "" : "perspective(900px) translateZ(" + (-Math.min(Math.abs(d), 1.6) * 90).toFixed(1) + "px) rotateY(" + a.toFixed(2) + "deg)";
+        it.style.opacity = d < 0 ? clamp(1 + d * .8, .2, 1).toFixed(2) : "";
       });
     };
     var update = function () {
@@ -591,12 +599,57 @@
         if (e.pointerType === "mouse" || !prep()) return;
         var ev = { clientX: e.clientX, clientY: e.clientY };
         clearTimeout(pressT);
-        pressT = setTimeout(function () { el.classList.add("is-pressed"); aim(ev, amp() * .7); }, 70);
+        pressT = setTimeout(function () { el.classList.add("is-pressed"); aim(ev, amp() * 1.4); }, 40);
       });
       el.addEventListener("pointerup", function (e) { if (e.pointerType !== "mouse") setTimeout(release, 140); });
       el.addEventListener("pointercancel", release);
     };
-    $$(TILT).forEach(tilt);
+    /* touch screens: the depth follows the finger. Blocks lean back as they rise from the bottom of the
+       screen, stand straight in the middle and tip away under the header; the project map and the
+       featured project tilt as they pass. */
+    if (window.matchMedia("(hover: none)").matches) {
+      var DEPTH = ".pillar, .glance, .gal__item, .bpanel__img, .feature__card, .prow, .duo__img, .contact__cards li, .nextco a, .pcard, .ccard, .about__word, .sechead, .about__head, .form";
+      var deep = $$(DEPTH).filter(function (el) { return !el.closest("[data-track], .drawer, .mega, .menu"); });
+      var tables = $$(".atlas__map, .coproj__map, .feature");
+      deep.forEach(function (el) { el.classList.remove("reveal", "is-in"); el.classList.add("depth"); });
+      var setK = function (el, k) {
+        k = Math.round(k * 1000) / 1000;
+        if (el.__dk === k) return;
+        el.__dk = k;
+        el.style.setProperty("--dk", String(k));
+        el.style.setProperty("--da", String(Math.abs(k)));
+        el.style.setProperty("--do", k < 0 ? "0%" : "100%");
+      };
+      var dRaf = 0;
+      var depth = function () {
+        dRaf = 0;
+        var H = window.innerHeight, rest = Math.max(0, document.documentElement.scrollHeight - window.scrollY - H);
+        var rs = deep.map(function (el) { return el.getBoundingClientRect(); }), ts = tables.map(function (el) { return el.getBoundingClientRect(); });
+        deep.forEach(function (el, i) {
+          var r = rs[i];
+          if (!r.height) return;
+          if (r.top > H) { setK(el, 1); return; }
+          if (r.bottom < 0) return;
+          /* straight by the middle of the screen, or by the end of the page for the last blocks */
+          var lim = Math.max(H * .52, r.top - rest);
+          if (r.top > lim) setK(el, clamp((r.top - lim) / Math.max(H - lim, 1), 0, 1));
+          else if (r.bottom < H * .3) setK(el, -clamp(1 - r.bottom / (H * .3), 0, 1) * .6);
+          else setK(el, 0);
+        });
+        tables.forEach(function (el, i) {
+          var r = ts[i];
+          if (!r.height || r.bottom < 0 || r.top > H) return;
+          el.style.setProperty("--hy", clamp((r.top + r.height / 2 - H / 2) / H, -.5, .5).toFixed(3));
+        });
+      };
+      var kick = function () { if (!dRaf) dRaf = requestAnimationFrame(depth); };
+      document.addEventListener("scroll", kick, { passive: true, capture: true });
+      window.addEventListener("resize", kick);
+      window.addEventListener("load", kick);
+      document.addEventListener("click", function () { setTimeout(kick, 60); }, true);
+      depth();
+    }
+    $$(TILT).forEach(function (el) { if (!el.classList.contains("depth")) tilt(el); });
 
     /* scenes: layers inside move at different depths with the mouse */
     var scene = function (el) {

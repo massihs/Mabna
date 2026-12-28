@@ -61,8 +61,14 @@ Direction : un site d'entreprise industrielle sobre, sans ornements ni effets d�
     cartes de produits filtrées qui se retournent, carrousels en « cover-flow » sur téléphone ;
   - carte des projets inclinée en plan-relief (clic et survol des sites conservés), menu déroulant,
     menu mobile et tiroir produit qui s'ouvrent en rotation ;
+  - sur téléphone et tablette (iPhone compris), la profondeur suit le doigt : les blocs se redressent
+    en montant dans l'écran puis basculent en passant sous l'en-tête, les diapositives d'accueil pivotent
+    comme les faces d'un carrousel au glissé, la carte des projets se redresse en passant ;
   - réglages dans le bloc « 3D depth » de `style.css` et le module « 3D depth » de `main.js`.
-    Tout est désactivé si le visiteur a demandé moins d'animations.
+    Tout est désactivé si le visiteur a demandé moins d'animations (sur iPhone :
+    Réglages › Accessibilité › Mouvement › Réduire les animations).
+- Les liens vers `style.css` et `main.js` portent une empreinte du fichier (`?v=…`), recalculée par
+  `tools/build.py` : après une modification, les navigateurs (Safari en particulier) chargent la nouvelle version.
 - Étalonnage photo unifié : pour une nouvelle image, `python3 tools/grade_images.py chemin/vers/image.webp`
   (une seule fois par image, l'effet est cumulatif).
 

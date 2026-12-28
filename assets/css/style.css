@@ -1137,13 +1137,25 @@ html[lang="fa"] .tags li, html[lang="fa"] .chip, html[lang="fa"] .tab, html[lang
     .brand:hover .emblem { transform: perspective(260px) rotateY(-26deg) rotateX(10deg); }
   }
 
-  /* touch screens: photographs tilt back into place as they scroll into view */
+  /* touch screens: the depth follows the finger (see main.js) */
   @media (hover: none) {
-    @supports (animation-timeline: view()) {
-      .duo__img, .bpanel__img, .gal__item img, .nextco a, .prow__img, .glance, .contact__cards li {
-        animation: settle linear both; animation-timeline: view(); animation-range: entry 0% cover 38%; }
-      @keyframes settle { from { opacity: .4; transform: perspective(900px) rotateX(24deg) scale(.92); } to { opacity: 1; transform: none; } }
-    }
+    /* blocks lean back as they rise from the bottom of the screen and tip away under the header */
+    .depth { transform: perspective(1000px) translate3d(0, calc(var(--dk, 0) * 38px), calc(var(--da, 0) * -120px)) rotateX(calc(var(--dk, 0) * 30deg));
+      transform-origin: 50% var(--do, 100%); opacity: calc(1 - var(--da, 0) * .55); transition: scale .2s var(--ease); }
+    .depth:active { scale: .975; }
+    .js .reveal { transform: perspective(900px) translate3d(0, 34px, -60px) rotateX(18deg); }
+    .js .reveal.is-in { transform: none; }
+    /* hero: the slides turn like the faces of a carousel when they change */
+    .hero__slides { perspective: 1100px; }
+    .hero__slide { transform: translateX(calc(var(--hdir, 1) * 42%)) rotateY(calc(var(--hdir, 1) * -40deg)) scale(1.04); transition: opacity .9s ease, transform 1.15s var(--ease); }
+    .hero__slide.is-prev { transform: translateX(calc(var(--hdir, 1) * -42%)) rotateY(calc(var(--hdir, 1) * 40deg)) scale(1.04); transition: opacity 1s ease, transform 1.15s var(--ease); }
+    [dir="rtl"] .hero__slide { transform: translateX(calc(var(--hdir, 1) * -42%)) rotateY(calc(var(--hdir, 1) * 40deg)) scale(1.04); }
+    [dir="rtl"] .hero__slide.is-prev { transform: translateX(calc(var(--hdir, 1) * 42%)) rotateY(calc(var(--hdir, 1) * -40deg)) scale(1.04); }
+    .hero__slide.is-active, [dir="rtl"] .hero__slide.is-active { transform: none; }
+    .hero.is-turning .hero__slide:not(.is-active):not(.is-prev) { transition: none; }
+    /* the project map leans more, and straightens as it passes the middle of the screen */
+    .atlas__map .map, .coproj__map .map { transform: rotateX(calc(20deg + var(--hy, 0) * 24deg)) scale(1.04); transition: none; }
+    .feature__in { transform: rotateX(calc(var(--hy, 0) * -14deg)); transition: none; }
   }
 }
 
