@@ -178,7 +178,7 @@
     };
     var flow = function (on) {
       var items = Array.prototype.filter.call(track.children, function (c) { return !c.hidden; });
-      if (!on || reduced) { items.forEach(function (it) { it.style.transform = it.style.transformOrigin = it.style.opacity = ""; }); return; }
+      if (!on || reduced) { items.forEach(function (it) { it.style.transform = it.style.transformOrigin = it.style.opacity = ""; it.classList.remove("is-front"); }); return; }
       var r = track.getBoundingClientRect(), pad = parseFloat(getComputedStyle(track).scrollPaddingInlineStart) || 0;
       items.forEach(function (it) {
         var b = it.getBoundingClientRect();
@@ -187,6 +187,7 @@
         it.style.transformOrigin = (d >= 0) !== rtl ? "0 50%" : "100% 50%";
         it.style.transform = Math.abs(d) < .01 ? "" : "perspective(900px) translateZ(" + (-Math.min(Math.abs(d), 1.6) * 90).toFixed(1) + "px) rotateY(" + a.toFixed(2) + "deg)";
         it.style.opacity = d < 0 ? clamp(1 + d * .8, .2, 1).toFixed(2) : "";
+        it.classList.toggle("is-front", Math.abs(d) < .3);
       });
     };
     var update = function () {
@@ -285,11 +286,19 @@
 
   /* ------------------------------------------------------------ scroll */
   var ticking = false;
-  var heads = reduced ? [] : $$(".hero, .chero");
+  var heads = reduced ? [] : $$(".hero, .chero"), feats = reduced ? [] : $$(".feature");
   function headDepth() {
     heads.forEach(function (h) {
       var p = clamp(window.scrollY / (h.offsetHeight || 1), 0, 1);
       if (p !== h._sp) { h._sp = p; h.style.setProperty("--sp", p.toFixed(3)); }
+    });
+    /* -1 when the block enters at the bottom of the screen, 0 in the middle, 1 when it leaves at the top */
+    var H = window.innerHeight;
+    feats.forEach(function (f) {
+      var r = f.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > H) return;
+      var p = clamp((H / 2 - (r.top + r.height / 2)) / ((H + r.height) / 2), -1, 1);
+      f.style.setProperty("--fp", p.toFixed(3));
     });
   }
   window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(function () { updateHeader(); headDepth(); ticking = false; }); } }, { passive: true });
@@ -664,6 +673,28 @@
       el.addEventListener("pointerleave", function () { cancelAnimationFrame(raf); el.style.setProperty("--hx", "0"); el.style.setProperty("--hy", "0"); });
     };
     if (hover) $$(".hero, .chero, .feature, .nf, .atlas__map, .coproj__map").forEach(scene);
+
+    /* products turn slowly on their stand, only while they are on screen */
+    if ("IntersectionObserver" in window) {
+      var live = new IntersectionObserver(function (en) { en.forEach(function (x) { x.target.classList.toggle("is-live", x.isIntersecting); }); });
+      $$(".pcard__img").forEach(function (el) { live.observe(el); });
+    }
+
+    /* phones and tablets that give the orientation freely (Android): the headers follow the device as it
+       tilts, and slowly settle back to the way it is held. iPhone asks for a permission first: not used. */
+    if (!hover && window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission !== "function") {
+      var gHeads = $$(".hero, .chero"), gRaf = 0, gBase = null;
+      window.addEventListener("deviceorientation", function (e) {
+        if (e.beta == null || e.gamma == null) return;
+        if (!gBase) gBase = { b: e.beta, g: e.gamma };
+        gBase.b += (e.beta - gBase.b) * .02; gBase.g += (e.gamma - gBase.g) * .02;
+        var x = clamp((e.gamma - gBase.g) / 24, -.5, .5), y = clamp((e.beta - gBase.b) / 24, -.5, .5);
+        cancelAnimationFrame(gRaf);
+        gRaf = requestAnimationFrame(function () {
+          gHeads.forEach(function (h) { h.style.setProperty("--hx", x.toFixed(3)); h.style.setProperty("--hy", y.toFixed(3)); });
+        });
+      });
+    }
   }
 
   /* ------------------------------------------------------------ language switch keeps the current section */

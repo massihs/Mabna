@@ -64,6 +64,10 @@ Direction : un site d'entreprise industrielle sobre, sans ornements ni effets d�
   - sur téléphone et tablette (iPhone compris), la profondeur suit le doigt : les blocs se redressent
     en montant dans l'écran puis basculent en passant sous l'en-tête, les diapositives d'accueil pivotent
     comme les faces d'un carrousel au glissé, la carte des projets se redresse en passant ;
+  - sur PC comme sur mobile : caméra qui se déplace en 3D sur les photos du bandeau, onglets métiers
+    qui tournent comme les faces d'un cube, produits qui pivotent lentement sur leur socle, logos des
+    sociétés qui tournent comme une pièce, photo du projet phare qui bascule au passage ; sur Android,
+    le bandeau suit aussi l'inclinaison du téléphone (l'iPhone demanderait une autorisation : non utilisé) ;
   - réglages dans le bloc « 3D depth » de `style.css` et le module « 3D depth » de `main.js`.
     Tout est désactivé si le visiteur a demandé moins d'animations (sur iPhone :
     Réglages › Accessibilité › Mouvement › Réduire les animations).

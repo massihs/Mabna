@@ -1095,9 +1095,37 @@ html[lang="fa"] .tags li, html[lang="fa"] .chip, html[lang="fa"] .tab, html[lang
   .feature__in, .nf__in { transform: rotateY(calc(var(--hx, 0) * 6deg)) rotateX(calc(var(--hy, 0) * -5deg)); transform-origin: 30% 50%; transition: transform 1.2s var(--ease); }
   .nf .display { transform: translate(calc(var(--hx, 0) * 18px), calc(var(--hy, 0) * 12px)); transition: transform 1.2s var(--ease); }
 
-  /* business areas: the new panel turns in from the side of the chosen tab */
-  .js .bpanel.is-active { animation: turn .8s var(--ease); }
-  @keyframes turn { from { opacity: 0; transform: perspective(1800px) translateX(calc(var(--dir, 1) * 56px)) rotateY(calc(var(--dir, 1) * 11deg)) translateZ(-60px); } }
+  /* business areas: the panels are the faces of a cube that turns towards the chosen tab */
+  .bpanel { --half: 320px; }
+  .js .bpanel.is-active { animation: turn 1.1s cubic-bezier(.5, 0, .2, 1); }
+  @keyframes turn { from { opacity: .15; transform: perspective(2400px) translateZ(calc(var(--half) * -1)) rotateY(calc(var(--dir, 1) * 80deg)) translateZ(var(--half)); } }
+
+  /* hero: the camera drifts across each photograph in three dimensions, and the photograph turns with the mouse */
+  .hero__slide.is-active img { animation: drift3d 16s ease-out forwards; }
+  @keyframes drift3d { from { transform: perspective(1100px) scale(1.2) rotateY(-5deg) rotateX(2.5deg); } to { transform: perspective(1100px) scale(1.09) rotateY(2deg) rotateX(-1deg); } }
+  .chero__img { animation-name: kenburns3d; }
+  @keyframes kenburns3d { from { transform: perspective(1100px) scale(1.18) rotateY(4deg) rotateX(2deg); } to { transform: perspective(1100px) scale(1.07) rotateY(-1.5deg) rotateX(0deg); } }
+  .hero__slides, .chero__media { transform: perspective(1600px) rotateY(calc(var(--hx, 0) * 6deg)) rotateX(calc(var(--hy, 0) * -5deg));
+    transition: translate 1.2s var(--ease), transform 1.2s var(--ease); }
+
+  /* featured project: the photograph turns like a window as the visitor passes it, the card floats in front */
+  .feature__img { transform: perspective(1200px) rotateX(calc(var(--fp, 0) * 8deg)) scale(1.14); }
+  .feature__card { translate: 0 calc(var(--fp, 0) * -36px); }
+
+  /* products turn slowly on their stand */
+  .pcard__img { perspective: 800px; }
+  .pcard__img img { animation: sway 8s ease-in-out infinite paused; animation-delay: calc(var(--d, 0) * -2.1s); }
+  .pcard__img.is-live img { animation-play-state: running; }
+  @keyframes sway { 0%, 100% { rotate: y -12deg; } 50% { rotate: y 12deg; } }
+  .is-front .pcard__img img { scale: 1.07; transition: scale .6s var(--ease), translate .7s var(--ease); }
+
+  /* company logos spin like a coin under the mouse, or when the card comes to the front of a carousel */
+  @keyframes coin { from { transform: perspective(500px) rotateY(0deg); } to { transform: perspective(500px) rotateY(360deg); } }
+  .is-front .ccard__logo { animation: coin 1.2s var(--ease) .1s; }
+  .bpanel.is-active .bpanel__cos .logo-tile { animation: coin 1.2s var(--ease) .3s backwards; }
+  .bpanel.is-active .bpanel__cos li:nth-child(2) .logo-tile { animation-delay: .42s; }
+  .bpanel.is-active .bpanel__cos li:nth-child(3) .logo-tile { animation-delay: .54s; }
+  .bpanel.is-active .bpanel__cos li:nth-child(4) .logo-tile { animation-delay: .66s; }
 
   /* products and project rows: the visible cards turn in after a filter */
   .pcard.is-swap, .prow.is-swap { animation: cardin .7s var(--ease) backwards; animation-delay: calc(var(--k, 0) * 55ms); }
@@ -1134,6 +1162,7 @@ html[lang="fa"] .tags li, html[lang="fa"] .chip, html[lang="fa"] .tab, html[lang
     .btn:not(.btn--outline):hover { box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .18), 0 12px 22px -12px rgba(12, 26, 48, .6); }
     .btn:active { transform: translateY(1px); }
     .brand .emblem { transition: transform .8s var(--ease); }
+    .ccard:hover .ccard__logo { animation: coin 1.2s var(--ease); }
     .brand:hover .emblem { transform: perspective(260px) rotateY(-26deg) rotateX(10deg); }
   }
 
@@ -1147,6 +1176,8 @@ html[lang="fa"] .tags li, html[lang="fa"] .chip, html[lang="fa"] .tab, html[lang
     .js .reveal.is-in { transform: none; }
     /* hero: the slides turn like the faces of a carousel when they change */
     .hero__slides { perspective: 1100px; }
+    .bpanel { --half: 170px; }
+    @keyframes drift3d { from { transform: perspective(520px) scale(1.24) rotateY(-7deg) rotateX(3deg); } to { transform: perspective(520px) scale(1.1) rotateY(3deg) rotateX(-1deg); } }
     .hero__slide { transform: translateX(calc(var(--hdir, 1) * 42%)) rotateY(calc(var(--hdir, 1) * -40deg)) scale(1.04); transition: opacity .9s ease, transform 1.15s var(--ease); }
     .hero__slide.is-prev { transform: translateX(calc(var(--hdir, 1) * -42%)) rotateY(calc(var(--hdir, 1) * 40deg)) scale(1.04); transition: opacity 1s ease, transform 1.15s var(--ease); }
     [dir="rtl"] .hero__slide { transform: translateX(calc(var(--hdir, 1) * -42%)) rotateY(calc(var(--hdir, 1) * 40deg)) scale(1.04); }
