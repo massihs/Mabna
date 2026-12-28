@@ -83,6 +83,9 @@ def main():
         if s.get("business") not in biz:
             err(f"slide #{i + 1}: unknown business area '{s.get('business')}'")
         image(s.get("img"), f"slide #{i + 1}")
+        for k in ("title", "text"):
+            if s.get(k) is not None:
+                tr(s[k], f"slide #{i + 1} {k}", required=False)
     for i, p in enumerate(d["pillars"]):
         tr(p["title"], f"pillar #{i + 1} title")
         tr(p["text"], f"pillar #{i + 1} text")
@@ -129,6 +132,9 @@ def main():
         w = f"product '{p['id']}'"
         for k in ("name", "form", "text", "uses"):
             tr(p[k], f"{w} {k}")
+        for i, sp in enumerate(p.get("specs") or []):
+            tr(sp.get("label"), f"{w} specification #{i + 1} label")
+            tr(sp.get("value"), f"{w} specification #{i + 1} value")
         if p.get("family") not in fam:
             err(f"{w}: unknown family '{p.get('family')}'")
         if p.get("company") not in cos:

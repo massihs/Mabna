@@ -16,8 +16,15 @@ SITE = {"name": t(D["site"]["name"]), "email": D["site"]["email"], "domain": D["
 
 STATS = [(s["value"], s["suffix"], t(s["label"])) for s in D["stats"]]
 
-# Full-screen slides of the home hero: (business id, wide image).
+# Full-screen slides of the home hero: (business id, wide image), and their headline and text
+# (empty: the business title and text are used).
 HERO_SLIDES = [(s["business"], s["img"]) for s in D["hero_slides"]]
+HERO_TEXT = [(t(s.get("title")) or "", t(s.get("text")) or "") for s in D["hero_slides"]]
+
+
+def specs(p, lang):
+    """Typical specifications of a product: [(label, value)]."""
+    return [(pick(s["label"], lang), pick(s["value"], lang)) for s in p.get("specs") or []]
 
 PILLARS = [(p["icon"], t(p["title"]), t(p["text"])) for p in D["pillars"]]
 
@@ -30,7 +37,7 @@ BUSINESSES = [dict(b, **{k: t(b[k]) for k in ("verb", "name", "title", "text")})
 
 FAMILIES = {f["id"]: t(f["label"]) for f in D["families"]}
 
-PRODUCTS = [dict(p, **{k: t(p[k]) for k in ("name", "form", "text", "uses")}) for p in D["products"]]
+PRODUCTS = [dict(p, **{k: t(p[k]) for k in ("name", "form", "text", "uses")}, specs=specs(p, "en")) for p in D["products"]]
 
 AREA_LABELS = {a["id"]: t(a["label"]) for a in D["areas"]}
 

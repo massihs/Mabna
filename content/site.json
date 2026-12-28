@@ -53,35 +53,75 @@
   "hero_slides": [
     {
       "business": "mining",
-      "img": "business/mining.webp"
+      "img": "business/mining.webp",
+      "title": {
+        "en": "Iron ore and copper from our own deposits.",
+        "fa": "سنگ آهن و مس، از معادن خود گروه."
+      },
+      "text": {
+        "en": "Mines in Kerman, Isfahan and Razavi Khorasan supply concentrate to the group’s pellet, steel and copper chains.",
+        "fa": "معادن گروه در کرمان، اصفهان و خراسان رضوی، کنسانترهٔ زنجیره‌های گندله، فولاد و مس را تأمین می‌کنند."
+      }
     },
     {
       "business": "industrial",
-      "img": "business/trading.webp"
+      "img": "business/trading.webp",
+      "title": {
+        "en": "Steel billet, DRI and grinding balls.",
+        "fa": "شمش فولاد، آهن اسفنجی و گلولهٔ آسیاب."
+      },
+      "text": {
+        "en": "The group’s plants turn iron units and minerals into products for rolling mills, mines, cement plants and foundries.",
+        "fa": "کارخانه‌های گروه، آهن و کانی‌ها را به محصولاتی برای کارخانه‌های نورد، معادن، صنعت سیمان و ریخته‌گری تبدیل می‌کنند."
+      }
     },
     {
       "business": "investment",
-      "img": "business/industrial-wide.webp"
+      "img": "business/industrial-wide.webp",
+      "title": {
+        "en": "New materials, tested at industrial scale.",
+        "fa": "مواد نو، آزموده در مقیاس صنعتی."
+      },
+      "text": {
+        "en": "Nano-powders produced in Yazd and a metallurgical pilot line in Tiran, next to the group’s plants.",
+        "fa": "تولید نانوپودر در یزد و خط پایلوت متالورژی در تیران، در کنار کارخانه‌های گروه."
+      }
     },
     {
       "business": "energy",
-      "img": "business/energy-wide.webp"
+      "img": "business/energy-wide.webp",
+      "title": {
+        "en": "Solar power for steelmaking in Tiran.",
+        "fa": "برق خورشیدی برای فولادسازی در تیران."
+      },
+      "text": {
+        "en": "A photovoltaic plant built beside the Tirana steel factory supplies the site and the national grid.",
+        "fa": "نیروگاه فتوولتائیک کنار کارخانهٔ فولاد تیرانا، برق سایت و شبکهٔ سراسری را تأمین می‌کند."
+      }
     },
     {
       "business": "trading",
-      "img": "business/investment.webp"
+      "img": "business/investment.webp",
+      "title": {
+        "en": "Iron, steel and copper for buyers in Iran and abroad.",
+        "fa": "آهن، فولاد و مس برای خریداران داخلی و خارجی."
+      },
+      "text": {
+        "en": "Pellets, DRI, billet, cathode and concentrate, with inspection, documentation and logistics for every contract.",
+        "fa": "گندله، آهن اسفنجی، شمش، کاتد و کنسانتره؛ همراه با بازرسی، مستندات و لجستیک برای هر قرارداد."
+      }
     }
   ],
   "pillars": [
     {
       "icon": "link",
       "title": {
-        "en": "Integrated value chain",
-        "fa": "زنجیرهٔ ارزش یکپارچه"
+        "en": "From mine to market",
+        "fa": "از معدن تا بازار"
       },
       "text": {
-        "en": "Exploration, production, energy, innovation and trade under one roof, so that every link strengthens the next.",
-        "fa": "اکتشاف، تولید، انرژی، نوآوری و بازرگانی زیر یک سقف؛ تا هر حلقه، حلقهٔ بعدی را استوارتر کند."
+        "en": "Mining, processing, energy and trading are run by group companies, so supply and quality are managed at every step.",
+        "fa": "معدن، فرآوری، انرژی و بازرگانی در دست شرکت‌های گروه است؛ از این رو تأمین و کیفیت در همهٔ مراحل مدیریت می‌شود."
       }
     },
     {
@@ -96,14 +136,14 @@
       }
     },
     {
-      "icon": "shield",
+      "icon": "sun",
       "title": {
-        "en": "Responsible growth",
-        "fa": "رشد مسئولانه"
+        "en": "Energy on site",
+        "fa": "انرژی در محل"
       },
       "text": {
-        "en": "Clean energy at our industrial sites and lasting partnerships with the regions where we operate.",
-        "fa": "انرژی پاک در سایت‌های صنعتی و همکاری پایدار با مناطقی که در آن‌ها فعالیت می‌کنیم."
+        "en": "Solar generation at Tiran and careful use of water and land at each of our sites.",
+        "fa": "تولید برق خورشیدی در تیران و مصرف سنجیدهٔ آب و زمین در همهٔ سایت‌های گروه."
       }
     }
   ],
@@ -162,16 +202,16 @@
       "id": "mining",
       "icon": "mining",
       "verb": {
-        "en": "Explore & extract",
-        "fa": "اکتشاف و استخراج"
+        "en": "Mine",
+        "fa": "استخراج"
       },
       "name": {
         "en": "Exploration & Mining",
         "fa": "اکتشاف و معدن"
       },
       "title": {
-        "en": "Everything starts in the ground.",
-        "fa": "همه‌چیز از دل زمین آغاز می‌شود."
+        "en": "Iron ore, copper and industrial minerals.",
+        "fa": "سنگ آهن، مس و کانی‌های صنعتی."
       },
       "text": {
         "en": "MABNA explores, develops and operates mineral deposits in iron ore, copper and industrial minerals, securing the raw materials on which the rest of the chain depends.",
@@ -183,16 +223,16 @@
       "id": "industrial",
       "icon": "industrial",
       "verb": {
-        "en": "Transform",
-        "fa": "فرآوری و تولید"
+        "en": "Process",
+        "fa": "فرآوری"
       },
       "name": {
         "en": "Industrial Production",
         "fa": "تولید صنعتی"
       },
       "title": {
-        "en": "Raw materials, made useful.",
-        "fa": "از مادهٔ خام تا محصولی کارآمد."
+        "en": "Billet, DRI, grinding balls and refractory minerals.",
+        "fa": "شمش، آهن اسفنجی، گلولهٔ آسیاب و کانی‌های نسوز."
       },
       "text": {
         "en": "Steelmaking, grinding media and refractory minerals: the group’s plants turn raw materials into products that other industries run on, with quality controlled from feed to finished goods.",
@@ -204,16 +244,16 @@
       "id": "investment",
       "icon": "investment",
       "verb": {
-        "en": "Innovate",
-        "fa": "نوآوری"
+        "en": "Develop",
+        "fa": "توسعه"
       },
       "name": {
         "en": "Knowledge-based Investment",
         "fa": "سرمایه‌گذاری دانش‌بنیان"
       },
       "title": {
-        "en": "Research with a route to scale.",
-        "fa": "پژوهشی با مسیری روشن تا تولید صنعتی."
+        "en": "Nanomaterials and new metallurgical processes.",
+        "fa": "نانومواد و فرایندهای نوین متالورژی."
       },
       "text": {
         "en": "MABNA backs knowledge-based companies and pilot lines in nanomaterials and process metallurgy, giving new technologies a direct path from the laboratory to the plant.",
@@ -225,16 +265,16 @@
       "id": "energy",
       "icon": "energy",
       "verb": {
-        "en": "Power",
-        "fa": "تأمین انرژی"
+        "en": "Generate",
+        "fa": "تولید برق"
       },
       "name": {
         "en": "Renewable Energy",
         "fa": "انرژی‌های تجدیدپذیر"
       },
       "title": {
-        "en": "Clean power where industry needs it.",
-        "fa": "برق پاک، همان جایی که صنعت به آن نیاز دارد."
+        "en": "Solar power for industrial sites.",
+        "fa": "برق خورشیدی برای سایت‌های صنعتی."
       },
       "text": {
         "en": "Solar capacity built next to industrial sites supplies electricity to production and to the grid, turning energy from a cost into a strategic asset.",
@@ -246,16 +286,16 @@
       "id": "trading",
       "icon": "trading",
       "verb": {
-        "en": "Deliver",
-        "fa": "عرضه به بازار"
+        "en": "Trade",
+        "fa": "بازرگانی"
       },
       "name": {
         "en": "Mineral & Metal Trading",
         "fa": "بازرگانی مواد معدنی و فلزات"
       },
       "title": {
-        "en": "From our plants to your yard.",
-        "fa": "از کارخانه‌های ما تا انبار شما."
+        "en": "Iron, steel and copper for domestic and export buyers.",
+        "fa": "آهن، فولاد و مس برای خریداران داخلی و صادراتی."
       },
       "text": {
         "en": "A trading platform that connects the group’s output, and that of partner producers, with customers at home and abroad, backed by inspection, documentation and logistics.",
@@ -353,7 +393,39 @@
           "میلگرد و مفتول",
           "مقاطع تجاری"
         ]
-      }
+      },
+      "specs": [
+        {
+          "label": {
+            "en": "Section",
+            "fa": "مقطع"
+          },
+          "value": {
+            "en": "125 × 125 / 150 × 150 mm",
+            "fa": "۱۲۵ × ۱۲۵ / ۱۵۰ × ۱۵۰ میلی‌متر"
+          }
+        },
+        {
+          "label": {
+            "en": "Length",
+            "fa": "طول"
+          },
+          "value": {
+            "en": "6–12 m",
+            "fa": "۶ تا ۱۲ متر"
+          }
+        },
+        {
+          "label": {
+            "en": "Grades",
+            "fa": "گرید"
+          },
+          "value": {
+            "en": "3SP, 5SP",
+            "fa": "3SP، 5SP"
+          }
+        }
+      ]
     },
     {
       "id": "direct-reduced-iron",
@@ -381,7 +453,39 @@
           "کوره‌های قوس الکتریکی",
           "کوره‌های القایی"
         ]
-      }
+      },
+      "specs": [
+        {
+          "label": {
+            "en": "Metallisation",
+            "fa": "درجهٔ متالیزاسیون"
+          },
+          "value": {
+            "en": "≥ 92 %",
+            "fa": "≥ ۹۲٪"
+          }
+        },
+        {
+          "label": {
+            "en": "Total iron",
+            "fa": "آهن کل"
+          },
+          "value": {
+            "en": "≥ 90 %",
+            "fa": "≥ ۹۰٪"
+          }
+        },
+        {
+          "label": {
+            "en": "Carbon",
+            "fa": "کربن"
+          },
+          "value": {
+            "en": "1.5–2.5 %",
+            "fa": "۱٫۵ تا ۲٫۵٪"
+          }
+        }
+      ]
     },
     {
       "id": "iron-ore-pellets",
@@ -409,7 +513,39 @@
           "احیای مستقیم",
           "کوره‌های بلند"
         ]
-      }
+      },
+      "specs": [
+        {
+          "label": {
+            "en": "Total iron",
+            "fa": "آهن کل"
+          },
+          "value": {
+            "en": "≥ 65 %",
+            "fa": "≥ ۶۵٪"
+          }
+        },
+        {
+          "label": {
+            "en": "Size",
+            "fa": "دانه‌بندی"
+          },
+          "value": {
+            "en": "9–16 mm",
+            "fa": "۹ تا ۱۶ میلی‌متر"
+          }
+        },
+        {
+          "label": {
+            "en": "Crushing strength",
+            "fa": "استحکام فشاری"
+          },
+          "value": {
+            "en": "≥ 250 kg/pellet",
+            "fa": "≥ ۲۵۰ کیلوگرم بر گندله"
+          }
+        }
+      ]
     },
     {
       "id": "iron-ore-concentrate",
@@ -437,7 +573,39 @@
           "کارخانه‌های گندله‌سازی",
           "واحدهای آگلومراسیون"
         ]
-      }
+      },
+      "specs": [
+        {
+          "label": {
+            "en": "Total iron",
+            "fa": "آهن کل"
+          },
+          "value": {
+            "en": "≥ 66 %",
+            "fa": "≥ ۶۶٪"
+          }
+        },
+        {
+          "label": {
+            "en": "Moisture",
+            "fa": "رطوبت"
+          },
+          "value": {
+            "en": "≤ 9 %",
+            "fa": "≤ ۹٪"
+          }
+        },
+        {
+          "label": {
+            "en": "Sulphur",
+            "fa": "گوگرد"
+          },
+          "value": {
+            "en": "≤ 0.5 %",
+            "fa": "≤ ۰٫۵٪"
+          }
+        }
+      ]
     },
     {
       "id": "steel-balls",
@@ -467,7 +635,39 @@
           "آسیاب‌های سیمان",
           "نیروگاه‌ها"
         ]
-      }
+      },
+      "specs": [
+        {
+          "label": {
+            "en": "Diameter",
+            "fa": "قطر"
+          },
+          "value": {
+            "en": "20–125 mm",
+            "fa": "۲۰ تا ۱۲۵ میلی‌متر"
+          }
+        },
+        {
+          "label": {
+            "en": "Surface hardness",
+            "fa": "سختی سطح"
+          },
+          "value": {
+            "en": "58–65 HRC",
+            "fa": "۵۸ تا ۶۵ HRC"
+          }
+        },
+        {
+          "label": {
+            "en": "Type",
+            "fa": "نوع"
+          },
+          "value": {
+            "en": "Forged or high-chrome cast",
+            "fa": "فورج یا ریختگی پرکروم"
+          }
+        }
+      ]
     },
     {
       "id": "copper-cathode",
@@ -497,7 +697,39 @@
           "مفتول مسی",
           "آلیاژها"
         ]
-      }
+      },
+      "specs": [
+        {
+          "label": {
+            "en": "Copper",
+            "fa": "مس"
+          },
+          "value": {
+            "en": "≥ 99.99 %",
+            "fa": "≥ ۹۹٫۹۹٪"
+          }
+        },
+        {
+          "label": {
+            "en": "Grade",
+            "fa": "گرید"
+          },
+          "value": {
+            "en": "A, electrolytic",
+            "fa": "A، الکترولیتی"
+          }
+        },
+        {
+          "label": {
+            "en": "Sheet weight",
+            "fa": "وزن هر ورق"
+          },
+          "value": {
+            "en": "100–125 kg",
+            "fa": "۱۰۰ تا ۱۲۵ کیلوگرم"
+          }
+        }
+      ]
     },
     {
       "id": "copper-concentrate",
@@ -525,7 +757,29 @@
           "کارخانه‌های ذوب مس",
           "پالایشگاه‌ها"
         ]
-      }
+      },
+      "specs": [
+        {
+          "label": {
+            "en": "Copper",
+            "fa": "مس"
+          },
+          "value": {
+            "en": "22–28 %",
+            "fa": "۲۲ تا ۲۸٪"
+          }
+        },
+        {
+          "label": {
+            "en": "Moisture",
+            "fa": "رطوبت"
+          },
+          "value": {
+            "en": "≤ 10 %",
+            "fa": "≤ ۱۰٪"
+          }
+        }
+      ]
     },
     {
       "id": "chromite-sand",
@@ -555,7 +809,39 @@
           "ماسهٔ پرکنندهٔ پاتیل",
           "مواد نسوز"
         ]
-      }
+      },
+      "specs": [
+        {
+          "label": {
+            "en": "Cr₂O₃",
+            "fa": "اکسید کروم (Cr₂O₃)"
+          },
+          "value": {
+            "en": "≥ 46 %",
+            "fa": "≥ ۴۶٪"
+          }
+        },
+        {
+          "label": {
+            "en": "AFS fineness",
+            "fa": "عدد ریزی AFS"
+          },
+          "value": {
+            "en": "45–55",
+            "fa": "۴۵ تا ۵۵"
+          }
+        },
+        {
+          "label": {
+            "en": "Silica (SiO₂)",
+            "fa": "سیلیس (SiO₂)"
+          },
+          "value": {
+            "en": "≤ 1 %",
+            "fa": "≤ ۱٪"
+          }
+        }
+      ]
     },
     {
       "id": "magnesium-carbonate",
@@ -585,7 +871,29 @@
           "لاستیک و پلاستیک",
           "پرکننده‌ها"
         ]
-      }
+      },
+      "specs": [
+        {
+          "label": {
+            "en": "MgO",
+            "fa": "اکسید منیزیم (MgO)"
+          },
+          "value": {
+            "en": "≥ 45 %",
+            "fa": "≥ ۴۵٪"
+          }
+        },
+        {
+          "label": {
+            "en": "CaO",
+            "fa": "اکسید کلسیم (CaO)"
+          },
+          "value": {
+            "en": "≤ 1.5 %",
+            "fa": "≤ ۱٫۵٪"
+          }
+        }
+      ]
     },
     {
       "id": "nano",
@@ -615,7 +923,29 @@
           "کامپوزیت‌های پلیمری",
           "افزودنی‌ها"
         ]
-      }
+      },
+      "specs": [
+        {
+          "label": {
+            "en": "Particle size",
+            "fa": "اندازهٔ ذرات"
+          },
+          "value": {
+            "en": "< 100 nm",
+            "fa": "کمتر از ۱۰۰ نانومتر"
+          }
+        },
+        {
+          "label": {
+            "en": "Formulation",
+            "fa": "فرمولاسیون"
+          },
+          "value": {
+            "en": "Tailored to the application",
+            "fa": "متناسب با کاربرد"
+          }
+        }
+      ]
     }
   ],
   "provinces": [
@@ -838,12 +1168,12 @@
       "cover": "business/trading.webp",
       "logo": "logos/mabna-foolad-asia.png",
       "tagline": {
-        "en": "Steel and raw materials, traded with the reach of a group.",
-        "fa": "فولاد و مواد اولیه، با پشتوانه و گسترهٔ یک گروه."
+        "en": "Trading of iron ore products, billet and copper.",
+        "fa": "بازرگانی محصولات سنگ آهن، شمش و مس."
       },
       "lead": {
-        "en": "Trading in metals is about trust as much as tonnage. We turn the group’s production into dependable supply.",
-        "fa": "تجارت فلزات همان‌قدر که به تناژ وابسته است، بر اعتماد استوار است. ما تولیدات گروه را به تأمینی مطمئن بدل می‌کنیم."
+        "en": "The trading arm of MABNA Holding for iron ore products, steel and copper.",
+        "fa": "بازوی بازرگانی هلدینگ مبنا برای محصولات سنگ آهن، فولاد و مس."
       },
       "intro": {
         "en": "Mabna Foolad Asia is the trading arm of MABNA Holding. It connects producers and industrial buyers of iron, steel and copper products at home and abroad.",
@@ -906,8 +1236,8 @@
         }
       ],
       "quote": {
-        "en": "From the mine gate to the customer’s yard, every shipment carries the group’s name.",
-        "fa": "از دهانهٔ معدن تا انبار مشتری، هر محموله نام گروه را با خود دارد."
+        "en": "Pellets, DRI, billet and copper for buyers in Iran and the region, with inspection and export documentation.",
+        "fa": "گندله، آهن اسفنجی، شمش و مس برای خریداران ایران و منطقه، همراه با بازرسی و مستندات صادراتی."
       },
       "panels": [
         "trade-port",
@@ -933,12 +1263,12 @@
       "cover": "hero/molten-steel.webp",
       "logo": "logos/mabna-foolad-parsian.png",
       "tagline": {
-        "en": "Turning steel into the products industry relies on.",
-        "fa": "فولاد را به محصولاتی بدل می‌کنیم که صنعت به آن‌ها متکی است."
+        "en": "Steel billet and grinding balls.",
+        "fa": "شمش فولاد و گلولهٔ آسیاب."
       },
       "lead": {
-        "en": "Our steel is measured by how long it lasts in our customers' operations.",
-        "fa": "ارزش فولاد ما با دوام آن در عملیات مشتریانمان سنجیده می‌شود."
+        "en": "Producer of steel billet and grinding balls for industrial customers.",
+        "fa": "تولیدکنندهٔ شمش فولاد و گلولهٔ آسیاب برای مشتریان صنعتی."
       },
       "intro": {
         "en": "Mabna Foolad Parsian produces and supplies steel products for industrial customers, from semi-finished billet to grinding media for mining and cement plants.",
@@ -1001,8 +1331,8 @@
         }
       ],
       "quote": {
-        "en": "Steel that earns its place in the mill, one tonne at a time.",
-        "fa": "فولادی که جایگاهش را در آسیاب به دست می‌آورد؛ تن به تن."
+        "en": "Billet for rolling mills, and grinding balls for mines, cement plants and power stations.",
+        "fa": "شمش برای کارخانه‌های نورد و گلولهٔ آسیاب برای معادن، کارخانه‌های سیمان و نیروگاه‌ها."
       },
       "panels": [
         "molten-steel",
@@ -1028,12 +1358,12 @@
       "cover": "business/mining.webp",
       "logo": "logos/mabna-steel-caspian.png",
       "tagline": {
-        "en": "Connecting mineral resources with regional markets.",
-        "fa": "پیوند منابع معدنی با بازارهای منطقه."
+        "en": "Iron ore and copper concentrate supply.",
+        "fa": "تأمین کنسانترهٔ سنگ آهن و مس."
       },
       "lead": {
-        "en": "Reliable raw materials are the first link of a strong value chain.",
-        "fa": "مواد اولیهٔ مطمئن، نخستین حلقهٔ یک زنجیرهٔ ارزش استوار است."
+        "en": "Supplier of iron ore and copper concentrate, with a focus on the Caspian region.",
+        "fa": "تأمین‌کنندهٔ کنسانترهٔ سنگ آهن و مس، با تمرکز بر منطقهٔ خزر."
       },
       "intro": {
         "en": "Mabna Steel Caspian extends the group’s reach towards the Caspian region, supplying iron ore and copper raw materials to processors and steelmakers.",
@@ -1096,8 +1426,8 @@
         }
       ],
       "quote": {
-        "en": "We match the right grade with the right customer, shipment after shipment.",
-        "fa": "عیار مناسب را به مشتری مناسب می‌رسانیم؛ محموله پس از محموله."
+        "en": "Concentrate sourced, blended to grade and shipped to pellet plants, smelters and refineries.",
+        "fa": "کنسانتره‌ای که تأمین، با عیار مورد نیاز مخلوط و به کارخانه‌های گندله‌سازی، ذوب و پالایش حمل می‌شود."
       },
       "panels": [
         "mining-pit",
@@ -1123,12 +1453,12 @@
       "cover": "business/energy.webp",
       "logo": "logos/talayeh-afrooz-tirana.png",
       "tagline": {
-        "en": "Steelmaking and solar power, side by side in Tiran.",
-        "fa": "فولادسازی و نیروگاه خورشیدی، در کنار هم در تیران."
+        "en": "Steelmaking and solar power in Tiran.",
+        "fa": "فولادسازی و نیروگاه خورشیدی در تیران."
       },
       "lead": {
-        "en": "We are designing an industrial site where steel and clean energy are made in the same place.",
-        "fa": "سایتی صنعتی طراحی می‌کنیم که فولاد و انرژی پاک را در یک مکان تولید کند."
+        "en": "Developer of the Tirana steel factory and the Tiran solar power plant.",
+        "fa": "مجری کارخانهٔ فولاد تیرانا و نیروگاه خورشیدی تیران."
       },
       "intro": {
         "en": "Talayeh Afrooz Tirana (T.A.T.CO) develops the group’s industrial and energy projects in Tiran, Isfahan province: a steelmaking factory and a solar power plant built to work together.",
@@ -1191,8 +1521,8 @@
         }
       ],
       "quote": {
-        "en": "An industrial site designed to make steel and clean energy in the same place.",
-        "fa": "سایتی صنعتی که فولاد و انرژی پاک را در یک مکان تولید می‌کند."
+        "en": "A steelmaking factory and a solar power plant on one site in Tiran, Isfahan province.",
+        "fa": "یک کارخانهٔ فولادسازی و یک نیروگاه خورشیدی در یک سایت، در تیران استان اصفهان."
       },
       "panels": [
         "molten-steel",
@@ -1217,12 +1547,12 @@
       "cover": "hero/nano-lab.webp",
       "logo": "logos/arna-nano-faravar.png",
       "tagline": {
-        "en": "Engineering materials at the nanoscale.",
-        "fa": "مهندسی مواد در مقیاس نانو."
+        "en": "Nano-powders for industrial use.",
+        "fa": "نانوپودر برای مصارف صنعتی."
       },
       "lead": {
-        "en": "Small particles, large consequences for the performance of materials.",
-        "fa": "ذراتی کوچک، با اثری بزرگ بر عملکرد مواد."
+        "en": "Knowledge-based producer of nanomaterials for industry.",
+        "fa": "تولیدکنندهٔ دانش‌بنیان نانومواد برای صنعت."
       },
       "intro": {
         "en": "Arna Nano Faravar is a knowledge-based company in which MABNA invests to develop and produce nanomaterials for industrial applications.",
@@ -1285,8 +1615,8 @@
         }
       ],
       "quote": {
-        "en": "We engineer what happens at a billionth of a metre.",
-        "fa": "آنچه را در یک‌میلیاردم متر رخ می‌دهد، مهندسی می‌کنیم."
+        "en": "Nano-powders for coatings, composites and industrial additives, produced in Yazd province.",
+        "fa": "نانوپودر برای پوشش‌ها، کامپوزیت‌ها و افزودنی‌های صنعتی، تولیدشده در استان یزد."
       },
       "panels": [
         "nano-lab",
@@ -1312,12 +1642,12 @@
       "cover": "business/industrial.webp",
       "logo": "logos/ferro-poulad-alborz.png",
       "tagline": {
-        "en": "Proving new process technologies before they scale.",
-        "fa": "آزمودن فناوری‌های نوین فرایندی، پیش از ورود به مقیاس صنعتی."
+        "en": "Metallurgical pilot lines.",
+        "fa": "خطوط پایلوت متالورژی."
       },
       "lead": {
-        "en": "We take ideas out of the laboratory and test them where steel is actually made.",
-        "fa": "ایده‌ها را از آزمایشگاه بیرون می‌آوریم و همان جایی می‌آزماییم که فولاد واقعاً ساخته می‌شود."
+        "en": "Knowledge-based company running the group’s metallurgical pilot in Tiran.",
+        "fa": "شرکت دانش‌بنیان مجری پایلوت متالورژی گروه در تیران."
       },
       "intro": {
         "en": "Ferro Poulad Alborz runs the group’s knowledge-based pilot in Tiran, where new metallurgical processes are tested, measured and prepared for industrial scale.",
@@ -1380,8 +1710,8 @@
         }
       ],
       "quote": {
-        "en": "A good pilot answers in months what a full plant would answer in years.",
-        "fa": "یک پایلوت خوب در چند ماه به پرسش‌هایی پاسخ می‌دهد که یک کارخانهٔ کامل در چند سال."
+        "en": "Pilot lines in Tiran that test new ironmaking and steelmaking processes with real raw materials.",
+        "fa": "خطوط پایلوت در تیران برای آزمودن فرایندهای نوین آهن‌سازی و فولادسازی با مواد اولیهٔ واقعی."
       },
       "panels": [
         "nano-lab",
@@ -1406,12 +1736,12 @@
       "cover": "business/investment.webp",
       "logo": "logos/dirgodaz-azar-mahan.png",
       "tagline": {
-        "en": "Refractory minerals for high-temperature industry.",
-        "fa": "کانی‌های نسوز برای صنایع با دمای بالا."
+        "en": "Chromite sand and refractory minerals.",
+        "fa": "ماسهٔ کرومیت و کانی‌های نسوز."
       },
       "lead": {
-        "en": "Materials that hold their ground when everything around them melts.",
-        "fa": "موادی که پایدار می‌مانند، وقتی همه‌چیز در پیرامونشان ذوب می‌شود."
+        "en": "Processor of refractory raw materials and foundry minerals in Mahan, Kerman province.",
+        "fa": "فرآوری مواد اولیهٔ نسوز و کانی‌های ریخته‌گری در ماهان، استان کرمان."
       },
       "intro": {
         "en": "Dirgodaz Azar Mahan processes refractory raw materials and foundry minerals at its plant in Mahan, Kerman province, for industries that operate at the highest temperatures.",
@@ -1474,8 +1804,8 @@
         }
       ],
       "quote": {
-        "en": "Heat is our customers' daily reality. Resisting it is our job.",
-        "fa": "حرارت، واقعیت روزمرهٔ مشتریان ماست؛ ایستادگی در برابر آن، کار ما."
+        "en": "Chromite sand and magnesium carbonate for refractory producers and steel foundries.",
+        "fa": "ماسهٔ کرومیت و کربنات منیزیم برای تولیدکنندگان نسوز و ریخته‌گری‌های فولاد."
       },
       "panels": [
         "mining-pit",

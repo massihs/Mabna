@@ -10,11 +10,11 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from brand import emblem_file, khatam_tile  # noqa: E402
+from brand import emblem_file  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "assets", "img", "brand")
-NAVY, BRASS, BRASS_HI, IVORY = "#0c1a30", "#b38a4d", "#c9a467", "#f4f0e7"
+NAVY, COPPER, COPPER_HI, IVORY = "#0e2340", "#b65a26", "#e0884e", "#f3f5f8"
 
 
 def write(name, text):
@@ -24,36 +24,32 @@ def write(name, text):
 
 
 def og_html():
-    pattern = "data:image/svg+xml," + khatam_tile(88).replace("#", "%23").replace("%2523", "%23")
     img = "file://" + os.path.join(ROOT, "assets", "img", "hero", "molten-steel.webp")
-    em = emblem_file(IVORY, BRASS_HI)
+    em = emblem_file(IVORY, COPPER_HI)
     return f"""<!doctype html><html><head><meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..500;1,6..72,400&family=Geist:wght@400..600&family=Markazi+Text:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400..700&family=Vazirmatn:wght@700&display=swap">
 <style>
-*{{margin:0;box-sizing:border-box}} body{{width:1200px;height:630px;overflow:hidden;background:{NAVY};color:{IVORY};font-family:Geist}}
-.photo{{position:absolute;inset:0 0 0 auto;width:600px;background:url('{img}') center/cover}}
-.photo::after{{content:"";position:absolute;inset:0;background:linear-gradient(90deg,{NAVY} 0%,rgba(12,26,48,.7) 30%,rgba(12,26,48,.1) 100%)}}
-.pat{{position:absolute;inset:0;width:600px;background:{BRASS_HI};opacity:.09;-webkit-mask:url("{pattern}") 0 0/88px;
-  -webkit-mask-composite:source-in}}
-.pat::after{{content:""}}
-.fade{{position:absolute;inset:0;width:600px;background:linear-gradient(90deg,rgba(12,26,48,0) 60%,{NAVY} 100%)}}
-.in{{position:absolute;left:84px;top:78px;right:470px;bottom:70px;display:flex;flex-direction:column}}
-.lock{{display:flex;align-items:center;gap:20px}} .lock svg{{width:68px;height:68px}}
-.wm b{{display:block;font:500 40px/1 Newsreader;letter-spacing:.16em}} .wm small{{display:block;font:500 12px/1 Geist;letter-spacing:.62em;margin-top:10px;color:rgba(244,240,231,.7)}}
-h1{{font:400 60px/1.04 Newsreader;letter-spacing:-.02em;margin-top:auto}} h1 em{{color:{BRASS_HI}}}
-.foot{{display:flex;align-items:center;gap:18px;margin-top:34px;font:500 15px Geist;letter-spacing:.14em;text-transform:uppercase;color:rgba(244,240,231,.72)}}
-.foot i{{width:36px;height:1px;background:{BRASS_HI}}} .fa{{font:700 40px/1 'Markazi Text';color:{BRASS_HI};padding-left:24px;margin-left:6px;border-left:1px solid rgba(244,240,231,.25)}}
-</style></head><body><div class="photo"></div><div class="pat"></div><div class="fade"></div>
+*{{margin:0;box-sizing:border-box}} body{{width:1200px;height:630px;overflow:hidden;background:{NAVY};color:{IVORY};font-family:'Libre Franklin'}}
+.photo{{position:absolute;inset:0 0 0 auto;width:560px;background:url('{img}') center/cover}}
+.photo::after{{content:"";position:absolute;inset:0;background:linear-gradient(90deg,{NAVY} 0%,rgba(14,35,64,.55) 35%,rgba(14,35,64,.05) 100%)}}
+.in{{position:absolute;left:84px;top:80px;right:500px;bottom:76px;display:flex;flex-direction:column}}
+.lock{{display:flex;align-items:center;gap:20px}} .lock svg{{width:64px;height:64px}}
+.wm b{{display:block;font:700 38px/1 'Libre Franklin';letter-spacing:.16em}} .wm small{{display:block;font:600 12px/1 'Libre Franklin';letter-spacing:.56em;margin-top:10px;color:rgba(243,245,248,.7)}}
+.fa{{font:700 34px/1 Vazirmatn;color:{COPPER_HI};padding-left:22px;margin-left:6px;border-left:1px solid rgba(243,245,248,.25)}}
+h1{{font:600 54px/1.1 'Libre Franklin';letter-spacing:-.025em;margin-top:auto}}
+.foot{{display:flex;align-items:center;gap:16px;margin-top:30px;font:600 15px 'Libre Franklin';letter-spacing:.12em;text-transform:uppercase;color:rgba(243,245,248,.72)}}
+.foot i{{width:32px;height:2px;background:{COPPER_HI}}}
+</style></head><body><div class="photo"></div>
 <div class="in"><div class="lock">{em}<div class="wm"><b>MABNA</b><small>HOLDING</small></div><span class="fa">مبنا</span></div>
-<h1>Building the foundations of <em>tomorrow’s industry.</em></h1>
+<h1>Iron, steel, copper and industrial minerals, from mine to market.</h1>
 <div class="foot"><i></i>Mining · Metals · Energy · Materials</div></div></body></html>"""
 
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    write("logo.svg", emblem_file(NAVY, BRASS))
-    write("logo-light.svg", emblem_file(IVORY, BRASS_HI))
-    write("favicon.svg", emblem_file(IVORY, BRASS_HI, bg=NAVY, pad=22))
+    write("logo.svg", emblem_file(NAVY, COPPER))
+    write("logo-light.svg", emblem_file(IVORY, COPPER_HI))
+    write("favicon.svg", emblem_file(IVORY, COPPER_HI, bg=NAVY, pad=22))
     og = os.path.join(OUT, "og.html")
     with open(og, "w", encoding="utf-8") as f:
         f.write(og_html())

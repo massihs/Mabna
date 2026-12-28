@@ -9,6 +9,7 @@ Typography rules (the admin page checks the first two):
 A missing Persian text falls back to English.
 """
 from store import SITE_DATA as D, pick
+from content import specs
 
 
 def t(v):
@@ -27,7 +28,9 @@ BUSINESSES = {b["id"]: {k: t(b[k]) for k in ("verb", "name", "title", "text")} f
 
 FAMILIES = {f["id"]: t(f["label"]) for f in D["families"]}
 
-PRODUCTS = {p["id"]: {k: t(p[k]) for k in ("name", "form", "text", "uses")} for p in D["products"]}
+PRODUCTS = {p["id"]: {**{k: t(p[k]) for k in ("name", "form", "text", "uses")}, "specs": specs(p, "fa")} for p in D["products"]}
+
+HERO_TEXT = [(t(s.get("title")) or "", t(s.get("text")) or "") for s in D["hero_slides"]]
 
 AREA_LABELS = {a["id"]: t(a["label"]) for a in D["areas"]}
 

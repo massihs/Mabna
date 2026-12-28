@@ -91,8 +91,14 @@ def localize(lang):
             acts = [(c["activities"][k][0], *t["activities"][k]) for k in range(len(c["activities"]))]
             c = dict(c, **{k: v for k, v in t.items() if k != "activities"}, activities=acts)
         companies.append(c)
+    texts = FA.HERO_TEXT if fa else EN.HERO_TEXT
+    hero = []
+    for i, (bid, img) in enumerate(EN.HERO_SLIDES):
+        b = next(x for x in businesses if x["id"] == bid)
+        title, text = texts[i] if i < len(texts) else ("", "")
+        hero.append({"id": bid, "img": img, "title": title or b["title"], "text": text or b["text"]})
     return SimpleNamespace(
-        stats=stats, businesses=businesses, business={b["id"]: b for b in businesses}, pillars=pillars,
+        hero=hero, stats=stats, businesses=businesses, business={b["id"]: b for b in businesses}, pillars=pillars,
         panels=FA.HERO_PANELS if fa else dict(EN.HERO_PANELS), families=FA.FAMILIES if fa else EN.FAMILIES,
         products=products, areas=FA.AREA_LABELS if fa else EN.AREA_LABELS, prov=prov, sites=sites,
         projects=projects, companies=companies, company={c["slug"]: c for c in companies},
@@ -181,13 +187,12 @@ def local_year(lang):
 
 # ------------------------------------------------------------------ chrome
 FONTS = {
-    "en": ["https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500"
-           "&family=Geist:wght@400..600&display=swap",
+    "en": ["https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400..700&display=swap",
            # the only Persian on English pages: the language switch and the word mabna
-           "https://fonts.googleapis.com/css2?family=Vazirmatn:wght@500&family=Markazi+Text:wght@700"
+           "https://fonts.googleapis.com/css2?family=Vazirmatn:wght@500;700"
            "&text=%D9%81%D8%A7%D8%B1%D8%B3%DB%8C%D9%85%D8%A8%D9%86%D8%A7%D9%8E&display=swap"],
-    "fa": ["https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400..800&family=Markazi+Text:wght@500..700"
-           "&family=Geist:wght@400..600&display=swap"],
+    "fa": ["https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400..800"
+           "&family=Libre+Franklin:wght@400..600&display=swap"],
 }
 
 
@@ -215,7 +220,7 @@ def head(P, title, desc, extra="", alternates=True):
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{SITE["url"]}/assets/img/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0c1a30">
+<meta name="theme-color" content="#0e2340">
 <link rel="icon" href="{P.img("brand/favicon.svg")}" type="image/svg+xml">
 <link rel="icon" href="{P.img("brand/favicon-32.png")}" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="{P.img("brand/apple-touch-icon.png")}">
@@ -343,7 +348,7 @@ def footer(P, products=True):
                      (P.t("sustainability"), "#responsibility"), (P.t("contact_us"), "#contact")])
     pdata = {p["id"]: {
         "name": p["name"], "family": d.families[p["family"]], "form": p["form"], "text": p["text"],
-        "uses": p["uses"], "company": d.company[p["company"]]["name"], "slug": p["company"],
+        "uses": p["uses"], "specs": p.get("specs") or [], "company": d.company[p["company"]]["name"], "slug": p["company"],
         "href": P.co(p["company"]), "img": P.img(p.get("img") or f"products/{p['id']}.webp"),
     } for p in d.products}
     drawer = f"""
@@ -358,8 +363,10 @@ def footer(P, products=True):
       <dl class="drawer__specs">
         <div><dt>{P.t("form_k")}</dt><dd data-dr="form"></dd></div>
         <div><dt>{P.t("supplied")}</dt><dd><a data-dr="company" href="#"></a></dd></div>
-        <div><dt>{P.t("specs")}</dt><dd>{P.t("specs_v")}</dd></div>
       </dl>
+      <p class="drawer__h">{P.t("specs")}</p>
+      <dl class="drawer__specs drawer__specs--tech" data-dr="specs"></dl>
+      <p class="drawer__note">{P.t("specs_v")}</p>
       <p class="drawer__h">{P.t("uses")}</p>
       <ul class="tags" data-dr="uses"></ul>
       <a class="btn btn--accent" href="{P.home("#contact")}" data-dr="quote" data-topic="products">{P.t("quote_btn")} {ARROW}</a>
@@ -369,7 +376,6 @@ def footer(P, products=True):
 <script type="application/json" id="product-data">{json.dumps(pdata, ensure_ascii=False)}</script>""" if products else ""
     return f"""</main>
 <footer class="ftr">
-  <div class="ftr__art" aria-hidden="true">{emblem("ftr__emblem")}</div>
   <div class="wrap">
     <div class="ftr__top">
       {brand(P, "brand brand--ftr")}
@@ -435,13 +441,11 @@ def map_svg(P, site_ids=None, interactive=True, crop=None, label=None):
                  if interactive else "")
         big = n > 1 and interactive
         sites.append(f"""<g class="site" data-site="{sid}" data-areas="{areas}" transform="translate({x:.1f} {y:.1f})"{attrs}>
-  <path class="site__pillar" d="M-3 0V{-(26 + 16 * n)}h6V0z"/><ellipse class="site__cap" cy="{-(26 + 16 * n)}" rx="3" ry="1.4"/>
   <g class="site__mk"><circle class="site__halo" r="22"/><circle class="site__ring" r="11"/><circle class="site__dot" r="{8 if big else 6}"/>
   {f'<text class="site__n" y="3.5">{P.n(n)}</text>' if big else ''}
   <text class="site__label" x="{-16 if P.rtl else 16}" y="-12">{E(s["name"])}</text></g>
 </g>""")
     return f"""<svg class="map" viewBox="{' '.join(str(round(v)) for v in vb)}" role="img" aria-label="{E(label or P.t("map_label"))}" preserveAspectRatio="xMidYMid meet">
-<defs><linearGradient id="mpillar" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#dcc398" stop-opacity=".85"/><stop offset="1" stop-color="#dcc398" stop-opacity="0"/></linearGradient></defs>
 <rect class="map__sea-bg" x="-200" y="-200" width="{W + 400}" height="{H + 400}"/>
 <path class="map__nb" d="{MAP["neighbors"]}"/>
 <path class="map__plinth" d="{MAP["iran"]}" transform="translate(0 16)"/>
@@ -468,6 +472,9 @@ def crop_for(site_ids, pad=300, ratio=4 / 3):
 
 
 def product_card(P, p, i):
+    sp = p.get("specs") or []
+    specs = ('<span class="pcard__specs">' + "".join(
+        f'<span class="pcard__spec"><span>{E(k)}</span><b>{E(v)}</b></span>' for k, v in sp[:2]) + '</span>') if sp else ""
     return f"""<li class="pcard reveal" style="--d:{i % 4}" data-family="{p["family"]}">
   <button type="button" class="pcard__btn" data-product="{p["id"]}" aria-haspopup="dialog">
     <span class="pcard__img"><img src="{P.img(p.get("img") or "products/" + p["id"] + ".webp")}" alt="" loading="lazy" width="960" height="857"></span>
@@ -476,6 +483,7 @@ def product_card(P, p, i):
       <span class="pcard__name">{E(p["name"])}</span>
       <span class="pcard__co">{E(P.d.company[p["company"]]["name"])}</span>
       <span class="pcard__text">{E(p["text"])}</span>
+      {specs}
       <span class="pcard__more">{P.t("view_details")} {icon("plus")}</span>
     </span>
   </button>
@@ -507,21 +515,33 @@ def chain_static(P, c):
 def build_home(lang):
     P = Page(lang, "index.html")
     d = P.d
+    n_slides = len(d.hero)
     slides = "".join(
         f'<figure class="hero__slide{" is-active" if i == 0 else ""}" data-slide>'
-        f'{P.pic(img, defer=i > 0, extra=(FETCH_HIGH if i == 0 else "") + " decoding=" + chr(34) + "async" + chr(34))}</figure>'
-        for i, (bid, img) in enumerate(EN.HERO_SLIDES))
+        f'{P.pic(s["img"], defer=i > 0, extra=(FETCH_HIGH if i == 0 else "") + " decoding=" + chr(34) + "async" + chr(34))}</figure>'
+        for i, s in enumerate(d.hero))
     tabs = "".join(
         f'<button type="button" class="hero__tab{" is-active" if i == 0 else ""}" data-slide-to="{i}" aria-pressed="{"true" if i == 0 else "false"}">'
-        f'<span class="hero__prog"><i></i></span><span class="hero__tabl">{E(d.business[bid]["name"])}</span></button>'
-        for i, (bid, img) in enumerate(EN.HERO_SLIDES))
-    caps = "".join(
-        f'<a class="hero__cap{" is-active" if i == 0 else ""}" href="#biz-{bid}" data-cap><span class="hero__capk">{icon(BIZ_ICON[bid])}{E(d.business[bid]["verb"])}</span>'
-        f'<b>{E(d.business[bid]["title"])}</b><i>{P.t("learn_more")} {ARROW}</i></a>'
-        for i, (bid, img) in enumerate(EN.HERO_SLIDES))
+        f'<span class="hero__prog"><i></i></span><span class="hero__tabl">{E(d.business[s["id"]]["name"])}</span></button>'
+        for i, s in enumerate(d.hero))
+    texts = []
+    for i, s in enumerate(d.hero):
+        second = ((P.t("see_products"), "#products") if s["id"] in ("mining", "industrial", "trading")
+                  else (P.t("our_companies"), "#companies"))
+        texts.append(f"""<div class="hero__text{" is-active" if i == 0 else ""}" data-cap>
+        <p class="hero__area">{icon(BIZ_ICON[s["id"]])}{E(d.business[s["id"]]["name"])}</p>
+        <p class="hero__title">{E(s["title"])}</p>
+        <p class="hero__lead">{E(s["text"])}</p>
+        <div class="hero__cta">
+          <a class="btn btn--accent" href="#biz-{s["id"]}">{P.t("learn_more")} {ARROW}</a>
+          <a class="btn btn--outline" href="{second[1]}">{second[0]}</a>
+        </div>
+      </div>""")
+    pause_ico = ('<svg class="ico ico--pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>'
+                 '<svg class="ico ico--play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>')
 
     stats = "".join(
-        f'<li class="reveal" style="--d:{i}"><b><span data-count="{n}">{P.n(n)}</span><sup>{s}</sup></b><span>{E(lab)}</span></li>'
+        f'<li><b><span data-count="{n}">{P.n(n)}</span>{f"<sup>{s}</sup>" if s else ""}</b><span>{E(lab)}</span></li>'
         for i, (n, s, lab) in enumerate(d.stats))
     pillars = "".join(f"""<li class="pillar reveal" style="--d:{i}">
   <span class="ibox">{icon(ic)}</span><h3>{E(t)}</h3><p>{E(txt)}</p>
@@ -530,17 +550,13 @@ def build_home(lang):
     steps, panels = [], []
     for i, b in enumerate(d.businesses):
         on = i == 0
-        steps.append(f"""<button type="button" class="vchain__step{" is-active" if on else ""}" role="tab" id="tab-{b["id"]}" aria-controls="biz-{b["id"]}" aria-selected="{"true" if on else "false"}" tabindex="{0 if on else -1}" data-tab="{b["id"]}" style="--k:{i}">
-  <span class="vchain__dot">{icon(BIZ_ICON[b["id"]])}</span><span class="vchain__verb">{E(b["verb"])}</span><span class="vchain__name">{E(b["name"])}</span>
-</button>""")
+        steps.append(f"""<button type="button" class="btab{" is-active" if on else ""}" role="tab" id="tab-{b["id"]}" aria-controls="biz-{b["id"]}" aria-selected="{"true" if on else "false"}" tabindex="{0 if on else -1}" data-tab="{b["id"]}">{icon(BIZ_ICON[b["id"]])}<span>{E(b["name"])}</span></button>""")
         cos = [c for c in d.companies if b["id"] in c["areas"]]
         co_links = "".join(f'<li><a href="{P.co(c["slug"])}">{P.logo(c)}<span>{E(c["name"])}</span>{icon("arrow-r")}</a></li>' for c in cos)
         panels.append(f"""<article class="bpanel{" is-active" if on else ""}" id="biz-{b["id"]}" role="tabpanel" aria-labelledby="tab-{b["id"]}" data-panel="{b["id"]}">
   <div class="bpanel__img"><img src="{P.img(b["img"])}" alt="" loading="lazy"></div>
   <div class="bpanel__body">
-    <div class="bpanel__head"><span class="ibox">{icon(BIZ_ICON[b["id"]])}</span><p class="eyebrow">{E(b["verb"])}</p></div>
-    <h3>{E(b["name"])}</h3>
-    <p class="bpanel__title">{E(b["title"])}</p>
+    <h3>{E(b["title"])}</h3>
     <p class="bpanel__text">{E(b["text"])}</p>
     <p class="bpanel__label">{P.t("group_companies")}</p>
     <ul class="bpanel__cos">{co_links}</ul>
@@ -575,10 +591,11 @@ def build_home(lang):
     ccards = "".join(f'<li><a {attrs}><span class="ibox">{icon(ic)}</span><span><b>{t}</b><small>{desc}</small></span></a></li>'
                      for ic, t, desc, attrs in contact_cards)
     n_proj, n_sites, n_prov = len(d.projects), len(d.sites), len(EN.HIGHLIGHT_PROVINCES)
-    slide_ids = [b for b, _ in EN.HERO_SLIDES]
-    sparks = (f'  <canvas class="sparks" data-sparks="{slide_ids.index("industrial")}" aria-hidden="true"></canvas>\n'
-              if "industrial" in slide_ids else "")
-    marquee = "".join(f'<span>{E(b["name"])}</span><i></i>' for b in d.businesses)
+
+    def carousel_ui(label):
+        return (f'<div class="carousel__ui"><span class="carousel__bar" aria-hidden="true"><i></i></span>'
+                f'<button type="button" class="carousel__btn" data-prev aria-label="{E(P.t("prev_slide"))} · {E(label)}">{icon("arrow-l")}</button>'
+                f'<button type="button" class="carousel__btn" data-next aria-label="{E(P.t("next_slide"))} · {E(label)}">{icon("arrow-r")}</button></div>')
 
     jsonld = {
         "@context": "https://schema.org", "@type": "Organization", "name": P.t("holding"),
@@ -589,52 +606,63 @@ def build_home(lang):
     }
 
     body = f"""
-<section class="hero night" id="top" data-slider>
+<section class="hero night" id="top" data-slider aria-roledescription="carousel" aria-label="{E(P.t("slideshow"))}">
   <div class="hero__slides">{slides}</div>
   <div class="hero__shade" aria-hidden="true"></div>
-{sparks}  <div class="wrap hero__in">
-    <div class="hero__copy">
-      <p class="eyebrow eyebrow--light intro" style="--i:0">{P.t("hero_eyebrow")}</p>
-      <h1 class="display">{lines(P.t("hero_lines"), True)}</h1>
-      <p class="hero__lead intro" style="--i:3">{P.t("hero_lead")}</p>
-      <div class="hero__cta intro" style="--i:4">
-        <a class="btn btn--accent" href="#about">{P.t("discover")} {ARROW}</a>
-        <a class="btn btn--outline" href="#companies">{P.t("our_companies")}</a>
+  <div class="wrap hero__in">
+    <h1 class="hero__kicker intro" style="--i:0">{P.t("hero_eyebrow")}</h1>
+    <div class="hero__texts intro" style="--i:1">
+      {"".join(texts)}
+    </div>
+  </div>
+  <div class="hero__bar intro" style="--i:3">
+    <div class="wrap hero__nav">
+      <div class="hero__tabs" style="--count:{n_slides}" role="group" aria-label="{E(P.t("slideshow"))}">{tabs}</div>
+      <div class="hero__ctrl">
+        <button type="button" class="hero__btn" data-slide-prev aria-label="{E(P.t("prev_slide"))}">{icon("arrow-l")}</button>
+        <button type="button" class="hero__btn" data-slide-pause aria-pressed="false" aria-label="{E(P.t("pause"))}" data-pause="{E(P.t("pause"))}" data-play="{E(P.t("play"))}">{pause_ico}</button>
+        <button type="button" class="hero__btn" data-slide-next aria-label="{E(P.t("next_slide"))}">{icon("arrow-r")}</button>
       </div>
     </div>
-    <div class="hero__caps intro" style="--i:5">{caps}</div>
   </div>
-  <div class="wrap hero__nav intro" style="--i:6">
-    <div class="hero__tabs" style="--count:{len(EN.HERO_SLIDES)}" role="group" aria-label="{E(P.t("slideshow"))}">{tabs}</div>
-  </div>
+</section>
+
+<section class="figs" aria-label="{E(P.t("glance_label"))}">
+  <div class="wrap"><ul class="figs__list" style="--count:{len(d.stats)}">{stats}</ul></div>
 </section>
 
 <section class="section about" id="about">
   <div class="wrap">
     <div class="about__grid">
-      <div>
+      <div class="about__head">
         <p class="eyebrow reveal">{P.t("about_mabna")}</p>
         <h2 class="reveal">{P.h("about_h2")}</h2>
-        <figure class="about__visual reveal">
-          <canvas class="mono3d" data-mono3d aria-hidden="true"></canvas>
-          <figcaption>{P.t("drag_3d")}</figcaption>
-        </figure>
+        <div class="about__word reveal"><span lang="fa">{P.t("word_big")}</span><p>{P.t("word_def")}</p></div>
       </div>
       <div class="about__body">
         <p class="lead reveal">{P.t("about_lead")}</p>
         <p class="reveal">{P.t("about_p")}</p>
-        <div class="about__word reveal"><span lang="fa">{P.t("word_big")}</span><p>{P.t("word_def")}</p></div>
+        <p class="reveal"><a class="link" href="#companies">{P.t("our_companies")} {ARROW}</a></p>
       </div>
     </div>
     <ul class="pillars" style="--count:{min(len(d.pillars), 4)}">{pillars}</ul>
-    <div class="kpis reveal">
-      <p class="kpis__label">{P.t("glance_label")}</p>
-      <ul class="kpis__list" style="--count:{len(d.stats)}">{stats}</ul>
-    </div>
   </div>
 </section>
 
-<div class="marquee" aria-hidden="true"><div class="marquee__track">{marquee}{marquee}</div></div>
+<section class="section products" id="products">
+  <div class="wrap">
+    <div class="sechead">
+      <div><p class="eyebrow reveal">{P.t("products")}</p><h2 class="reveal">{P.h("prod_h2")}</h2></div>
+      <p class="sechead__aside reveal">{P.t("prod_aside")}</p>
+    </div>
+    <div class="tabs reveal" role="group" aria-label="{E(P.t("filter_products"))}"><button type="button" class="tab is-active" data-family="all">{P.t("all_products")}</button>{fam_tabs}</div>
+    <div class="carousel carousel--products" data-carousel>
+      <ul class="pgrid" data-pgrid data-track>{products}</ul>
+      {carousel_ui(P.t("products"))}
+    </div>
+    <p class="products__note">{P.t("specs_v")}</p>
+  </div>
+</section>
 
 <section class="section biz" id="businesses">
   <div class="wrap">
@@ -642,12 +670,8 @@ def build_home(lang):
       <div><p class="eyebrow reveal">{P.t("biz_areas")}</p><h2 class="reveal">{P.h("biz_h2")}</h2></div>
       <p class="sechead__aside reveal">{P.t("biz_aside")}</p>
     </div>
-    <div class="biz__track" data-biz-track>
-      <div class="biz__stage">
-        <div class="vchain reveal" style="--n:{len(d.businesses)}" role="tablist" aria-label="{E(P.t("biz_areas"))}" data-tabs>{"".join(steps)}<span class="vchain__pulse" aria-hidden="true"></span></div>
-        <div class="biz__panels">{"".join(panels)}</div>
-      </div>
-    </div>
+    <div class="btabs reveal" role="tablist" aria-label="{E(P.t("biz_areas"))}" data-tabs>{"".join(steps)}</div>
+    <div class="biz__panels">{"".join(panels)}</div>
   </div>
 </section>
 
@@ -657,20 +681,23 @@ def build_home(lang):
       <div><p class="eyebrow reveal">{P.t("our_companies")}</p><h2 class="reveal">{P.h("cos_h2")}</h2></div>
       <p class="sechead__aside reveal">{P.t("cos_aside")}</p>
     </div>
-    <ul class="cgrid">
-      {cards}
-      <li class="reveal" style="--d:3"><a class="ccard ccard--cta" href="#contact" data-topic="partnerships">
-        <span class="eyebrow eyebrow--light">{P.t("partnerships")}</span>
-        <span class="ccard__name">{P.h("cta_h")}</span>
-        <span class="ccard__tag">{P.t("cta_p")}</span>
-        <span class="link link--light">{P.t("get_in_touch")} {ARROW}</span>
-      </a></li>
-    </ul>
+    <div class="carousel" data-carousel>
+      <ul class="cgrid" data-track>
+        {cards}
+        <li class="reveal" style="--d:3"><a class="ccard ccard--cta" href="#contact" data-topic="partnerships">
+          <span class="eyebrow eyebrow--light">{P.t("partnerships")}</span>
+          <span class="ccard__name">{P.h("cta_h")}</span>
+          <span class="ccard__tag">{P.t("cta_p")}</span>
+          <span class="link link--light">{P.t("get_in_touch")} {ARROW}</span>
+        </a></li>
+      </ul>
+      {carousel_ui(P.t("companies"))}
+    </div>
   </div>
 </section>
 
 <section class="feature night" aria-label="{E(P.t("featured"))}">
-  <div class="feature__img" data-parallax-img>{P.pic("business/energy-wide.webp", P.t("feat_alt"), extra=' loading="lazy"')}</div>
+  <div class="feature__img">{P.pic("business/energy-wide.webp", P.t("feat_alt"), extra=' loading="lazy"')}</div>
   <div class="wrap feature__in">
     <div class="feature__card reveal">
       <p class="eyebrow eyebrow--light">{P.t("featured")}</p>
@@ -718,53 +745,34 @@ def build_home(lang):
   <script type="application/json" id="site-data">{json.dumps(site_meta, ensure_ascii=False)}</script>
 </section>
 
-<section class="section split" aria-label="{E(P.t("innov_aria"))}">
-  <div class="wrap split__in">
-    <div class="split__media reveal"><img src="{P.img("business/industrial-wide.webp")}" alt="{E(P.t("innov_alt"))}" loading="lazy"></div>
-    <div class="split__copy">
-      <p class="eyebrow reveal">{P.t("innov")}</p>
-      <h2 class="reveal">{P.h("innov_h2")}</h2>
-      <p class="reveal">{P.t("innov_p")}</p>
+<section class="section duo" id="responsibility" aria-label="{E(P.t("innov"))} · {E(P.t("sustainability"))}">
+  <div class="wrap duo__grid">
+    <article class="duo__item reveal" id="innovation">
+      <div class="duo__img"><img src="{P.img("business/industrial-wide.webp")}" alt="{E(P.t("innov_alt"))}" loading="lazy"></div>
+      <p class="eyebrow">{P.t("innov")}</p>
+      <h2>{P.h("innov_h2")}</h2>
+      <p class="duo__p">{P.t("innov_p")}</p>
       <ul class="ticks">
-        <li class="reveal"><span class="ibox">{icon("factory")}</span><span>{P.t("tick1")}</span></li>
-        <li class="reveal"><span class="ibox">{icon("atom")}</span><span>{P.t("tick2")}</span></li>
-        <li class="reveal"><span class="ibox">{icon("arrow")}</span><span>{P.t("tick3")}</span></li>
+        <li>{icon("factory")}<span>{P.t("tick1")}</span></li>
+        <li>{icon("atom")}<span>{P.t("tick2")}</span></li>
+        <li>{icon("check")}<span>{P.t("tick3")}</span></li>
       </ul>
-      <div class="split__links reveal">
+      <div class="duo__links">
         <a class="link" href="{P.co("ferro-poulad-alborz")}">{E(d.company["ferro-poulad-alborz"]["name"])} {ARROW}</a>
         <a class="link" href="{P.co("arna-nano-faravar")}">{E(d.company["arna-nano-faravar"]["name"])} {ARROW}</a>
       </div>
-    </div>
-  </div>
-</section>
-
-<section class="section products" id="products">
-  <div class="wrap">
-    <div class="sechead">
-      <div><p class="eyebrow reveal">{P.t("products")}</p><h2 class="reveal">{P.h("prod_h2")}</h2></div>
-      <p class="sechead__aside reveal">{P.t("prod_aside")}</p>
-    </div>
-    <div class="tabs reveal" role="group" aria-label="{E(P.t("filter_products"))}"><button type="button" class="tab is-active" data-family="all">{P.t("all_products")}</button>{fam_tabs}</div>
-    <ul class="pgrid" data-pgrid>{products}</ul>
-  </div>
-</section>
-
-<section class="section resp" id="responsibility">
-  <div class="wrap resp__grid">
-    <div class="resp__media reveal">
-      <img src="{P.img("hero/saffron-agri.webp")}" alt="{E(P.t("resp_alt"))}" loading="lazy">
-      <div class="resp__stat"><b data-count="12">{P.n(12)}</b><span>{P.t("resp_stat")}</span></div>
-    </div>
-    <div class="resp__copy">
-      <p class="eyebrow reveal">{P.t("sustainability")}</p>
-      <h2 class="reveal">{P.h("resp_h2")}</h2>
-      <p class="reveal">{P.t("resp_p")}</p>
-      <ul class="resp__list">
-        <li class="reveal"><span class="ibox">{icon("cap")}</span><div><h3>{P.t("edu")}</h3><p>{P.t("edu_p")}</p></div></li>
-        <li class="reveal" style="--d:1"><span class="ibox">{icon("leaf")}</span><div><h3>{P.t("env")}</h3><p>{P.t("env_p")}</p></div></li>
-        <li class="reveal" style="--d:2"><span class="ibox">{icon("people")}</span><div><h3>{P.t("local")}</h3><p>{P.t("local_p")}</p></div></li>
+    </article>
+    <article class="duo__item reveal" style="--d:1">
+      <div class="duo__img"><img src="{P.img("hero/saffron-agri.webp")}" alt="{E(P.t("resp_alt"))}" loading="lazy"></div>
+      <p class="eyebrow">{P.t("sustainability")}</p>
+      <h2>{P.h("resp_h2")}</h2>
+      <p class="duo__p">{P.t("resp_p")}</p>
+      <ul class="ticks">
+        <li>{icon("cap")}<span><b>{P.t("edu")}.</b> {P.t("edu_p")}</span></li>
+        <li>{icon("leaf")}<span><b>{P.t("env")}.</b> {P.t("env_p")}</span></li>
+        <li>{icon("people")}<span><b>{P.t("local")}.</b> {P.t("local_p")}</span></li>
       </ul>
-    </div>
+    </article>
   </div>
 </section>
 
@@ -796,7 +804,7 @@ def build_home(lang):
   </div>
 </section>
 """
-    first = EN.HERO_SLIDES[0][1]
+    first = d.hero[0]["img"]
     extra = (f'<link rel="preload" as="image" href="{P.img(first)}" media="(min-width: 641px), (orientation: landscape)">\n'
              f'<link rel="preload" as="image" href="{P.img("m/" + os.path.basename(first))}" media="(max-width: 640px) and (orientation: portrait)">\n'
              f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>\n')
@@ -924,7 +932,7 @@ def build_company(lang, i, slug):
 <section class="section gal" aria-label="{E(P.t("gallery"))}">
   <div class="wrap">
     <div class="gal__grid">{gallery}</div>
-    <blockquote class="quote reveal"><span class="quote__mark" aria-hidden="true">{P.t("qmark")}</span><p>{E(c["quote"])}</p><footer>{E(c["name"])}</footer></blockquote>
+    <p class="statement reveal">{E(c["quote"])}</p>
   </div>
 </section>
 
@@ -940,7 +948,6 @@ def build_company(lang, i, slug):
 {prod_html}
 
 <section class="cocta night" id="co-contact">
-  <canvas class="topo" data-topo data-soft aria-hidden="true"></canvas>
   <div class="wrap cocta__in">
     <div>
       <p class="eyebrow eyebrow--light reveal">{P.t("work_with_us")}</p>
@@ -973,11 +980,9 @@ def build_404():
     fa = UI["fa"]
     body = f"""
 <section class="nf night">
-  <canvas class="topo" data-topo aria-hidden="true"></canvas>
-  <canvas class="mono3d nf__3d" data-mono3d aria-hidden="true"></canvas>
   <div class="wrap nf__in">
     <p class="eyebrow eyebrow--light">Error 404</p>
-    <h1 class="display">{lines(P.t("nf_lines"), True)}</h1>
+    <h1 class="display">{lines(P.t("nf_lines"))}</h1>
     <p class="hero__lead intro" style="--i:3">{P.t("nf_p")}</p>
     <p class="hero__lead nf__fa intro" style="--i:3" lang="fa" dir="rtl">{fa["nf_p"]}</p>
     <div class="hero__cta intro" style="--i:4">
@@ -986,7 +991,7 @@ def build_404():
     </div>
   </div>
 </section>"""
-    fa_font = ('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400..500'
+    fa_font = ('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400..600'
                '&display=swap">\n')
     return (head(P, "Page not found | MABNA Holding", "Page not found.", fa_font, alternates=False)
             + header(P, False) + body + footer(P, False))

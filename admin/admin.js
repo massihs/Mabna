@@ -273,7 +273,7 @@
         { title: "Identité", fields: [
           { k: "name", t: "tr", label: "Nom du métier", req: 1 },
           { k: "id", t: "id", label: "Identifiant", from: "name", hint: "Sert aux liens (#biz-identifiant). À ne pas changer sans raison." },
-          { k: "verb", t: "tr", label: "Libellé court de la chaîne de valeur", req: 1, hint: "Ex. « Explore & extract »." },
+          { k: "verb", t: "tr", label: "Verbe de la chaîne de valeur", req: 1, hint: "Affiché sur les pages des sociétés. Ex. « Mine », « Process »." },
           { k: "icon", t: "icon", label: "Icône" }] },
         { title: "Présentation", fields: [
           { k: "title", t: "tr", label: "Phrase d’accroche", req: 1 },
@@ -305,7 +305,7 @@
           { k: "lead", t: "trarea", label: "Grand titre de la présentation", req: 1 },
           { k: "intro", t: "trarea", label: "Introduction", req: 1, hint: "Aussi utilisée comme description pour les moteurs de recherche." },
           { k: "about", t: "trlist", label: "Paragraphes de présentation", item: "paragraphe", area: 1 },
-          { k: "quote", t: "trarea", label: "Citation", req: 1 }] },
+          { k: "quote", t: "trarea", label: "Phrase de synthèse (sous la galerie)", req: 1, hint: "Une phrase factuelle sur ce que fait la société, pas un slogan." }] },
         { title: "Compétences", fields: [
           { k: "activities", t: "list", label: "Compétences (4 recommandées)", item: "compétence",
             blank: function () { return { icon: "layers", title: T(), text: T() }; },
@@ -320,7 +320,7 @@
       sub: function (p) { return label(famOpts, p.family) + " · " + label(coOpts, p.company); },
       img: function (p) { return p.img; }, contain: true,
       link: function () { return "../index.html#products"; },
-      blank: function () { return { id: "", name: T(), family: (st.site.families[0] || {}).id || "", company: (st.site.companies[0] || {}).slug || "", img: "", form: T(), text: T(), uses: { en: [""], fa: [""] } }; },
+      blank: function () { return { id: "", name: T(), family: (st.site.families[0] || {}).id || "", company: (st.site.companies[0] || {}).slug || "", img: "", form: T(), text: T(), uses: { en: [""], fa: [""] }, specs: [] }; },
       groups: [
         { title: "Identité", fields: [
           { k: "name", t: "tr", label: "Nom du produit", req: 1 },
@@ -331,7 +331,13 @@
         { title: "Fiche", fields: [
           { k: "form", t: "tr", label: "Forme / présentation", req: 1 },
           { k: "text", t: "trarea", label: "Description", req: 1 },
-          { k: "uses", t: "trlist", label: "Utilisations", item: "utilisation" }] }
+          { k: "uses", t: "trlist", label: "Utilisations", item: "utilisation" },
+          { k: "specs", t: "list", label: "Caractéristiques techniques", item: "caractéristique",
+            hint: "Valeurs indicatives. Les deux premières sont affichées sur la carte du produit, toutes dans la fiche détaillée.",
+            blank: function () { return { label: T(), value: T() }; },
+            title: function (x) { return (x.label.en || "…") + " : " + (x.value.en || "…"); },
+            fields: [{ k: "label", t: "tr", label: "Caractéristique", req: 1, hint: "Ex. « Total iron »." },
+                     { k: "value", t: "tr", label: "Valeur", req: 1, hint: "Ex. « ≥ 65 % »." }] }] }
       ]
     },
     projects: {
@@ -375,9 +381,11 @@
     },
     hero_slides: {
       label: "Diapositives du bandeau", one: "diapositive", inline: true,
-      title: function (s) { return label(bizOpts, s.business); },
-      blank: function () { return { business: (st.site.businesses[0] || {}).id || "", img: "" }; },
-      fields: [{ k: "business", t: "select", label: "Métier présenté", opts: bizOpts, req: 1 }, { k: "img", t: "image", label: "Photo plein écran", folder: "uploads", kind: "photo", req: 1 }]
+      title: function (s) { return label(bizOpts, s.business) + (s.title && s.title.en ? " — " + s.title.en : ""); },
+      blank: function () { return { business: (st.site.businesses[0] || {}).id || "", img: "", title: T(), text: T() }; },
+      fields: [{ k: "business", t: "select", label: "Métier présenté", opts: bizOpts, req: 1 }, { k: "img", t: "image", label: "Photo plein écran", folder: "uploads", kind: "photo", req: 1 },
+               { k: "title", t: "tr", label: "Titre de la diapositive", hint: "Vide : la phrase d’accroche du métier est utilisée." },
+               { k: "text", t: "trarea", label: "Texte sous le titre", hint: "Vide : la description du métier est utilisée." }]
     },
     pillars: {
       label: "Piliers (section « À propos »)", one: "pilier", inline: true,
@@ -475,6 +483,8 @@
     d.hero_slides.forEach(function (s, i) {
       if (!biz[s.business]) E("Diapositive #" + (i + 1) + " : métier inconnu", "#/home");
       img(s.img, "Diapositive #" + (i + 1), "#/home");
+      if (s.title) trv(s.title, "Diapositive #" + (i + 1) + " (titre)", "#/home", 0);
+      if (s.text) trv(s.text, "Diapositive #" + (i + 1) + " (texte)", "#/home", 0);
     });
     d.pillars.forEach(function (p, i) { trv(p.title, "Pilier #" + (i + 1), "#/home", 1); trv(p.text, "Pilier #" + (i + 1), "#/home", 1); });
     d.gallery.forEach(function (g) { trv(g.label, "Photo de galerie « " + g.id + " »", "#/list/gallery", 1); img(g.img, "Photo de galerie « " + g.id + " »", "#/list/gallery"); });
@@ -501,6 +511,7 @@
       var r = "#/c/products/" + i, n = "Produit « " + (p.name.en || p.id) + " »";
       ["name", "form", "text"].forEach(function (k) { trv(p[k], n, r, 1); });
       trv(p.uses, n + " (utilisations)", r, 0);
+      (p.specs || []).forEach(function (x, k) { trv(x.label, n + " (caractéristique " + (k + 1) + ")", r, 1); trv(x.value, n + " (valeur " + (k + 1) + ")", r, 1); });
       if (!fam[p.family]) E(n + " : famille inconnue", r);
       if (!cos[p.company]) E(n + " : société inconnue", r);
       img(p.img, n, r);
@@ -1316,6 +1327,7 @@
       case "sub-add":
         snapshot();
         var parentList = getAt(root, coll);
+        if (!Array.isArray(parentList)) { parentList = []; setAt(root, coll, parentList); }
         var fdef = findListField(coll);
         parentList.push(fdef ? fdef.blank() : {});
         changed(true);

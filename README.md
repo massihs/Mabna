@@ -7,16 +7,20 @@ en **anglais (par défaut)** et en **persan** (mise en page de droite à gauche)
 ## Ce que contient le site
 
 **Accueil (`index.html`, `fa/index.html`)**
-- Diaporama plein écran des 5 métiers (barres de progression, glissement au doigt sur mobile)
-- À propos : 3 piliers, définition de « مبنا », chiffres clés animés
-- Métiers : chaîne de valeur en 5 étapes, contenu et sociétés de chaque métier
+- Diaporama des 5 métiers : un titre, un texte et deux boutons par diapositive ; onglets avec barre de
+  progression, flèches précédent / suivant, bouton pause, clavier (← →) et glissement au doigt ; pause
+  automatique au survol du texte, au focus clavier et quand la page n'est pas visible
+- Chiffres clés, puis « À propos » (définition de « مبنا », 3 piliers)
+- Produits : 10 fiches avec leurs **caractéristiques techniques indicatives** (2 sur la carte, toutes dans la
+  fiche détaillée), filtre par famille, demande de devis pré-remplie
+- Métiers en onglets, avec les sociétés de chaque métier
 - Les 7 sociétés en cartes, projet phare (acier et solaire à Tiran)
 - Atlas des projets : carte vectorielle de l'Iran, sites cliquables, filtres par métier
-- Catalogue produits filtrable, fiche détaillée en tiroir, demande de devis pré-remplie
-- Développement durable, contact (cartes rapides + formulaire), pied de page
+- Recherche et développement durable côte à côte, contact (cartes rapides + formulaire), pied de page
+- Sur téléphone, les sociétés et les produits défilent en carrousel (glissement, flèches, barre de position)
 
 **Pages société (`companies/*.html`, `fa/companies/*.html`)** : bandeau, chiffres clés, navigation interne,
-présentation + « en bref », compétences, galerie et citation, position dans la chaîne de valeur,
+présentation + « en bref », compétences, galerie et phrase de synthèse, position dans la chaîne de valeur,
 projets avec mini-carte, produits, contact, société précédente / suivante.
 
 Également : sélecteur de langue (en-tête, menu mobile, pied de page) qui conserve la section en cours,
@@ -26,59 +30,37 @@ les téléphones, accessibilité (clavier, `prefers-reduced-motion`), SEO (`href
 
 ## Identité visuelle
 
-- **Emblème** : une pyramide en trois strates (la « base », sens du mot مبنا) au sommet laiton, avec une
-  porte en arc persan découpée à sa base. Dessiné en SVG dans `tools/brand.py` (`EMBLEM_APEX`, `EMBLEM_BODY`).
+Direction : un site d'entreprise industrielle sobre, sans ornements ni effets démonstratifs.
+
+- **Emblème** : une pyramide en trois strates (la « base », sens du mot مبنا) au sommet cuivre, avec une
+  porte en arc persan découpée à sa base. Dessiné en SVG dans `tools/brand.py`.
   Fichiers générés dans `assets/img/brand/` : `logo.svg`, `logo-light.svg`, `logo.png`, `favicon.svg`,
   `favicon-32.png`, `apple-touch-icon.png`, ainsi que l'image de partage `assets/img/og-image.jpg`.
-  L'ancien logo `assets/img/logos/mabna-mark.png` est conservé mais n'est plus utilisé.
-- **Couleurs** : une gamme de dix bleus, du bleu glacier (`#f3f6fb`) au bleu nuit (`#0c1a30`), avec
-  bleu acier (`#4677b0`) et bleu roi (`#234a7a`) ; fonds porcelaine et bleu glacier (`#f7f9fc`, `#edf2f8`) ;
-  sections sombres en dégradés de bleus éclairés d'une lumière froide. Le laiton (`#8a6328` pour le texte,
-  `#b38a4d`, `#c9a467`, champagne `#dcc398`) reste la couleur d'accent. Couleurs des métiers : ambre
-  (énergie), terre cuite (production), turquoise persan (investissement), sable (mines).
-  Contrastes conformes WCAG AA.
-- **Typographies** (Google Fonts) : *Newsreader* (titres, italique pour les mots mis en valeur) et *Geist*
-  (texte, interface) en anglais ; *Markazi Text* (titres) et *Vazirmatn* (texte) en persan.
-- **Motif** : étoile à huit branches et croix (khatam), utilisé en filigrane (bandeaux sombres, pied de page,
-  cartes) et en ornement des sur-titres.
-- **Icônes** : jeu sur mesure, trait fin, deux tons (le détail en laiton), dans `tools/brand.py` (`ICONS`).
-- Mise en valeur d'un titre : entourer les mots d'astérisques dans `content/ui.json` ou l’administration (`*one value chain.*`).
+- **Couleurs** : bleu acier et cuivre. Bleu marine `#0e2340` (sections sombres, aplats sans dégradé ni grain),
+  gamme de bleus acier de `#f2f5f9` à `#142c47` ; fonds gris froids `#f6f7f9`, `#edf1f5` ; texte `#0f1d30`.
+  Accent cuivre : `#9a4a1c` (texte sur clair), `#b65a26` (traits, icônes), `#e0884e` (sur marine),
+  boutons `#a84f1c` avec texte blanc. Couleurs des métiers sur la carte : ambre, orange, turquoise, sable.
+  Contrastes conformes WCAG AA (vérifiés).
+- **Typographies** (Google Fonts) : *Libre Franklin* pour tout le texte latin (titres en graisse 600) et
+  *Vazirmatn* pour tout le persan.
+- **Icônes** : jeu sur mesure, trait fin, dans `tools/brand.py` (`ICONS`), posées sur un carré teinté.
 
-## Effets 3D
+## Mouvement
 
-- **Emblème en volume** (section « À propos » et page 404) : la pyramide du logo est dessinée en 3D dans un
-  `<canvas>` par `assets/js/main.js` (moteur maison, sans bibliothèque). Les trois strates descendent et
-  s'emboîtent quand la section apparaît, puis l'emblème tourne lentement ; on peut le faire pivoter à la
-  souris ou au doigt.
-- **Cartes inclinables** : piliers, sociétés, produits, contacts et grandes images s'inclinent en suivant la
-  souris, avec un reflet lumineux, une ombre qui se déplace et des éléments intérieurs en profondeur.
-- **Relief** : cadres d'icônes octogonaux biseautés, boutons à reflet, carte de l'Iran posée sur un socle
-  avec des provinces en nuances de bleu, cartes qui se redressent en 3D à l'apparition, photo du bandeau
-  d'accueil qui suit légèrement la souris.
-- Les effets au survol sont réservés aux souris ; tout est désactivé si le visiteur a demandé de réduire
-  les animations (`prefers-reduced-motion`).
-
-## Effets de mouvement et traitement photo
-
-- **Étalonnage photo unifié** : toutes les photos (`assets/img/business`, `hero`, `m`) partagent le même grade (ombres bleutées, hautes lumières champagne, saturation légèrement réduite). Pour une nouvelle image : `python3 tools/grade_images.py chemin/vers/image.webp` (une seule fois par image, l'effet est cumulatif).
-- **Chaîne de valeur racontée au défilement** : sur grand écran, la section « Métiers » reste fixe pendant que le défilement fait avancer les cinq étapes ; la ligne laiton se remplit et les photos se fondent. Les onglets, le clavier et les liens `#biz-*` continuent de fonctionner. Sur mobile, ou si l'écran est trop bas, la section reste en onglets classiques.
-- **Transition carte → page société** : la photo de la carte « s'envole » vers le bandeau de la page société (View Transitions, Chrome, Edge et Safari récents ; les autres navigateurs changent de page normalement).
-- **Icônes dessinées trait par trait**, **rideau marine** qui découvre les photos et **titres révélés mot à mot** à l'apparition.
-- **Reflet laiton** qui parcourt la ligne de la chaîne de valeur.
-- **Carte des projets** : colonnes de lumière au-dessus de chaque site (hauteur = nombre de projets) et zoom animé vers le site choisi.
-- **Étincelles** de métal en fusion sur la diapositive « Production industrielle » du bandeau d'accueil (grand écran uniquement).
-- **Arc persan** repris sur les cadres photo (développement durable, galeries).
-- **Grain photographique** discret sur les fonds sombres.
-- **Bandeau défilant** des cinq métiers (anglais et persan).
-- **Boutons laiton magnétiques** à la souris.
-
-Tous ces effets sont désactivés si le visiteur a demandé moins d'animations dans son système (`prefers-reduced-motion`).
+- Apparition discrète des blocs au défilement, fondu enchaîné et léger zoom lent sur les photos du diaporama.
+- Transition carte → page société : la photo de la carte rejoint le bandeau de la page société
+  (View Transitions, navigateurs récents).
+- Les effets au survol sont réservés aux souris. Si le visiteur a demandé moins d'animations
+  (`prefers-reduced-motion`), le diaporama ne défile pas tout seul (bouton lecture disponible) et rien ne bouge.
+- Étalonnage photo unifié : pour une nouvelle image, `python3 tools/grade_images.py chemin/vers/image.webp`
+  (une seule fois par image, l'effet est cumulatif).
 
 ## Version persane
 
-- Pages générées dans `fa/` avec `lang="fa"` et `dir="rtl"`, polices Markazi Text et Vazirmatn, chiffres persans,
+- Pages générées dans `fa/` avec `lang="fa"` et `dir="rtl"`, police Vazirmatn, chiffres persans,
   année du calendrier persan dans le pied de page.
-- Mise en page en miroir grâce aux propriétés CSS logiques (flèches, menus, carte, tiroir, diaporama).
+- Mise en page en miroir grâce aux propriétés CSS logiques (flèches, menus, carte, tiroir, diaporama, carrousels ;
+  sur téléphone, glisser vers la droite affiche la diapositive suivante).
 - Typographie : lettres persanes (ی ک), demi-espaces (می‌شود، شرکت‌ها), « هٔ » pour l'ezafe,
   ponctuation persane (، ؛ « »), aucun espacement de lettres (il casse les liaisons).
 - Textes : côté `fa` de `content/site.json` (contenus) et de `content/ui.json` (interface, y compris les textes JavaScript).
@@ -165,6 +147,9 @@ Dans `content/site.json`, chaque texte a la forme `{"en": "…", "fa": "…"}` ;
 - **Images** : extraites des captures d'écran puis agrandies par super-résolution. Pour un rendu optimal,
   remplacer les fichiers de `assets/img/` par les originaux haute définition (mêmes noms, format WebP),
   puis relancer `make_mobile.py`.
+- **Caractéristiques des produits** : ce sont des valeurs typiques du marché (teneurs, dimensions, nuances),
+  pas des valeurs certifiées. Les faire confirmer par les sociétés et les corriger dans l'administration
+  (Produits → fiche → Caractéristiques techniques).
 - **Contenus à confirmer** (depuis l'administration) : périmètre et activités de chaque société,
   rattachement des produits, localisation de Neystanak et d'Arna Nano Faravar, adresse e-mail.
 - **Noms persans des sociétés** : faire confirmer l'orthographe officielle.

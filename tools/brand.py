@@ -21,7 +21,7 @@ def emblem(cls="", title=""):
             f'<path class="emblem__body" fill-rule="evenodd" d="{EMBLEM_BODY}"/></svg>')
 
 
-def emblem_file(body="#0c1a30", apex="#b38a4d", bg=None, pad=0):
+def emblem_file(body="#0e2340", apex="#b65a26", bg=None, pad=0):
     """Stand-alone SVG of the emblem (favicon, logo files). pad is in emblem units (100 = full size)."""
     s = 100 + 2 * pad
     rect = f'<rect x="{-pad}" y="{-pad}" width="{s}" height="{s}" rx="{s * .2:.0f}" fill="{bg}"/>' if bg else ""
