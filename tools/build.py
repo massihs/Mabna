@@ -262,7 +262,7 @@ def lang_switch(P, cls="lang"):
 
 
 def nav_tail(P):
-    return [(P.t("projects"), "#projects"), (P.t("products"), "#products"), (P.t("sustainability"), "#responsibility")]
+    return [(P.t("products"), "#products"), (P.t("projects"), "#projects"), (P.t("sustainability"), "#responsibility")]
 
 
 def quick_links(P, h):
@@ -356,7 +356,7 @@ def footer(P, products=True):
     comp = "".join(f'<li><a href="{P.co(c["slug"])}">{E(c["name"])}</a></li>' for c in d.companies)
     biz = "".join(f'<li><a href="{P.home("#biz-" + b["id"])}">{E(b["name"])}</a></li>' for b in d.businesses)
     group = "".join(f'<li><a href="{P.home(a)}">{n}</a></li>' for n, a in
-                    [(P.t("about_group"), "#about"), (P.t("atlas"), "#projects"), (P.t("products"), "#products"),
+                    [(P.t("about_group"), "#about"), (P.t("products"), "#products"), (P.t("atlas"), "#projects"),
                      (P.t("sustainability"), "#responsibility"), (P.t("contact_us"), "#contact")])
     pdata = {p["id"]: {
         "name": p["name"], "family": d.families[p["family"]], "form": p["form"], "text": p["text"],
@@ -661,21 +661,6 @@ def build_home(lang):
   </div>
 </section>
 
-<section class="section products" id="products">
-  <div class="wrap">
-    <div class="sechead">
-      <div><p class="eyebrow reveal">{P.t("products")}</p><h2 class="reveal">{P.h("prod_h2")}</h2></div>
-      <p class="sechead__aside reveal">{P.t("prod_aside")}</p>
-    </div>
-    <div class="tabs reveal" role="group" aria-label="{E(P.t("filter_products"))}"><button type="button" class="tab is-active" data-family="all">{P.t("all_products")}</button>{fam_tabs}</div>
-    <div class="carousel carousel--products" data-carousel>
-      <ul class="pgrid" data-pgrid data-track>{products}</ul>
-      {carousel_ui(P.t("products"))}
-    </div>
-    <p class="products__note">{P.t("specs_v")}</p>
-  </div>
-</section>
-
 <section class="section biz" id="businesses">
   <div class="wrap">
     <div class="sechead">
@@ -705,6 +690,21 @@ def build_home(lang):
       </ul>
       {carousel_ui(P.t("companies"))}
     </div>
+  </div>
+</section>
+
+<section class="section products" id="products">
+  <div class="wrap">
+    <div class="sechead">
+      <div><p class="eyebrow reveal">{P.t("products")}</p><h2 class="reveal">{P.h("prod_h2")}</h2></div>
+      <p class="sechead__aside reveal">{P.t("prod_aside")}</p>
+    </div>
+    <div class="tabs reveal" role="group" aria-label="{E(P.t("filter_products"))}"><button type="button" class="tab is-active" data-family="all">{P.t("all_products")}</button>{fam_tabs}</div>
+    <div class="carousel carousel--products" data-carousel>
+      <ul class="pgrid" data-pgrid data-track>{products}</ul>
+      {carousel_ui(P.t("products"))}
+    </div>
+    <p class="products__note">{P.t("specs_v")}</p>
   </div>
 </section>
 

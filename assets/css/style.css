@@ -416,7 +416,7 @@ p { margin: 0 0 1em; }
 }
 
 /* ---------------------------------------------------------------- companies */
-.cos { background: var(--bg-2); }
+.biz { background: var(--bg-2); }
 .cgrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
 .cgrid > li { display: flex; }
 .ccard { display: flex; flex-direction: column; width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; transition: border-color .25s, box-shadow .3s; }
