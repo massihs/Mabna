@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title>Administration | MABNA Holding</title>
+<script>try { if (localStorage.getItem("mabna-admin-lang") === "fa") { document.documentElement.lang = "fa"; document.documentElement.dir = "rtl"; } } catch (e) {}</script>
 <link rel="icon" href="../assets/img/brand/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,37 +14,38 @@
 <link rel="stylesheet" href="admin.css">
 </head>
 <body>
-<noscript><p class="noscript">L’administration nécessite JavaScript.</p></noscript>
+<noscript><p class="noscript">The administration needs JavaScript. · پنل مدیریت به جاوااسکریپت نیاز دارد.</p></noscript>
 
-<!-- ============================================================ connexion -->
+<!-- ============================================================ sign-in -->
 <main class="login" id="login" hidden>
   <div class="login__card">
     <div class="login__brand">
       <img src="../assets/img/brand/logo-light.svg" alt="" width="44" height="44">
-      <div><b>MABNA</b><span>Administration du site</span></div>
+      <div><b>MABNA</b><span data-i18n>Site administration</span></div>
+      <button class="langsw" type="button" data-action="lang">فارسی</button>
     </div>
-    <h1>Connexion</h1>
-    <p class="login__lead">Le contenu du site est enregistré dans son dépôt GitHub. Connectez-vous avec un jeton d’accès GitHub qui peut modifier ce dépôt.</p>
+    <h1 data-i18n>Sign in</h1>
+    <p class="login__lead" data-i18n>The content of the site is stored in its GitHub repository. Sign in with a GitHub access token that can edit this repository.</p>
     <form id="loginForm" autocomplete="off">
       <label class="field">
-        <span class="field__label">Dépôt GitHub</span>
-        <input name="repo" required placeholder="utilisateur/depot" pattern="[\w.\-]+/[\w.\-]+" spellcheck="false">
+        <span class="field__label" data-i18n>GitHub repository</span>
+        <input name="repo" required placeholder="user/repository" data-i18n-attr="placeholder" pattern="[\w.\-]+/[\w.\-]+" spellcheck="false" dir="ltr">
       </label>
       <label class="field">
-        <span class="field__label">Jeton d’accès personnel</span>
-        <input name="token" type="password" required placeholder="github_pat_…" spellcheck="false">
+        <span class="field__label" data-i18n>Personal access token</span>
+        <input name="token" type="password" required placeholder="github_pat_…" spellcheck="false" dir="ltr">
       </label>
-      <label class="check"><input type="checkbox" name="remember"> <span>Rester connecté sur cet appareil</span></label>
+      <label class="check"><input type="checkbox" name="remember"> <span data-i18n>Stay signed in on this device</span></label>
       <p class="login__error" id="loginError" role="alert" hidden></p>
-      <button class="btn btn--primary btn--block" type="submit">Se connecter</button>
+      <button class="btn btn--primary btn--block" type="submit" data-i18n>Sign in</button>
     </form>
     <details class="help">
-      <summary>Comment créer un jeton d’accès ?</summary>
+      <summary data-i18n>How do I create an access token?</summary>
       <ol>
-        <li>Sur GitHub : <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</b>.</li>
-        <li><b>Repository access</b> : « Only select repositories », puis choisissez le dépôt du site.</li>
-        <li><b>Permissions → Repository permissions</b> : <b>Contents</b> en « Read and write » ; <b>Actions</b> en « Read-only » pour suivre la mise en ligne.</li>
-        <li>Choisissez une date d’expiration, générez le jeton et collez-le ici. Ne le partagez jamais.</li>
+        <li data-i18n>On GitHub: <b dir="ltr">Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</b>.</li>
+        <li data-i18n><b dir="ltr">Repository access</b>: “Only select repositories”, then choose the repository of the site.</li>
+        <li data-i18n><b dir="ltr">Permissions → Repository permissions</b>: <b dir="ltr">Contents</b> set to “Read and write”; <b dir="ltr">Actions</b> set to “Read-only” to follow the deployment.</li>
+        <li data-i18n>Choose an expiry date, generate the token and paste it here. Never share it.</li>
       </ol>
     </details>
   </div>
@@ -54,22 +56,25 @@
   <aside class="side" id="side">
     <div class="side__brand">
       <img src="../assets/img/brand/logo-light.svg" alt="" width="34" height="34">
-      <div><b>MABNA</b><span>Administration</span></div>
+      <div><b>MABNA</b><span data-i18n>Administration</span></div>
     </div>
-    <nav class="side__nav" id="nav" aria-label="Sections"></nav>
+    <nav class="side__nav" id="nav" aria-label="Sections" data-i18n-attr="aria-label"></nav>
     <div class="side__foot">
       <div class="side__repo" id="repoInfo"></div>
-      <button class="side__link" type="button" data-action="logout">Se déconnecter</button>
+      <div class="side__row">
+        <button class="side__link" type="button" data-action="logout" data-i18n>Log out</button>
+        <button class="langsw langsw--side" type="button" data-action="lang">فارسی</button>
+      </div>
     </div>
   </aside>
 
   <div class="main">
     <header class="top">
-      <button class="top__menu" type="button" data-action="menu" aria-label="Menu" aria-expanded="false"><span></span></button>
-      <div class="top__title"><nav class="crumbs" id="crumbs" aria-label="Fil d’Ariane"></nav></div>
+      <button class="top__menu" type="button" data-action="menu" aria-label="Menu" data-i18n-attr="aria-label" aria-expanded="false"><span></span></button>
+      <div class="top__title"><nav class="crumbs" id="crumbs" aria-label="Breadcrumb" data-i18n-attr="aria-label"></nav></div>
       <div class="top__actions">
-        <button class="btn btn--ghost" type="button" data-action="undo" id="undoBtn" title="Annuler la dernière modification (Ctrl+Z)" disabled>Annuler</button>
-        <button class="btn btn--primary" type="button" data-action="go-publish" id="publishBtn"><span>Publier</span><b class="badge" id="changeCount" hidden>0</b></button>
+        <button class="btn btn--ghost" type="button" data-action="undo" id="undoBtn" title="Undo the last change (Ctrl+Z)" data-i18n-attr="title" disabled><span data-i18n>Undo</span></button>
+        <button class="btn btn--primary" type="button" data-action="go-publish" id="publishBtn"><span data-i18n>Publish</span><b class="badge" id="changeCount" hidden>0</b></button>
       </div>
     </header>
     <div class="view" id="view" tabindex="-1"></div>
@@ -78,8 +83,9 @@
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <dialog class="dialog" id="dialog"><form method="dialog" class="dialog__in" id="dialogForm"></form></dialog>
-<div class="loading" id="loading" hidden><span></span><p id="loadingText">Chargement…</p></div>
+<div class="loading" id="loading" hidden><span></span><p id="loadingText" data-i18n>Loading…</p></div>
 
+<script src="i18n-fa.js"></script>
 <script src="admin.js"></script>
 </body>
 </html>

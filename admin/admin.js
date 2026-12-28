@@ -22,14 +22,31 @@
     return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
       .replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
   }
-  function plural(n, one, many) { return n + " " + (n > 1 ? many : one); }
+  /* ---- interface language: English by default, Persian on request. English strings are the keys
+     of the Persian dictionary (admin/i18n-fa.js); {name} placeholders are filled by t(). */
+  var LANG_KEY = "mabna-admin-lang";
+  var lang = (function () { try { return localStorage.getItem(LANG_KEY) === "fa" ? "fa" : "en"; } catch (e) { return "en"; } })();
+  var FA = window.MABNA_ADMIN_FA || {}, missing = {};
+  window.__adminMissing = missing;
+  function num(n) { return lang === "fa" ? Number(n).toLocaleString("fa-IR", { useGrouping: false }) : String(n); }
+  function t(s, vars) {
+    var out = s;
+    if (lang === "fa" && s) { if (FA[s] != null) out = FA[s]; else missing[s] = 1; }
+    if (vars) out = out.replace(/\{(\w+)\}/g, function (m, k) { return k in vars ? (typeof vars[k] === "number" ? num(vars[k]) : vars[k]) : m; });
+    return out;
+  }
+  function plural(n, one, many, vars) { return t(n === 1 ? one : many, Object.assign({ n: n }, vars || {})); }
+  /* a translated value in the interface language, and in the other one */
+  function L(v) { return v ? String((lang === "fa" && v.fa ? v.fa : v.en) || "") : ""; }
+  function A(v) { return v ? String((lang === "fa" ? v.en : v.fa) || "") : ""; }
+  function q(s) { return t("“{s}”", { s: s }); }
   function debounce(fn, ms) {
     var t, d = function () { clearTimeout(t); t = setTimeout(fn, ms); };
     d.flush = function () { clearTimeout(t); fn(); };
     return d;
   }
   function fmtDate(s) {
-    try { return new Date(s).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" }); } catch (e) { return s; }
+    try { return new Date(s).toLocaleString(lang === "fa" ? "fa-IR" : "en-GB", { dateStyle: "medium", timeStyle: "short" }); } catch (e) { return s; }
   }
   function b64ToText(b64) {
     var bin = atob(b64.replace(/\s/g, "")), bytes = new Uint8Array(bin.length);
@@ -106,7 +123,7 @@
           if (opt.raw && r.ok) return r.blob();
           if (r.status === 204) return null;
           return r.json().catch(function () { return {}; }).then(function (j) {
-            if (!r.ok) throw new GhError(r.status, j.message || ("Erreur " + r.status), j);
+            if (!r.ok) throw new GhError(r.status, j.message || (t("Error {code}", { code: String(r.status) })), j);
             return j;
           });
         });
@@ -232,7 +249,7 @@
     st.site = s.site; st.ui = s.ui; st.uploads = s.uploads; st.deletes = s.deletes;
     $("#undoBtn").disabled = !st.undo.length;
     changed(true);
-    toast("Modification annulée.");
+    toast(t("Change undone."));
   }
 
   /* ================================================================ paths */
@@ -252,181 +269,183 @@
   function rootOf(name) { return name === "ui" ? st.ui : st.site; }
 
   /* ================================================================ schema */
-  function bizOpts() { return (st.site.businesses || []).map(function (b) { return [b.id, b.name.en || b.id]; }); }
-  function coOpts() { return (st.site.companies || []).map(function (c) { return [c.slug, c.name.en || c.slug]; }); }
-  function siteOpts() { return (st.site.sites || []).map(function (s) { return [s.id, (s.name.en || s.id) + " — " + s.province]; }); }
-  function areaOpts() { return (st.site.areas || []).map(function (a) { return [a.id, a.label.en || a.id]; }); }
-  function famOpts() { return (st.site.families || []).map(function (f) { return [f.id, f.label.en || f.id]; }); }
-  function galOpts() { return (st.site.gallery || []).map(function (g) { return [g.id, g.label.en || g.id, g.img]; }); }
-  function provOpts() { return st.meta.provinces.map(function (p) { return [p, p]; }); }
+  function provName(p) { var x = lang === "fa" && (st.site.provinces || []).filter(function (y) { return y.name === p; })[0]; return (x && x.fa) || p; }
+  function bizOpts() { return (st.site.businesses || []).map(function (b) { return [b.id, L(b.name) || b.id]; }); }
+  function coOpts() { return (st.site.companies || []).map(function (c) { return [c.slug, L(c.name) || c.slug]; }); }
+  function siteOpts() { return (st.site.sites || []).map(function (s) { return [s.id, (L(s.name) || s.id) + " — " + provName(s.province)]; }); }
+  function areaOpts() { return (st.site.areas || []).map(function (a) { return [a.id, L(a.label) || a.id]; }); }
+  function famOpts() { return (st.site.families || []).map(function (f) { return [f.id, L(f.label) || f.id]; }); }
+  function galOpts() { return (st.site.gallery || []).map(function (g) { return [g.id, L(g.label) || g.id, g.img]; }); }
+  function provOpts() { return st.meta.provinces.map(function (p) { return [p, provName(p)]; }); }
   function label(opts, v) { var o = opts().filter(function (x) { return x[0] === v; })[0]; return o ? o[1] : v; }
 
+  /* Labels, hints and titles are English; they are translated when they are drawn. */
   var C = {
     businesses: {
-      label: "Métiers", one: "métier", key: "id", icon: "chain", group: "content",
-      desc: "Les métiers forment la chaîne de valeur de la page d’accueil. Leur ordre est celui de la chaîne.",
-      title: function (b) { return b.name.en; }, fa: function (b) { return b.name.fa; },
-      sub: function (b) { return b.verb.en; }, img: function (b) { return b.img; },
+      label: "Business areas", one: "Business area", add: "New business area", key: "id", icon: "chain", group: "content",
+      desc: "The business areas form the value chain of the home page, in this order.",
+      title: function (b) { return L(b.name); }, alt: function (b) { return A(b.name); },
+      sub: function (b) { return L(b.verb); }, img: function (b) { return b.img; },
       link: function (b) { return "../index.html#biz-" + b.id; },
       blank: function () { return { id: "", icon: "layers", verb: T(), name: T(), title: T(), text: T(), img: "" }; },
       groups: [
-        { title: "Identité", fields: [
-          { k: "name", t: "tr", label: "Nom du métier", req: 1 },
-          { k: "id", t: "id", label: "Identifiant", from: "name", hint: "Sert aux liens (#biz-identifiant). À ne pas changer sans raison." },
-          { k: "verb", t: "tr", label: "Verbe de la chaîne de valeur", req: 1, hint: "Affiché sur les pages des sociétés. Ex. « Mine », « Process »." },
-          { k: "icon", t: "icon", label: "Icône" }] },
-        { title: "Présentation", fields: [
-          { k: "title", t: "tr", label: "Phrase d’accroche", req: 1 },
+        { title: "Identity", fields: [
+          { k: "name", t: "tr", label: "Name of the business area", req: 1 },
+          { k: "id", t: "id", label: "Identifier", from: "name", hint: "Used in links (#biz-identifier). Only change it if you have to." },
+          { k: "verb", t: "tr", label: "Value-chain verb", req: 1, hint: "Shown on the company pages, e.g. “Mine”, “Process”." },
+          { k: "icon", t: "icon", label: "Icon" }] },
+        { title: "Presentation", fields: [
+          { k: "title", t: "tr", label: "Headline", req: 1 },
           { k: "text", t: "trarea", label: "Description", req: 1 },
           { k: "img", t: "image", label: "Photo", folder: "uploads", kind: "photo", req: 1 }] }
       ]
     },
     companies: {
-      label: "Sociétés", one: "société", key: "slug", icon: "building", group: "content",
-      desc: "Chaque société a sa propre page, en anglais et en persan. L’ordre est celui de la page d’accueil.",
-      title: function (c) { return c.name.en; }, fa: function (c) { return c.name.fa; },
+      label: "Companies", one: "Company", add: "New company", key: "slug", icon: "building", group: "content",
+      desc: "Each company has its own page, in English and in Persian. The order is the one of the home page.",
+      title: function (c) { return L(c.name); }, alt: function (c) { return A(c.name); },
       sub: function (c) { return (c.areas || []).map(function (a) { return label(bizOpts, a); }).join(" · "); },
       img: function (c) { return c.cover; }, logo: function (c) { return c.logo; },
       link: function (c) { return "../companies/" + c.slug + ".html"; },
       blank: function () { return { slug: "", name: T(), short: "", areas: [], region: T(), cover: "", logo: "", tagline: T(), lead: T(), intro: T(), about: { en: [""], fa: [""] }, activities: [], quote: T(), panels: [] }; },
       groups: [
-        { title: "Identité", fields: [
-          { k: "name", t: "tr", label: "Nom de la société", req: 1 },
-          { k: "slug", t: "id", label: "Identifiant (adresse de la page)", from: "name", hint: "Adresse : /companies/identifiant.html" },
-          { k: "short", t: "text", label: "Sigle ou nom court (facultatif)" },
-          { k: "areas", t: "multi", label: "Métiers de la société", opts: bizOpts, req: 1 },
-          { k: "region", t: "tr", label: "Implantation", req: 1, hint: "Ex. « Tiran, Isfahan »." }] },
+        { title: "Identity", fields: [
+          { k: "name", t: "tr", label: "Company name", req: 1 },
+          { k: "slug", t: "id", label: "Identifier (page address)", from: "name", hint: "Address: /companies/identifier.html" },
+          { k: "short", t: "text", label: "Acronym or short name (optional)" },
+          { k: "areas", t: "multi", label: "Business areas of the company", opts: bizOpts, req: 1 },
+          { k: "region", t: "tr", label: "Location", req: 1, hint: "E.g. “Tiran, Isfahan”." }] },
         { title: "Images", fields: [
-          { k: "cover", t: "image", label: "Photo principale", folder: "uploads", kind: "photo", req: 1 },
+          { k: "cover", t: "image", label: "Main photo", folder: "uploads", kind: "photo", req: 1 },
           { k: "logo", t: "image", label: "Logo", folder: "logos", kind: "logo", contain: 1, req: 1 },
-          { k: "panels", t: "multi", label: "Photos de la galerie (3 recommandées)", opts: galOpts, thumbs: 1 }] },
-        { title: "Textes", fields: [
-          { k: "tagline", t: "tr", label: "Accroche (sous le nom)", req: 1 },
-          { k: "lead", t: "trarea", label: "Grand titre de la présentation", req: 1 },
-          { k: "intro", t: "trarea", label: "Introduction", req: 1, hint: "Aussi utilisée comme description pour les moteurs de recherche." },
-          { k: "about", t: "trlist", label: "Paragraphes de présentation", item: "paragraphe", area: 1 },
-          { k: "quote", t: "trarea", label: "Phrase de synthèse (sous la galerie)", req: 1, hint: "Une phrase factuelle sur ce que fait la société, pas un slogan." }] },
-        { title: "Compétences", fields: [
-          { k: "activities", t: "list", label: "Compétences (4 recommandées)", item: "compétence",
+          { k: "panels", t: "multi", label: "Gallery photos (3 recommended)", opts: galOpts, thumbs: 1 }] },
+        { title: "Texts", fields: [
+          { k: "tagline", t: "tr", label: "Tagline (under the name)", req: 1 },
+          { k: "lead", t: "trarea", label: "Main heading of the overview", req: 1 },
+          { k: "intro", t: "trarea", label: "Introduction", req: 1, hint: "Also used as the description for search engines." },
+          { k: "about", t: "trlist", label: "Overview paragraphs", item: "Paragraph", add: "Add a paragraph", area: 1 },
+          { k: "quote", t: "trarea", label: "Summary sentence (under the gallery)", req: 1, hint: "A factual sentence about what the company does, not a slogan." }] },
+        { title: "Capabilities", fields: [
+          { k: "activities", t: "list", label: "Capabilities (4 recommended)", item: "Capability", add: "Add a capability",
             blank: function () { return { icon: "layers", title: T(), text: T() }; },
-            title: function (a) { return a.title.en; },
-            fields: [{ k: "icon", t: "icon", label: "Icône" }, { k: "title", t: "tr", label: "Titre", req: 1 }, { k: "text", t: "trarea", label: "Description" }] }] }
+            title: function (a) { return L(a.title); },
+            fields: [{ k: "icon", t: "icon", label: "Icon" }, { k: "title", t: "tr", label: "Title", req: 1 }, { k: "text", t: "trarea", label: "Description" }] }] }
       ]
     },
     products: {
-      label: "Produits", one: "produit", key: "id", icon: "box", group: "content",
-      desc: "Catalogue de la page d’accueil et des pages des sociétés.",
-      title: function (p) { return p.name.en; }, fa: function (p) { return p.name.fa; },
+      label: "Products", one: "Product", add: "New product", key: "id", icon: "box", group: "content",
+      desc: "Catalogue of the home page and of the company pages.",
+      title: function (p) { return L(p.name); }, alt: function (p) { return A(p.name); },
       sub: function (p) { return label(famOpts, p.family) + " · " + label(coOpts, p.company); },
       img: function (p) { return p.img; }, contain: true,
       link: function () { return "../index.html#products"; },
       blank: function () { return { id: "", name: T(), family: (st.site.families[0] || {}).id || "", company: (st.site.companies[0] || {}).slug || "", img: "", form: T(), text: T(), uses: { en: [""], fa: [""] }, specs: [] }; },
       groups: [
-        { title: "Identité", fields: [
-          { k: "name", t: "tr", label: "Nom du produit", req: 1 },
-          { k: "id", t: "id", label: "Identifiant", from: "name" },
-          { k: "family", t: "select", label: "Famille", opts: famOpts, req: 1 },
-          { k: "company", t: "select", label: "Société qui le fournit", opts: coOpts, req: 1 },
-          { k: "img", t: "image", label: "Photo du produit", folder: "products", kind: "product", contain: 1, req: 1, hint: "Idéalement sur fond blanc ou transparent." }] },
-        { title: "Fiche", fields: [
-          { k: "form", t: "tr", label: "Forme / présentation", req: 1 },
+        { title: "Identity", fields: [
+          { k: "name", t: "tr", label: "Product name", req: 1 },
+          { k: "id", t: "id", label: "Identifier", from: "name" },
+          { k: "family", t: "select", label: "Family", opts: famOpts, req: 1 },
+          { k: "company", t: "select", label: "Supplying company", opts: coOpts, req: 1 },
+          { k: "img", t: "image", label: "Product photo", folder: "products", kind: "product", contain: 1, req: 1, hint: "Ideally on a white or transparent background." }] },
+        { title: "Product sheet", fields: [
+          { k: "form", t: "tr", label: "Form / presentation", req: 1 },
           { k: "text", t: "trarea", label: "Description", req: 1 },
-          { k: "uses", t: "trlist", label: "Utilisations", item: "utilisation" },
-          { k: "specs", t: "list", label: "Caractéristiques techniques", item: "caractéristique",
-            hint: "Valeurs indicatives. Les deux premières sont affichées sur la carte du produit, toutes dans la fiche détaillée.",
+          { k: "uses", t: "trlist", label: "Uses", item: "Use", add: "Add a use" },
+          { k: "specs", t: "list", label: "Technical specifications", item: "Specification", add: "Add a specification",
+            hint: "Indicative values. The first two are shown on the product card, all of them in the detailed sheet.",
             blank: function () { return { label: T(), value: T() }; },
-            title: function (x) { return (x.label.en || "…") + " : " + (x.value.en || "…"); },
-            fields: [{ k: "label", t: "tr", label: "Caractéristique", req: 1, hint: "Ex. « Total iron »." },
-                     { k: "value", t: "tr", label: "Valeur", req: 1, hint: "Ex. « ≥ 65 % »." }] }] }
+            title: function (x) { return (L(x.label) || "…") + ": " + (L(x.value) || "…"); },
+            fields: [{ k: "label", t: "tr", label: "Specification", req: 1, hint: "E.g. “Total iron”." },
+                     { k: "value", t: "tr", label: "Value", req: 1, hint: "E.g. “≥ 65 %”." }] }] }
       ]
     },
     projects: {
-      label: "Projets", one: "projet", key: "id", icon: "flag", group: "content",
-      desc: "Projets affichés sur la carte (atlas) et dans les pages des sociétés.",
-      title: function (p) { return p.name.en; }, fa: function (p) { return p.name.fa; },
+      label: "Projects", one: "Project", add: "New project", key: "id", icon: "flag", group: "content",
+      desc: "Projects shown on the map (atlas) and on the company pages.",
+      title: function (p) { return L(p.name); }, alt: function (p) { return A(p.name); },
       sub: function (p) { return label(siteOpts, p.site).split(" — ")[0] + " · " + label(areaOpts, p.area); },
       img: function (p) { return p.img; },
       link: function () { return "../index.html#projects"; },
       blank: function () { return { id: "", name: T(), site: (st.site.sites[0] || {}).id || "", area: (st.site.areas[0] || {}).id || "", company: null, img: "", text: T() }; },
       groups: [
-        { title: "Projet", fields: [
-          { k: "name", t: "tr", label: "Nom du projet", req: 1 },
-          { k: "id", t: "id", label: "Identifiant", from: "name" },
-          { k: "site", t: "select", label: "Site (lieu sur la carte)", opts: siteOpts, req: 1, hint: "Pour un nouveau lieu, créez d’abord un site." },
-          { k: "area", t: "select", label: "Catégorie", opts: areaOpts, req: 1 },
-          { k: "company", t: "select", label: "Société", opts: coOpts, empty: "Aucune (MABNA Holding)" },
+        { title: "Project", fields: [
+          { k: "name", t: "tr", label: "Project name", req: 1 },
+          { k: "id", t: "id", label: "Identifier", from: "name" },
+          { k: "site", t: "select", label: "Site (place on the map)", opts: siteOpts, req: 1, hint: "For a new place, create a site first." },
+          { k: "area", t: "select", label: "Category", opts: areaOpts, req: 1 },
+          { k: "company", t: "select", label: "Company", opts: coOpts, empty: "None (MABNA Holding)" },
           { k: "img", t: "image", label: "Photo", folder: "uploads", kind: "photo", req: 1 },
           { k: "text", t: "trarea", label: "Description", req: 1 }] }
       ]
     },
     sites: {
-      label: "Sites", one: "site", key: "id", icon: "pin", group: "content",
-      desc: "Lieux affichés sur la carte d’Iran. Un site regroupe un ou plusieurs projets.",
-      title: function (s) { return s.name.en; }, fa: function (s) { return s.name.fa; },
-      sub: function (s) { return s.province + " · " + Number(s.lat).toFixed(2) + ", " + Number(s.lon).toFixed(2); },
+      label: "Sites", one: "Site", add: "New site", key: "id", icon: "pin", group: "content",
+      desc: "Places shown on the map of Iran. A site groups one or more projects.",
+      title: function (s) { return L(s.name); }, alt: function (s) { return A(s.name); },
+      sub: function (s) { return provName(s.province) + " · " + Number(s.lat).toFixed(2) + ", " + Number(s.lon).toFixed(2); },
       blank: function () { return { id: "", name: T(), province: "Isfahan", lat: 32.65, lon: 51.67 }; },
       groups: [
-        { title: "Lieu", fields: [
-          { k: "name", t: "tr", label: "Nom du lieu", req: 1 },
-          { k: "id", t: "id", label: "Identifiant", from: "name" },
-          { k: "province", t: "select", label: "Province", opts: provOpts, req: 1, hint: "Les provinces qui ont un site sont mises en valeur sur la carte." },
-          { k: "", t: "coords", label: "Coordonnées (degrés décimaux)" }] }
+        { title: "Place", fields: [
+          { k: "name", t: "tr", label: "Place name", req: 1 },
+          { k: "id", t: "id", label: "Identifier", from: "name" },
+          { k: "province", t: "select", label: "Province", opts: provOpts, req: 1, hint: "Provinces that have a site are highlighted on the map." },
+          { k: "", t: "coords", label: "Coordinates (decimal degrees)" }] }
       ]
     },
     stats: {
-      label: "Chiffres clés", one: "chiffre", inline: true,
-      title: function (s) { return s.value + (s.suffix || "") + " " + s.label.en; },
+      label: "Key figures", one: "Key figure", inline: true,
+      title: function (s) { return num(s.value) + (s.suffix || "") + " " + L(s.label); },
       blank: function () { return { value: 0, suffix: "", label: T() }; },
-      fields: [{ k: "value", t: "number", label: "Valeur", req: 1 }, { k: "suffix", t: "text", label: "Suffixe (ex. +)" }, { k: "label", t: "tr", label: "Libellé", req: 1 }]
+      fields: [{ k: "value", t: "number", label: "Value", req: 1 }, { k: "suffix", t: "text", label: "Suffix (e.g. +)" }, { k: "label", t: "tr", label: "Label", req: 1 }]
     },
     hero_slides: {
-      label: "Diapositives du bandeau", one: "diapositive", inline: true,
-      title: function (s) { return label(bizOpts, s.business) + (s.title && s.title.en ? " — " + s.title.en : ""); },
+      label: "Hero slides", one: "Slide", inline: true,
+      title: function (s) { return label(bizOpts, s.business) + (L(s.title) ? " — " + L(s.title) : ""); },
       blank: function () { return { business: (st.site.businesses[0] || {}).id || "", img: "", title: T(), text: T() }; },
-      fields: [{ k: "business", t: "select", label: "Métier présenté", opts: bizOpts, req: 1 }, { k: "img", t: "image", label: "Photo plein écran", folder: "uploads", kind: "photo", req: 1 },
-               { k: "title", t: "tr", label: "Titre de la diapositive", hint: "Vide : la phrase d’accroche du métier est utilisée." },
-               { k: "text", t: "trarea", label: "Texte sous le titre", hint: "Vide : la description du métier est utilisée." }]
+      fields: [{ k: "business", t: "select", label: "Business area shown", opts: bizOpts, req: 1 }, { k: "img", t: "image", label: "Full-screen photo", folder: "uploads", kind: "photo", req: 1 },
+               { k: "title", t: "tr", label: "Slide title", hint: "Empty: the headline of the business area is used." },
+               { k: "text", t: "trarea", label: "Text under the title", hint: "Empty: the description of the business area is used." }]
     },
     pillars: {
-      label: "Piliers (section « À propos »)", one: "pilier", inline: true,
-      title: function (p) { return p.title.en; },
+      label: "Pillars (About section)", one: "Pillar", inline: true,
+      title: function (p) { return L(p.title); },
       blank: function () { return { icon: "layers", title: T(), text: T() }; },
-      fields: [{ k: "icon", t: "icon", label: "Icône" }, { k: "title", t: "tr", label: "Titre", req: 1 }, { k: "text", t: "trarea", label: "Texte", req: 1 }]
+      fields: [{ k: "icon", t: "icon", label: "Icon" }, { k: "title", t: "tr", label: "Title", req: 1 }, { k: "text", t: "trarea", label: "Text", req: 1 }]
     },
     gallery: {
-      label: "Photos de galerie", one: "photo", key: "id", inline: true,
-      desc: "Photos que chaque société peut afficher dans sa galerie (onglet Images de la société).",
-      title: function (g) { return g.label.en; },
+      label: "Gallery photos", one: "Photo", key: "id", inline: true,
+      desc: "Photos that each company can show in its gallery (Images section of the company).",
+      title: function (g) { return L(g.label); },
       blank: function () { return { id: "", img: "", label: T() }; },
-      fields: [{ k: "label", t: "tr", label: "Légende", req: 1 }, { k: "id", t: "id", label: "Identifiant", from: "label" }, { k: "img", t: "image", label: "Photo", folder: "uploads", kind: "photo", req: 1 }]
+      fields: [{ k: "label", t: "tr", label: "Caption", req: 1 }, { k: "id", t: "id", label: "Identifier", from: "label" }, { k: "img", t: "image", label: "Photo", folder: "uploads", kind: "photo", req: 1 }]
     },
     families: {
-      label: "Familles de produits", one: "famille", key: "id", inline: true,
-      desc: "Filtres du catalogue de produits.",
-      title: function (f) { return f.label.en; },
+      label: "Product families", one: "Family", key: "id", inline: true,
+      desc: "Filters of the product catalogue.",
+      title: function (f) { return L(f.label); },
       blank: function () { return { id: "", label: T() }; },
-      fields: [{ k: "label", t: "tr", label: "Nom", req: 1 }, { k: "id", t: "id", label: "Identifiant", from: "label" }]
+      fields: [{ k: "label", t: "tr", label: "Name", req: 1 }, { k: "id", t: "id", label: "Identifier", from: "label" }]
     },
     areas: {
-      label: "Catégories de projets", one: "catégorie", key: "id", inline: true,
-      desc: "Filtres de la carte des projets.",
-      title: function (a) { return a.label.en; },
+      label: "Project categories", one: "Category", key: "id", inline: true,
+      desc: "Filters of the project map.",
+      title: function (a) { return L(a.label); },
       blank: function () { return { id: "", label: T() }; },
-      fields: [{ k: "label", t: "tr", label: "Nom", req: 1 }, { k: "id", t: "id", label: "Identifiant", from: "label" }]
+      fields: [{ k: "label", t: "tr", label: "Name", req: 1 }, { k: "id", t: "id", label: "Identifier", from: "label" }]
     },
     provinces: {
-      label: "Noms persans des provinces", one: "province", key: "name", inline: true,
-      desc: "Nom affiché sur la carte de la version persane pour chaque province qui a un site.",
-      title: function (p) { return p.name; },
+      label: "Persian province names", one: "Province", key: "name", inline: true,
+      desc: "Name shown on the map of the Persian version for each province that has a site.",
+      title: function (p) { return lang === "fa" && p.fa ? p.fa : p.name; },
       blank: function () { return { name: "", fa: "" }; },
-      fields: [{ k: "name", t: "select", label: "Province", opts: provOpts, req: 1 }, { k: "fa", t: "text", label: "Nom en persan", fa: 1, req: 1 }]
+      fields: [{ k: "name", t: "select", label: "Province", opts: function () { return st.meta.provinces.map(function (p) { return [p, p]; }); }, req: 1 }, { k: "fa", t: "text", label: "Persian name", fa: 1, req: 1 }]
     },
     map_labels: {
-      label: "Mers et pays voisins (persan)", one: "libellé", inline: true,
-      desc: "Libellés de la carte dans la version persane.",
-      title: function (m) { return m.en; },
+      label: "Seas and neighbouring countries (Persian)", one: "Label", inline: true,
+      desc: "Map labels in the Persian version.",
+      title: function (m) { return lang === "fa" && m.fa ? m.fa : m.en; },
       blank: function () { return { group: "countries", en: "", fa: "" }; },
-      fields: [{ k: "group", t: "select", label: "Type", opts: function () { return [["seas", "Mer"], ["countries", "Pays"]]; } }, { k: "en", t: "text", label: "Nom sur la carte (anglais)", req: 1 }, { k: "fa", t: "text", label: "Nom en persan", fa: 1, req: 1 }]
+      fields: [{ k: "group", t: "select", label: "Type", opts: function () { return [["seas", t("Sea")], ["countries", t("Country")]]; } }, { k: "en", t: "text", label: "Name on the map (English)", req: 1 }, { k: "fa", t: "text", label: "Persian name", fa: 1, req: 1 }]
     }
   };
   var REFS = [
@@ -438,103 +457,107 @@
   /* ================================================================ validation */
   var ARABIC = /[\u064a\u0643]/;
   function validate() {
+    /* every issue: where (what), text (the problem), route (where to fix it) */
     var out = [], d = st.site;
-    function E(msg, route) { out.push({ lvl: "e", msg: msg, route: route }); }
-    function W(msg, route) { out.push({ lvl: "w", msg: msg, route: route }); }
+    function push(lvl, where, text, route) { out.push({ lvl: lvl, msg: where ? where + ": " + text : text, short: text, route: route }); }
+    function E(where, text, route) { push("e", where, text, route); }
+    function W(where, text, route) { push("w", where, text, route); }
     function trv(v, where, route, req) {
-      if (!v || typeof v !== "object") { E(where + " : texte manquant", route); return; }
+      if (!v || typeof v !== "object") { E(where, t("text missing"), route); return; }
       var en = Array.isArray(v.en) ? v.en.join("").trim() : String(v.en || "").trim();
       var fa = Array.isArray(v.fa) ? v.fa.join("").trim() : String(v.fa || "").trim();
-      if (req && !en) E(where + " : le texte anglais est vide", route);
-      if (en && !fa) W(where + " : pas de traduction persane (l’anglais sera affiché)", route);
-      if (ARABIC.test(JSON.stringify(v.fa || ""))) E(where + " : lettres arabes ي ou ك dans le persan", route);
+      if (req && !en) E(where, t("the English text is empty"), route);
+      if (en && !fa) W(where, t("no Persian translation (the English is shown)"), route);
+      if (ARABIC.test(JSON.stringify(v.fa || ""))) E(where, t("Arabic letters ي or ك in the Persian"), route);
     }
     function img(p, where, route) {
-      if (!p) E(where + " : aucune image", route);
-      else if (!imageExists(p)) E(where + " : l’image " + p + " n’existe pas", route);
+      if (!p) E(where, t("no image"), route);
+      else if (!imageExists(p)) E(where, t("the image {path} does not exist", { path: p }), route);
     }
     function ids(coll) {
       var seen = {}, cfgc = C[coll];
       (d[coll] || []).forEach(function (it, i) {
         var k = it[cfgc.key], route = cfgc.inline ? "#/list/" + coll : "#/c/" + coll + "/" + i;
-        if (cfgc.key !== "name" && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(k || "")) E(C[coll].label + " #" + (i + 1) + " : identifiant « " + (k || "") + " » invalide (minuscules, chiffres et tirets)", route);
-        if (k && seen[k]) E(C[coll].label + " : l’identifiant « " + k + " » est utilisé deux fois", route);
+        if (cfgc.key !== "name" && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(k || "")) E(t(cfgc.label) + " #" + num(i + 1), t("invalid identifier {id} (lowercase letters, digits and hyphens)", { id: q(k || "") }), route);
+        if (k && seen[k]) E(t(cfgc.label), t("the identifier {id} is used twice", { id: q(k) }), route);
         seen[k] = 1;
       });
       return seen;
     }
-    trv(d.site.name, "Nom du site", "#/general", 1);
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.site.email || "")) E("Adresse e-mail du site invalide", "#/general");
-    if (!/^https?:\/\/\S+$/.test(d.site.url || "")) E("Adresse du site invalide (https://…)", "#/general");
+    function nm(tpl, v) { return t(tpl, { name: q(v || t("Untitled")) }); }
+    function nr(tpl, i) { return t(tpl, { n: i + 1 }); }
+    trv(d.site.name, t("Site name"), "#/general", 1);
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.site.email || "")) E("", t("Invalid site email address"), "#/general");
+    if (!/^https?:\/\/\S+$/.test(d.site.url || "")) E("", t("Invalid site address (https://…)"), "#/general");
     var biz = ids("businesses"), cos = ids("companies"), sites = ids("sites"), areas = ids("areas"), fam = ids("families"), gal = ids("gallery");
     ids("products"); ids("projects");
-    if (!d.businesses.length) E("Il faut au moins un métier", "#/c/businesses");
-    if (!d.companies.length) E("Il faut au moins une société", "#/c/companies");
-    if (!d.hero_slides.length) E("Il faut au moins une diapositive", "#/home");
+    if (!d.businesses.length) E("", t("At least one business area is needed"), "#/c/businesses");
+    if (!d.companies.length) E("", t("At least one company is needed"), "#/c/companies");
+    if (!d.hero_slides.length) E("", t("At least one slide is needed"), "#/home");
     d.businesses.forEach(function (b, i) {
-      var r = "#/c/businesses/" + i, n = "Métier « " + (b.name.en || b.id) + " »";
+      var r = "#/c/businesses/" + i, n = nm("Business area {name}", L(b.name) || b.id);
       ["name", "verb", "title", "text"].forEach(function (k) { trv(b[k], n, r, 1); });
       img(b.img, n, r);
     });
     d.stats.forEach(function (s, i) {
-      trv(s.label, "Chiffre clé #" + (i + 1), "#/general", 1);
-      if (typeof s.value !== "number" || isNaN(s.value)) E("Chiffre clé #" + (i + 1) + " : la valeur doit être un nombre", "#/general");
+      trv(s.label, nr("Key figure #{n}", i), "#/general", 1);
+      if (typeof s.value !== "number" || isNaN(s.value)) E(nr("Key figure #{n}", i), t("the value must be a number"), "#/general");
     });
     d.hero_slides.forEach(function (s, i) {
-      if (!biz[s.business]) E("Diapositive #" + (i + 1) + " : métier inconnu", "#/home");
-      img(s.img, "Diapositive #" + (i + 1), "#/home");
-      if (s.title) trv(s.title, "Diapositive #" + (i + 1) + " (titre)", "#/home", 0);
-      if (s.text) trv(s.text, "Diapositive #" + (i + 1) + " (texte)", "#/home", 0);
+      if (!biz[s.business]) E(nr("Slide #{n}", i), t("unknown business area"), "#/home");
+      img(s.img, nr("Slide #{n}", i), "#/home");
+      if (s.title) trv(s.title, nr("Slide #{n} (title)", i), "#/home", 0);
+      if (s.text) trv(s.text, nr("Slide #{n} (text)", i), "#/home", 0);
     });
-    d.pillars.forEach(function (p, i) { trv(p.title, "Pilier #" + (i + 1), "#/home", 1); trv(p.text, "Pilier #" + (i + 1), "#/home", 1); });
-    d.gallery.forEach(function (g) { trv(g.label, "Photo de galerie « " + g.id + " »", "#/list/gallery", 1); img(g.img, "Photo de galerie « " + g.id + " »", "#/list/gallery"); });
-    d.families.forEach(function (f) { trv(f.label, "Famille « " + f.id + " »", "#/list/families", 1); });
-    d.areas.forEach(function (a) { trv(a.label, "Catégorie « " + a.id + " »", "#/list/areas", 1); });
+    d.pillars.forEach(function (p, i) { trv(p.title, nr("Pillar #{n}", i), "#/home", 1); trv(p.text, nr("Pillar #{n}", i), "#/home", 1); });
+    d.gallery.forEach(function (g) { var n = nm("Gallery photo {name}", g.id); trv(g.label, n, "#/list/gallery", 1); img(g.img, n, "#/list/gallery"); });
+    d.families.forEach(function (f) { trv(f.label, nm("Family {name}", f.id), "#/list/families", 1); });
+    d.areas.forEach(function (a) { trv(a.label, nm("Category {name}", a.id), "#/list/areas", 1); });
     d.sites.forEach(function (s, i) {
-      var r = "#/c/sites/" + i, n = "Site « " + (s.name.en || s.id) + " »";
+      var r = "#/c/sites/" + i, n = nm("Site {name}", L(s.name) || s.id);
       trv(s.name, n, r, 1);
-      if (st.meta.provinces.length && st.meta.provinces.indexOf(s.province) < 0) E(n + " : province inconnue sur la carte", r);
-      if (!(s.lat >= 24 && s.lat <= 40 && s.lon >= 44 && s.lon <= 64)) E(n + " : coordonnées hors d’Iran", r);
-      if (!d.provinces.some(function (p) { return p.name === s.province && p.fa; })) W(n + " : la province " + s.province + " n’a pas de nom persan", "#/list/provinces");
+      if (st.meta.provinces.length && st.meta.provinces.indexOf(s.province) < 0) E(n, t("province unknown on the map"), r);
+      if (!(s.lat >= 24 && s.lat <= 40 && s.lon >= 44 && s.lon <= 64)) E(n, t("coordinates outside Iran"), r);
+      if (!d.provinces.some(function (p) { return p.name === s.province && p.fa; })) W(n, t("the province {p} has no Persian name", { p: s.province }), "#/list/provinces");
     });
     d.companies.forEach(function (c, i) {
-      var r = "#/c/companies/" + i, n = "Société « " + (c.name.en || c.slug) + " »";
+      var r = "#/c/companies/" + i, n = nm("Company {name}", L(c.name) || c.slug);
       ["name", "region", "tagline", "lead", "intro", "quote"].forEach(function (k) { trv(c[k], n, r, 1); });
-      trv(c.about, n + " (présentation)", r, 0);
-      img(c.cover, n + " (photo)", r); img(c.logo, n + " (logo)", r);
-      if (!c.areas.length) E(n + " : choisissez au moins un métier", r);
-      c.areas.forEach(function (a) { if (!biz[a]) E(n + " : métier inconnu « " + a + " »", r); });
-      c.panels.forEach(function (g) { if (!gal[g]) E(n + " : photo de galerie inconnue « " + g + " »", r); });
-      c.activities.forEach(function (a, k) { trv(a.title, n + " (compétence " + (k + 1) + ")", r, 1); });
+      trv(c.about, t("{where} (overview)", { where: n }), r, 0);
+      img(c.cover, t("{where} (photo)", { where: n }), r); img(c.logo, t("{where} (logo)", { where: n }), r);
+      if (!c.areas.length) E(n, t("choose at least one business area"), r);
+      c.areas.forEach(function (a) { if (!biz[a]) E(n, t("unknown business area {id}", { id: q(a) }), r); });
+      c.panels.forEach(function (g) { if (!gal[g]) E(n, t("unknown gallery photo {id}", { id: q(g) }), r); });
+      c.activities.forEach(function (a, k) { trv(a.title, t("{where} (capability {n})", { where: n, n: k + 1 }), r, 1); });
     });
     d.products.forEach(function (p, i) {
-      var r = "#/c/products/" + i, n = "Produit « " + (p.name.en || p.id) + " »";
+      var r = "#/c/products/" + i, n = nm("Product {name}", L(p.name) || p.id);
       ["name", "form", "text"].forEach(function (k) { trv(p[k], n, r, 1); });
-      trv(p.uses, n + " (utilisations)", r, 0);
-      (p.specs || []).forEach(function (x, k) { trv(x.label, n + " (caractéristique " + (k + 1) + ")", r, 1); trv(x.value, n + " (valeur " + (k + 1) + ")", r, 1); });
-      if (!fam[p.family]) E(n + " : famille inconnue", r);
-      if (!cos[p.company]) E(n + " : société inconnue", r);
+      trv(p.uses, t("{where} (uses)", { where: n }), r, 0);
+      (p.specs || []).forEach(function (x, k) { trv(x.label, t("{where} (specification {n})", { where: n, n: k + 1 }), r, 1); trv(x.value, t("{where} (value {n})", { where: n, n: k + 1 }), r, 1); });
+      if (!fam[p.family]) E(n, t("unknown family"), r);
+      if (!cos[p.company]) E(n, t("unknown company"), r);
       img(p.img, n, r);
     });
     d.projects.forEach(function (p, i) {
-      var r = "#/c/projects/" + i, n = "Projet « " + (p.name.en || p.id) + " »";
+      var r = "#/c/projects/" + i, n = nm("Project {name}", L(p.name) || p.id);
       trv(p.name, n, r, 1); trv(p.text, n, r, 1);
-      if (!sites[p.site]) E(n + " : site inconnu", r);
-      if (!areas[p.area]) E(n + " : catégorie inconnue", r);
-      if (p.company && !cos[p.company]) E(n + " : société inconnue", r);
+      if (!sites[p.site]) E(n, t("unknown site"), r);
+      if (!areas[p.area]) E(n, t("unknown category"), r);
+      if (p.company && !cos[p.company]) E(n, t("unknown company"), r);
       img(p.img, n, r);
     });
-    d.provinces.forEach(function (p) { if (ARABIC.test(p.fa || "")) E("Province " + p.name + " : lettres arabes ي ou ك", "#/list/provinces"); });
-    d.map_labels.forEach(function (m) { if (ARABIC.test(m.fa || "")) E("Carte « " + m.en + " » : lettres arabes ي ou ك", "#/list/map_labels"); });
+    d.provinces.forEach(function (p) { if (ARABIC.test(p.fa || "")) E(t("Province {name}", { name: p.name }), t("Arabic letters ي or ك"), "#/list/provinces"); });
+    d.map_labels.forEach(function (m) { if (ARABIC.test(m.fa || "")) E(nm("Map {name}", m.en), t("Arabic letters ي or ك"), "#/list/map_labels"); });
     /* interface texts: placeholders and markup must survive the translation */
     Object.keys(st.ui.en).forEach(function (k) {
       flatUi(k).forEach(function (p) {
-        var en = getAt(st.ui, "en." + p), fa = getAt(st.ui, "fa." + p);
+        var en = getAt(st.ui, "en." + p), fa = getAt(st.ui, "fa." + p), w = nm("Interface text {name}", p), r = "#/ui?q=" + encodeURIComponent(p);
         if (typeof en !== "string") return;
-        if (!fa) { W("Texte d’interface « " + p + " » sans persan", "#/ui?q=" + encodeURIComponent(p)); return; }
-        if (ARABIC.test(fa)) E("Texte d’interface « " + p + " » : lettres arabes ي ou ك", "#/ui?q=" + encodeURIComponent(p));
+        if (!fa) { W(w, t("no Persian"), r); return; }
+        if (ARABIC.test(fa)) E(w, t("Arabic letters ي or ك"), r);
         var need = en.match(/\{[a-z_]+\}/g) || [];
-        need.forEach(function (tok) { if (fa.indexOf(tok) < 0) E("Texte d’interface « " + p + " » : le persan doit contenir " + tok, "#/ui?q=" + encodeURIComponent(p)); });
+        need.forEach(function (tok) { if (fa.indexOf(tok) < 0) E(w, t("the Persian must contain {tok}", { tok: tok }), r); });
       });
     });
     return out;
@@ -554,34 +577,34 @@
   /* ================================================================ changes */
   function changes() {
     var out = [], a = st.base.site, b = st.site;
-    function name(coll, it) { var f = C[coll] && C[coll].title; try { return (f ? f(it) : "") || it[C[coll].key] || "élément"; } catch (e) { return "élément"; } }
-    if (!same(a.site, b.site)) out.push(["mod", "Informations générales"]);
+    function name(coll, it) { var f = C[coll] && C[coll].title; try { return (f ? f(it) : "") || it[C[coll].key] || t("Untitled"); } catch (e) { return t("Untitled"); } }
+    if (!same(a.site, b.site)) out.push(["mod", t("General information")]);
     Object.keys(C).forEach(function (coll) {
       var cc = C[coll], A = a[coll] || [], B = b[coll] || [];
       if (same(A, B)) return;
-      if (!cc.key) { out.push(["mod", cc.label]); return; }
+      if (!cc.key) { out.push(["mod", t(cc.label)]); return; }
       var mapA = {}, mapB = {};
       A.forEach(function (x) { mapA[x[cc.key]] = x; });
       B.forEach(function (x) { mapB[x[cc.key]] = x; });
       B.forEach(function (x) {
         var k = x[cc.key];
-        if (!mapA[k]) out.push(["add", cc.one.charAt(0).toUpperCase() + cc.one.slice(1) + " : " + name(coll, x)]);
-        else if (!same(mapA[k], x)) out.push(["mod", cc.one.charAt(0).toUpperCase() + cc.one.slice(1) + " : " + name(coll, x)]);
+        if (!mapA[k]) out.push(["add", t(cc.one) + ": " + name(coll, x)]);
+        else if (!same(mapA[k], x)) out.push(["mod", t(cc.one) + ": " + name(coll, x)]);
       });
-      A.forEach(function (x) { if (!mapB[x[cc.key]]) out.push(["del", cc.one.charAt(0).toUpperCase() + cc.one.slice(1) + " : " + name(coll, x)]); });
+      A.forEach(function (x) { if (!mapB[x[cc.key]]) out.push(["del", t(cc.one) + ": " + name(coll, x)]); });
       var orderA = A.map(function (x) { return x[cc.key]; }).filter(function (k) { return mapB[k]; });
       var orderB = B.map(function (x) { return x[cc.key]; }).filter(function (k) { return mapA[k]; });
-      if (orderA.join() !== orderB.join()) out.push(["mod", cc.label + " : nouvel ordre"]);
+      if (orderA.join() !== orderB.join()) out.push(["mod", t("{label}: new order", { label: t(cc.label) })]);
     });
     if (!same(st.ui, st.base.ui)) {
       var n = 0;
       ["en", "fa"].forEach(function (l) {
         Object.keys(st.ui[l]).forEach(function (k) { if (!same(st.ui[l][k], (st.base.ui[l] || {})[k])) n++; });
       });
-      out.push(["mod", "Textes de l’interface (" + plural(n, "texte", "textes") + ")"]);
+      out.push(["mod", plural(n, "Interface texts ({n} text)", "Interface texts ({n} texts)")]);
     }
-    Object.keys(st.uploads).forEach(function (p) { out.push(["add", "Image : " + p]); });
-    Object.keys(st.deletes).forEach(function (p) { out.push(["del", "Image : " + p.replace("assets/img/", "")]); });
+    Object.keys(st.uploads).forEach(function (p) { out.push(["add", t("Image") + ": " + p]); });
+    Object.keys(st.deletes).forEach(function (p) { out.push(["del", t("Image") + ": " + p.replace("assets/img/", "")]); });
     return out;
   }
 
@@ -610,7 +633,7 @@
   }
   function confirmBox(title, body, ok, danger) {
     return dialog('<h2>' + esc(title) + '</h2><div class="dialog__body">' + body + '</div><div class="dialog__actions">' +
-      '<button class="btn" value="cancel">Annuler</button><button class="btn ' + (danger ? "btn--danger" : "btn--primary") + '" value="ok">' + esc(ok) + "</button></div>")
+      '<button class="btn" value="cancel">' + esc(t("Cancel")) + '</button><button class="btn ' + (danger ? "btn--danger" : "btn--primary") + '" value="ok">' + esc(ok) + "</button></div>")
       .then(function (v) { return v === "ok"; });
   }
   function updateChrome() {
@@ -626,22 +649,23 @@
 
   function navHtml() {
     var d = st.site;
-    function a(href, icon, text, n) { return '<a href="' + href + '">' + svg(icon) + "<span>" + esc(text) + "</span>" + (n != null ? '<span class="n">' + n + "</span>" : "") + "</a>"; }
-    return '<p class="side__group">Pilotage</p>' + a("#/", "home", "Tableau de bord") + a("#/publish", "send", "Publication") +
-      '<p class="side__group">Contenu</p>' + a("#/general", "gear", "Général") + a("#/home", "slides", "Page d’accueil") +
-      a("#/c/businesses", "chain", "Métiers", d.businesses.length) + a("#/c/companies", "building", "Sociétés", d.companies.length) +
-      a("#/c/products", "box", "Produits", d.products.length) + a("#/c/projects", "flag", "Projets", d.projects.length) +
+    function a(href, icon, text, n) { return '<a href="' + href + '">' + svg(icon) + "<span>" + esc(t(text)) + "</span>" + (n != null ? '<span class="n">' + num(n) + "</span>" : "") + "</a>"; }
+    function g(text) { return '<p class="side__group">' + esc(t(text)) + "</p>"; }
+    return g("Workspace") + a("#/", "home", "Dashboard") + a("#/publish", "send", "Publish") +
+      g("Content") + a("#/general", "gear", "General") + a("#/home", "slides", "Home page") +
+      a("#/c/businesses", "chain", "Business areas", d.businesses.length) + a("#/c/companies", "building", "Companies", d.companies.length) +
+      a("#/c/products", "box", "Products", d.products.length) + a("#/c/projects", "flag", "Projects", d.projects.length) +
       a("#/c/sites", "pin", "Sites", d.sites.length) +
-      '<p class="side__group">Listes</p>' + a("#/list/gallery", "images", "Photos de galerie", d.gallery.length) +
-      a("#/list/families", "tag", "Familles de produits", d.families.length) + a("#/list/areas", "tag", "Catégories de projets", d.areas.length) +
-      a("#/geo", "globe", "Carte en persan") +
-      '<p class="side__group">Textes et médias</p>' + a("#/ui", "text", "Textes de l’interface") + a("#/media", "images", "Médiathèque");
+      g("Lists") + a("#/list/gallery", "images", "Gallery photos", d.gallery.length) +
+      a("#/list/families", "tag", "Product families", d.families.length) + a("#/list/areas", "tag", "Project categories", d.areas.length) +
+      a("#/geo", "globe", "Persian map") +
+      g("Texts and media") + a("#/ui", "text", "Interface texts") + a("#/media", "images", "Media library");
   }
   function crumbs(parts) {
     $("#crumbs").innerHTML = parts.map(function (p, i) {
       return i === parts.length - 1 ? "<b>" + esc(p[0]) + "</b>" : '<a href="' + p[1] + '">' + esc(p[0]) + "</a><i>/</i>";
     }).join("");
-    document.title = parts[parts.length - 1][0] + " | Administration MABNA";
+    document.title = parts[parts.length - 1][0] + " | " + t("MABNA administration");
   }
 
   /* ================================================================ images */
@@ -715,8 +739,8 @@
   }
   function uploadFiles(files, opt) {
     var list = Array.prototype.slice.call(files).filter(function (f) { return /^image\//.test(f.type); });
-    if (!list.length) { toast("Choisissez des fichiers image (JPEG, PNG, WebP ou SVG).", "err"); return Promise.resolve([]); }
-    loading(true, "Préparation des images…");
+    if (!list.length) { toast(t("Choose image files (JPEG, PNG, WebP or SVG)."), "err"); return Promise.resolve([]); }
+    loading(true, t("Preparing the images…"));
     snapshot();
     var done = [];
     return list.reduce(function (p, f) {
@@ -731,11 +755,11 @@
     }, Promise.resolve()).then(function () {
       loading(false);
       changed(false);
-      toast(plural(done.length, "image prête", "images prêtes") + " (envoi lors de la publication).", "ok");
+      toast(plural(done.length, "{n} image ready (uploaded when you publish).", "{n} images ready (uploaded when you publish)."), "ok");
       return done;
     }).catch(function (e) {
       loading(false);
-      toast("Impossible de lire cette image : " + (e.message || e), "err");
+      toast(t("This image could not be read: {msg}", { msg: e.message || e }), "err");
       return done;
     });
   }
@@ -747,15 +771,15 @@
       var imgs = allImages().filter(function (p) { return !cur.folder || p.indexOf(cur.folder + "/") === 0; });
       return imgs.length ? imgs.map(function (p) {
         return '<button type="button" class="media__item' + (p === cur.sel ? " is-on" : "") + '" data-pick="' + esc(p) + '"><span class="media__thumb' + (field.contain ? " media__thumb--contain" : "") + '">' + thumb(p) + '</span><span class="media__name">' + esc(p) + "</span></button>";
-      }).join("") : '<p class="empty">Aucune image dans ce dossier.</p>';
+      }).join("") : '<p class="empty">' + esc(t("No images in this folder.")) + "</p>";
     }
-    var html = '<h2>Choisir une image</h2>' +
-      '<div class="tabs" data-tabs>' + ['<button type="button" data-folder="">Toutes</button>'].concat(folders.map(function (f) { return '<button type="button" data-folder="' + f + '">' + f + "</button>"; })).join("") + "</div>" +
-      '<label class="drop" data-drop><b>Téléverser une nouvelle image</b><br>Glissez un fichier ici ou cliquez. ' +
+    var html = "<h2>" + esc(t("Choose an image")) + "</h2>" +
+      '<div class="tabs" data-tabs>' + ['<button type="button" data-folder="">' + esc(t("All")) + "</button>"].concat(folders.map(function (f) { return '<button type="button" data-folder="' + f + '">' + f + "</button>"; })).join("") + "</div>" +
+      '<label class="drop" data-drop><b>' + esc(t("Upload a new image")) + "</b><br>" + esc(t("Drop a file here or click.")) + " " +
       '<input type="file" accept="image/*" hidden data-file></label>' +
-      '<label class="check"><input type="checkbox" data-grade ' + (field.kind === "photo" ? "checked" : "") + '> <span>Appliquer l’étalonnage photo MABNA (photos uniquement)</span></label>' +
+      '<label class="check"><input type="checkbox" data-grade ' + (field.kind === "photo" ? "checked" : "") + "> <span>" + esc(t("Apply the MABNA photo grade (photos only)")) + "</span></label>" +
       '<div class="dialog__body"><div class="media" data-grid>' + grid() + "</div></div>" +
-      '<div class="dialog__actions"><button class="btn" value="cancel">Annuler</button><button class="btn btn--primary" value="ok" data-ok>Utiliser cette image</button></div>';
+      '<div class="dialog__actions"><button class="btn" value="cancel">' + esc(t("Cancel")) + '</button><button class="btn btn--primary" value="ok" data-ok>' + esc(t("Use this image")) + "</button></div>";
     return dialog(html, {
       wide: true,
       onOpen: function (form) {
@@ -766,12 +790,12 @@
         }
         refresh();
         form.addEventListener("click", function (e) {
-          var t = e.target.closest("[data-folder],[data-pick]");
-          if (!t) return;
-          if (t.dataset.pick != null) { cur.sel = t.dataset.pick; refresh(); }
-          else { cur.folder = t.dataset.folder; refresh(); }
+          var tg = e.target.closest("[data-folder],[data-pick]");
+          if (!tg) return;
+          if (tg.dataset.pick != null) { cur.sel = tg.dataset.pick; refresh(); }
+          else { cur.folder = tg.dataset.folder; refresh(); }
         });
-        form.addEventListener("dblclick", function (e) { var t = e.target.closest("[data-pick]"); if (t) { cur.sel = t.dataset.pick; $("#dialog").close("ok"); } });
+        form.addEventListener("dblclick", function (e) { var tg = e.target.closest("[data-pick]"); if (tg) { cur.sel = tg.dataset.pick; $("#dialog").close("ok"); } });
         var drop = $("[data-drop]", form), input = $("[data-file]", form);
         function up(files) {
           uploadFiles(files, { folder: field.folder || kindFolder(field.kind), kind: field.kind || "photo", grade: $("[data-grade]", form).checked }).then(function (paths) {
@@ -806,23 +830,23 @@
 
   /* ================================================================ fields */
   function fid(root, path) { return "f-" + root + "-" + String(path).replace(/[^\w-]/g, "-"); }
-  function zw() { return '<button type="button" class="zwnj" data-action="zwnj" title="Insérer une demi-espace (نیم‌فاصله)">نیم‌فاصله</button>'; }
+  function zw() { return '<button type="button" class="zwnj" data-action="zwnj" title="' + esc(t("Insert a half-space (zero-width non-joiner)")) + '">نیم‌فاصله</button>'; }
   function trHtml(root, path, v, area, req) {
     v = v || T();
     var tag = area ? "textarea" : "input", rows = area ? ' rows="' + (Math.min(8, Math.max(3, Math.ceil(String(v.en || "").length / 70) + 1))) + '"' : "";
     function el(lang) {
-      var val = esc(v[lang] || ""), attrs = ' id="' + fid(root, path + "." + lang) + '" data-root="' + root + '" data-p="' + esc(path + "." + lang) + '"' + (lang === "fa" ? ' dir="rtl" lang="fa" data-fa' : ' lang="en"') + rows;
+      var val = esc(v[lang] || ""), attrs = ' id="' + fid(root, path + "." + lang) + '" data-root="' + root + '" data-p="' + esc(path + "." + lang) + '"' + (lang === "fa" ? ' dir="rtl" lang="fa" data-fa' : ' dir="ltr" lang="en"') + rows;
       return area ? "<textarea" + attrs + ">" + val + "</textarea>" : '<input type="text"' + attrs + ' value="' + val + '">';
     }
-    var missing = (v.en && !v.fa) ? '<span class="tr__missing">traduction manquante</span>' : "";
-    return '<div class="tr"><div class="tr__col"><span class="tr__lang">English' + (req ? ' <span class="req">*</span>' : "") + "</span>" + el("en") + '</div>' +
-      '<div class="tr__col tr__col--fa"><span class="tr__lang"><span>فارسی</span>' + zw() + "</span>" + el("fa") + missing + "</div></div>";
+    var miss = (v.en && !v.fa) ? '<span class="tr__missing">' + esc(t("translation missing")) + "</span>" : "";
+    return '<div class="tr"><div class="tr__col"><span class="tr__lang">' + esc(t("English")) + (req ? ' <span class="req">*</span>' : "") + "</span>" + el("en") + '</div>' +
+      '<div class="tr__col tr__col--fa"><span class="tr__lang"><span>فارسی</span>' + zw() + "</span>" + el("fa") + miss + "</div></div>";
   }
   function field(f, item, base, root) {
     root = root || "site";
     var path = f.k === "" ? base : base + "." + f.k, v = f.k === "" ? item : item[f.k];
-    var lab = '<span class="field__label">' + esc(f.label) + (f.req ? ' <span class="req">*</span>' : "") + "</span>";
-    var hint = f.hint ? '<span class="field__hint">' + esc(f.hint) + "</span>" : "";
+    var lab = '<span class="field__label">' + esc(t(f.label)) + (f.req ? ' <span class="req">*</span>' : "") + "</span>";
+    var hint = f.hint ? '<span class="field__hint">' + esc(t(f.hint)) + "</span>" : "";
     var id = fid(root, path), h;
     switch (f.t) {
       case "tr": case "trarea":
@@ -832,23 +856,23 @@
         var n = Math.max((v.en || []).length, (v.fa || []).length);
         h = "";
         for (var i = 0; i < n; i++) {
-          h += '<div class="sub"><div class="sub__head"><b>' + esc(f.item.charAt(0).toUpperCase() + f.item.slice(1)) + " " + (i + 1) + "</b>" +
-            btnIcon("up", "Monter", 'data-action="tl-move" data-d="-1"', i === 0) + btnIcon("down", "Descendre", 'data-action="tl-move" data-d="1"', i === n - 1) +
-            btnIcon("trash", "Supprimer", 'data-action="tl-del"') + "</div>" +
+          h += '<div class="sub"><div class="sub__head"><b>' + esc(t(f.item)) + " " + num(i + 1) + "</b>" +
+            btnIcon("up", t("Move up"), 'data-action="tl-move" data-d="-1"', i === 0) + btnIcon("down", t("Move down"), 'data-action="tl-move" data-d="1"', i === n - 1) +
+            btnIcon("trash", t("Delete"), 'data-action="tl-del"') + "</div>" +
             '<div data-tl="' + esc(path) + '" data-i="' + i + '" data-root="' + root + '">' + trHtml(root, path + "", { en: (v.en || [])[i], fa: (v.fa || [])[i] }, f.area, false).replace(/data-p="([^"]*)\.(en|fa)"/g, function (m, pth, l) { return 'data-p="' + pth + "." + l + "." + i + '"'; }).replace(/id="([^"]*)"/g, function (m, x) { return 'id="' + x + "-" + i + '"'; }) + "</div></div>";
         }
-        return '<div class="field">' + lab + hint + '<div class="strlist">' + h + '</div><div><button type="button" class="btn btn--sm" data-action="tl-add" data-root="' + root + '" data-tl="' + esc(path) + '">' + svg("plus") + " Ajouter un " + esc(f.item) + "</button></div></div>";
+        return '<div class="field">' + lab + hint + '<div class="strlist">' + h + '</div><div><button type="button" class="btn btn--sm" data-action="tl-add" data-root="' + root + '" data-tl="' + esc(path) + '">' + svg("plus") + " " + esc(t(f.add)) + "</button></div></div>";
       case "text": case "email": case "url":
-        return '<label class="field" for="' + id + '">' + lab + '<input type="' + (f.t === "text" ? "text" : f.t) + '" id="' + id + '" data-root="' + root + '" data-p="' + esc(path) + '" value="' + esc(v) + '"' + (f.fa ? ' dir="rtl" lang="fa" data-fa' : "") + ">" + hint + "</label>";
+        return '<label class="field" for="' + id + '">' + lab + '<input type="' + (f.t === "text" ? "text" : f.t) + '" id="' + id + '" data-root="' + root + '" data-p="' + esc(path) + '" value="' + esc(v) + '"' + (f.fa ? ' dir="rtl" lang="fa" data-fa' : ' dir="ltr"') + ">" + hint + "</label>";
       case "number":
-        return '<label class="field" for="' + id + '">' + lab + '<input type="number" step="any" id="' + id + '" data-root="' + root + '" data-p="' + esc(path) + '" data-num value="' + esc(v) + '">' + hint + "</label>";
+        return '<label class="field" for="' + id + '">' + lab + '<input type="number" step="any" id="' + id + '" data-root="' + root + '" data-p="' + esc(path) + '" data-num dir="ltr" value="' + esc(v) + '">' + hint + "</label>";
       case "id":
-        return '<label class="field" for="' + id + '">' + lab + '<input type="text" class="mono" id="' + id + '" data-root="' + root + '" data-p="' + esc(path) + '" data-id="' + esc(f.from || "") + '" value="' + esc(v) + '" spellcheck="false" autocomplete="off">' + hint + "</label>";
+        return '<label class="field" for="' + id + '">' + lab + '<input type="text" class="mono" id="' + id + '" data-root="' + root + '" data-p="' + esc(path) + '" data-id="' + esc(f.from || "") + '" value="' + esc(v) + '" dir="ltr" spellcheck="false" autocomplete="off">' + hint + "</label>";
       case "select":
         var opts = f.opts(), known = opts.some(function (o) { return o[0] === v; });
         return '<label class="field" for="' + id + '">' + lab + '<select id="' + id + '" data-root="' + root + '" data-p="' + esc(path) + '"' + (f.empty ? " data-nullable" : "") + ">" +
-          (f.empty ? '<option value="">' + esc(f.empty) + "</option>" : "") +
-          (!known && v ? '<option value="' + esc(v) + '" selected>⚠ ' + esc(v) + " (introuvable)</option>" : "") +
+          (f.empty ? '<option value="">' + esc(t(f.empty)) + "</option>" : "") +
+          (!known && v ? '<option value="' + esc(v) + '" selected>⚠ ' + esc(v) + " " + esc(t("(not found)")) + "</option>" : "") +
           opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === v ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") + "</select>" + hint + "</label>";
       case "multi":
         v = v || [];
@@ -857,28 +881,28 @@
         }).join("") + "</div>" + hint + "</div>";
       case "image":
         return '<div class="field">' + lab + '<div class="img-field"><span class="img-field__thumb' + (f.contain ? " img-field__thumb--contain" : "") + '" style="' + bgThumb(v) + '"></span>' +
-          '<div class="img-field__info"><span class="img-field__path">' + (v ? esc(v) : "Aucune image") + (v && !imageExists(v) ? " — introuvable" : "") + '</span><div class="img-field__btns">' +
-          '<button type="button" class="btn btn--sm" data-action="img-pick" data-root="' + root + '" data-p="' + esc(path) + '" data-f="' + esc(JSON.stringify({ folder: f.folder, kind: f.kind, contain: f.contain })) + '">Choisir…</button>' +
-          '<label class="btn btn--sm">' + svg("upload") + ' Téléverser<input type="file" accept="image/*" hidden data-upload data-root="' + root + '" data-p="' + esc(path) + '" data-f="' + esc(JSON.stringify({ folder: f.folder, kind: f.kind })) + '"></label>' +
+          '<div class="img-field__info"><span class="img-field__path">' + (v ? esc(v) : esc(t("No image"))) + (v && !imageExists(v) ? " — " + esc(t("not found")) : "") + '</span><div class="img-field__btns">' +
+          '<button type="button" class="btn btn--sm" data-action="img-pick" data-root="' + root + '" data-p="' + esc(path) + '" data-f="' + esc(JSON.stringify({ folder: f.folder, kind: f.kind, contain: f.contain })) + '">' + esc(t("Choose…")) + "</button>" +
+          '<label class="btn btn--sm">' + svg("upload") + " " + esc(t("Upload")) + '<input type="file" accept="image/*" hidden data-upload data-root="' + root + '" data-p="' + esc(path) + '" data-f="' + esc(JSON.stringify({ folder: f.folder, kind: f.kind })) + '"></label>' +
           "</div></div></div>" + hint + "</div>";
       case "icon":
-        return '<div class="field">' + lab + '<div class="icon-pick"><span class="icon-pick__cur">' + iconSvg(v) + '</span><span class="mono">' + esc(v) + '</span><button type="button" class="btn btn--sm" data-action="icon-pick" data-root="' + root + '" data-p="' + esc(path) + '">Changer</button></div></div>';
+        return '<div class="field">' + lab + '<div class="icon-pick"><span class="icon-pick__cur">' + iconSvg(v) + '</span><span class="mono">' + esc(v) + '</span><button type="button" class="btn btn--sm" data-action="icon-pick" data-root="' + root + '" data-p="' + esc(path) + '">' + esc(t("Change")) + "</button></div></div>";
       case "coords":
         return '<div class="field">' + lab + '<div class="coords">' +
-          '<label class="field" style="margin:0"><span class="field__hint">Latitude (N)</span><input type="number" step="0.0001" data-root="' + root + '" data-p="' + esc(base + ".lat") + '" data-num value="' + esc(item.lat) + '"></label>' +
-          '<label class="field" style="margin:0"><span class="field__hint">Longitude (E)</span><input type="number" step="0.0001" data-root="' + root + '" data-p="' + esc(base + ".lon") + '" data-num value="' + esc(item.lon) + '"></label>' +
-          '<a class="btn btn--sm" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=' + encodeURIComponent(item.lat) + "&mlon=" + encodeURIComponent(item.lon) + '#map=9/' + encodeURIComponent(item.lat) + "/" + encodeURIComponent(item.lon) + '">' + svg("ext") + " Voir</a></div>" +
-          '<span class="field__hint">Astuce : sur OpenStreetMap, clic droit → « Afficher l’adresse » donne les coordonnées d’un lieu.</span></div>';
+          '<label class="field" style="margin:0"><span class="field__hint">' + esc(t("Latitude (N)")) + '</span><input type="number" dir="ltr" step="0.0001" data-root="' + root + '" data-p="' + esc(base + ".lat") + '" data-num value="' + esc(item.lat) + '"></label>' +
+          '<label class="field" style="margin:0"><span class="field__hint">' + esc(t("Longitude (E)")) + '</span><input type="number" dir="ltr" step="0.0001" data-root="' + root + '" data-p="' + esc(base + ".lon") + '" data-num value="' + esc(item.lon) + '"></label>' +
+          '<a class="btn btn--sm" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=' + encodeURIComponent(item.lat) + "&mlon=" + encodeURIComponent(item.lon) + '#map=9/' + encodeURIComponent(item.lat) + "/" + encodeURIComponent(item.lon) + '">' + svg("ext") + " " + esc(t("View")) + "</a></div>" +
+          '<span class="field__hint">' + esc(t("Tip: on OpenStreetMap, a right-click and “Show address” give the coordinates of a place.")) + "</span></div>";
       case "list":
         v = v || [];
         h = v.map(function (it, i) {
-          return '<div class="sub"><div class="sub__head"><b>' + esc((f.title && f.title(it)) || (f.item + " " + (i + 1))) + "</b>" +
-            btnIcon("up", "Monter", 'data-action="move" data-root="' + root + '" data-coll="' + esc(path) + '" data-i="' + i + '" data-d="-1"', i === 0) +
-            btnIcon("down", "Descendre", 'data-action="move" data-root="' + root + '" data-coll="' + esc(path) + '" data-i="' + i + '" data-d="1"', i === v.length - 1) +
-            btnIcon("trash", "Supprimer", 'data-action="sub-del" data-root="' + root + '" data-coll="' + esc(path) + '" data-i="' + i + '"') + "</div>" +
+          return '<div class="sub"><div class="sub__head"><b>' + esc((f.title && f.title(it)) || (t(f.item) + " " + num(i + 1))) + "</b>" +
+            btnIcon("up", t("Move up"), 'data-action="move" data-root="' + root + '" data-coll="' + esc(path) + '" data-i="' + i + '" data-d="-1"', i === 0) +
+            btnIcon("down", t("Move down"), 'data-action="move" data-root="' + root + '" data-coll="' + esc(path) + '" data-i="' + i + '" data-d="1"', i === v.length - 1) +
+            btnIcon("trash", t("Delete"), 'data-action="sub-del" data-root="' + root + '" data-coll="' + esc(path) + '" data-i="' + i + '"') + "</div>" +
             f.fields.map(function (sf) { return field(sf, it, path + "." + i, root); }).join("") + "</div>";
         }).join("");
-        return '<div class="field">' + lab + hint + h + '<div><button type="button" class="btn btn--sm" data-action="sub-add" data-root="' + root + '" data-coll="' + esc(path) + '">' + svg("plus") + " Ajouter une " + esc(f.item) + "</button></div></div>";
+        return '<div class="field">' + lab + hint + h + '<div><button type="button" class="btn btn--sm" data-action="sub-add" data-root="' + root + '" data-coll="' + esc(path) + '">' + svg("plus") + " " + esc(t(f.add)) + "</button></div></div>";
     }
     return "";
   }
@@ -896,26 +920,27 @@
   function issuesFor(route) { return validate().filter(function (x) { return x.route === route; }); }
 
   function vDashboard() {
-    crumbs([["Tableau de bord", "#/"]]);
+    crumbs([[t("Dashboard"), "#/"]]);
     var d = st.site, issues = validate(), errs = issues.filter(function (x) { return x.lvl === "e"; }), warns = issues.filter(function (x) { return x.lvl === "w"; });
     var ch = isDirty() ? changes() : [];
-    var tiles = [["#/c/companies", d.companies.length, "Sociétés"], ["#/c/products", d.products.length, "Produits"], ["#/c/projects", d.projects.length, "Projets"],
-      ["#/c/sites", d.sites.length, "Sites sur la carte"], ["#/c/businesses", d.businesses.length, "Métiers"], ["#/media", allImages().length, "Images"]];
+    var tiles = [["#/c/companies", d.companies.length, "Companies"], ["#/c/products", d.products.length, "Products"], ["#/c/projects", d.projects.length, "Projects"],
+      ["#/c/sites", d.sites.length, "Sites on the map"], ["#/c/businesses", d.businesses.length, "Business areas"], ["#/media", allImages().length, "Images"]];
     view.innerHTML =
-      '<div class="hero-card"><div class="welcome"><h1>Administration du site</h1><p>Modifiez les textes, les sociétés, les produits, les projets et les images en anglais et en persan. Rien n’est en ligne tant que vous n’avez pas publié.</p>' +
-      '<div class="view__tools"><a class="btn btn--brass" href="#/publish">' + svg("send") + " Publier" + (ch.length ? " (" + ch.length + ")" : "") + '</a><a class="btn" href="../index.html" target="_blank" rel="noopener">' + svg("ext") + ' Voir le site</a><a class="btn" href="../fa/index.html" target="_blank" rel="noopener">' + svg("ext") + ' نسخهٔ فارسی</a></div></div>' +
-      '<div class="panel" style="margin:0"><h2 style="margin-bottom:14px">État</h2>' +
-      (ch.length ? '<div class="status status--warn"><div><b>' + plural(ch.length, "modification non publiée", "modifications non publiées") + '</b>Enregistrées dans ce navigateur. <a href="#/publish">Publier maintenant</a></div></div>' : '<div class="status status--ok"><div><b>Tout est publié</b>Le contenu affiché correspond à celui du dépôt.</div></div>') +
+      '<div class="hero-card"><div class="welcome"><h1>' + esc(t("Site administration")) + "</h1><p>" + esc(t("Edit the texts, companies, products, projects and images, in English and in Persian. Nothing goes online until you publish.")) + "</p>" +
+      '<div class="view__tools"><a class="btn btn--brass" href="#/publish">' + svg("send") + " " + esc(t("Publish")) + (ch.length ? " (" + num(ch.length) + ")" : "") + '</a><a class="btn" href="../index.html" target="_blank" rel="noopener">' + svg("ext") + " " + esc(t("View the site")) + '</a><a class="btn" href="../fa/index.html" target="_blank" rel="noopener">' + svg("ext") + " " + esc(t("Persian version")) + "</a></div></div>" +
+      '<div class="panel" style="margin:0"><h2 style="margin-bottom:14px">' + esc(t("Status")) + "</h2>" +
+      (ch.length ? '<div class="status status--warn"><div><b>' + esc(plural(ch.length, "{n} unpublished change", "{n} unpublished changes")) + "</b>" + esc(t("Saved in this browser.")) + ' <a href="#/publish">' + esc(t("Publish now")) + "</a></div></div>"
+        : '<div class="status status--ok"><div><b>' + esc(t("Everything is published")) + "</b>" + esc(t("The content shown matches the repository.")) + "</div></div>") +
       '<div id="runStatus"></div>' +
-      (errs.length ? '<div class="status status--err"><div><b>' + plural(errs.length, "erreur à corriger", "erreurs à corriger") + "</b>La publication est bloquée tant qu’elles subsistent.</div></div>" : "") +
+      (errs.length ? '<div class="status status--err"><div><b>' + esc(plural(errs.length, "{n} error to fix", "{n} errors to fix")) + "</b>" + esc(t("Publishing is blocked until they are fixed.")) + "</div></div>" : "") +
       "</div></div>" +
-      '<div class="stats">' + tiles.map(function (t) { return '<a class="stat" href="' + t[0] + '"><b>' + t[1] + "</b><span>" + t[2] + "</span></a>"; }).join("") + "</div>" +
-      (errs.length || warns.length ? '<div class="panel"><div class="panel__head"><h2>Points à vérifier</h2><span class="field__hint">' + plural(errs.length, "erreur", "erreurs") + " · " + plural(warns.length, "avertissement", "avertissements") + '</span></div><ul class="issues">' +
-        errs.concat(warns).slice(0, 60).map(function (x) { return '<li class="' + x.lvl + '"><span>' + (x.lvl === "e" ? "Erreur" : "À traduire") + "</span><a href=\"" + esc(x.route) + '">' + esc(x.msg) + "</a></li>"; }).join("") + "</ul></div>" : "") +
-      '<div class="panel"><h2 style="margin-bottom:10px">Comment ça marche</h2><ol style="margin:0;padding-inline-start:20px;color:var(--ink-2);display:grid;gap:6px">' +
-      "<li>Modifiez le contenu dans les rubriques de gauche. Chaque texte a une version anglaise et une version persane.</li>" +
-      "<li>Vos modifications sont gardées dans ce navigateur, même si vous fermez la page.</li>" +
-      "<li>Cliquez sur <b>Publier</b> : le contenu est enregistré dans GitHub, le site est reconstruit automatiquement (environ 1 minute) puis mis en ligne par l’hébergeur.</li></ol></div>";
+      '<div class="stats">' + tiles.map(function (x) { return '<a class="stat" href="' + x[0] + '"><b>' + num(x[1]) + "</b><span>" + esc(t(x[2])) + "</span></a>"; }).join("") + "</div>" +
+      (errs.length || warns.length ? '<div class="panel"><div class="panel__head"><h2>' + esc(t("Things to check")) + '</h2><span class="field__hint">' + esc(plural(errs.length, "{n} error", "{n} errors")) + " · " + esc(plural(warns.length, "{n} warning", "{n} warnings")) + '</span></div><ul class="issues">' +
+        errs.concat(warns).slice(0, 60).map(function (x) { return '<li class="' + x.lvl + '"><span>' + esc(x.lvl === "e" ? t("Error") : t("To translate")) + "</span><a href=\"" + esc(x.route) + '">' + esc(x.msg) + "</a></li>"; }).join("") + "</ul></div>" : "") +
+      '<div class="panel"><h2 style="margin-bottom:10px">' + esc(t("How it works")) + '</h2><ol style="margin:0;padding-inline-start:20px;color:var(--ink-2);display:grid;gap:6px">' +
+      "<li>" + esc(t("Edit the content in the sections on the side. Every text has an English and a Persian version.")) + "</li>" +
+      "<li>" + esc(t("Your changes are kept in this browser, even if you close the page.")) + "</li>" +
+      "<li>" + t("Click {publish}: the content is saved to GitHub, the site is rebuilt automatically (about one minute), then put online by the host.", { publish: "<b>" + esc(t("Publish")) + "</b>" }) + "</li></ol></div>";
     runStatus($("#runStatus"));
   }
 
@@ -924,180 +949,181 @@
     gh.runs().then(function (r) {
       var run = (r.workflow_runs || []).filter(function (x) { return /build/i.test(x.name || ""); })[0];
       st.lastRun = run || null;
-      if (!run) { box.innerHTML = '<div class="status"><div><b>Reconstruction automatique</b>Aucune reconstruction récente.</div></div>'; return; }
-      var link = ' <a href="' + esc(run.html_url) + '" target="_blank" rel="noopener">Détails</a>';
-      if (run.status !== "completed") box.innerHTML = '<div class="status status--run"><span class="spin"></span><div><b>Reconstruction du site en cours…</b>Démarrée ' + esc(fmtDate(run.created_at)) + link + "</div></div>";
-      else if (run.conclusion === "success") box.innerHTML = '<div class="status status--ok"><div><b>Dernière reconstruction réussie</b>' + esc(fmtDate(run.updated_at)) + link + "</div></div>";
-      else box.innerHTML = '<div class="status status--err"><div><b>La dernière reconstruction a échoué</b>' + esc(fmtDate(run.updated_at)) + link + "</div></div>";
-    }).catch(function () { box.innerHTML = '<div class="status"><div><b>Reconstruction automatique</b>Statut indisponible (le jeton n’a pas l’accès « Actions »).</div></div>'; });
+      if (!run) { box.innerHTML = '<div class="status"><div><b>' + esc(t("Automatic rebuild")) + "</b>" + esc(t("No recent rebuild.")) + "</div></div>"; return; }
+      var link = ' <a href="' + esc(run.html_url) + '" target="_blank" rel="noopener">' + esc(t("Details")) + "</a>";
+      if (run.status !== "completed") box.innerHTML = '<div class="status status--run"><span class="spin"></span><div><b>' + esc(t("Rebuilding the site…")) + "</b>" + esc(t("Started {date}", { date: fmtDate(run.created_at) })) + link + "</div></div>";
+      else if (run.conclusion === "success") box.innerHTML = '<div class="status status--ok"><div><b>' + esc(t("Last rebuild succeeded")) + "</b>" + esc(fmtDate(run.updated_at)) + link + "</div></div>";
+      else box.innerHTML = '<div class="status status--err"><div><b>' + esc(t("The last rebuild failed")) + "</b>" + esc(fmtDate(run.updated_at)) + link + "</div></div>";
+    }).catch(function () { box.innerHTML = '<div class="status"><div><b>' + esc(t("Automatic rebuild")) + "</b>" + esc(t("Status unavailable (the token has no “Actions” access).")) + "</div></div>"; });
   }
 
   function vGeneral() {
-    crumbs([["Général", "#/general"]]);
+    crumbs([[t("General"), "#/general"]]);
     var s = st.site.site;
-    view.innerHTML = '<div class="view__head"><div><h1>Général</h1><p>Nom, coordonnées et chiffres clés du groupe.</p></div></div>' +
-      '<div class="panel"><h3>Le groupe</h3>' + field({ k: "name", t: "tr", label: "Nom du groupe", req: 1 }, s, "site") +
-      '<div class="grid3">' + field({ k: "email", t: "email", label: "E-mail de contact", req: 1, hint: "Reçoit les messages du formulaire." }, s, "site") +
-      field({ k: "domain", t: "text", label: "Nom de domaine" }, s, "site") + field({ k: "url", t: "url", label: "Adresse du site", req: 1, hint: "Pour Google et les partages." }, s, "site") + "</div></div>" +
+    view.innerHTML = '<div class="view__head"><div><h1>' + esc(t("General")) + "</h1><p>" + esc(t("Name, contact details and key figures of the group.")) + "</p></div></div>" +
+      '<div class="panel"><h3>' + esc(t("The group")) + "</h3>" + field({ k: "name", t: "tr", label: "Group name", req: 1 }, s, "site") +
+      '<div class="grid3">' + field({ k: "email", t: "email", label: "Contact email", req: 1, hint: "Receives the messages of the contact form." }, s, "site") +
+      field({ k: "domain", t: "text", label: "Domain name" }, s, "site") + field({ k: "url", t: "url", label: "Site address", req: 1, hint: "For Google and for sharing." }, s, "site") + "</div></div>" +
       inlineList("stats");
   }
   function vHome() {
-    crumbs([["Page d’accueil", "#/home"]]);
-    view.innerHTML = '<div class="view__head"><div><h1>Page d’accueil</h1><p>Bandeau d’ouverture et piliers. Les titres et paragraphes des sections se modifient dans <a href="#/ui">Textes de l’interface</a>.</p></div>' +
-      '<div class="view__tools"><a class="btn" href="../index.html" target="_blank" rel="noopener">' + svg("ext") + " Voir la page</a></div></div>" +
+    crumbs([[t("Home page"), "#/home"]]);
+    view.innerHTML = '<div class="view__head"><div><h1>' + esc(t("Home page")) + "</h1><p>" + t("Hero slides and pillars. The titles and paragraphs of the sections are edited in {link}.", { link: '<a href="#/ui">' + esc(t("Interface texts")) + "</a>" }) + "</p></div>" +
+      '<div class="view__tools"><a class="btn" href="../index.html" target="_blank" rel="noopener">' + svg("ext") + " " + esc(t("View the page")) + "</a></div></div>" +
       inlineList("hero_slides") + inlineList("pillars");
   }
   function inlineList(coll) {
     var cc = C[coll], items = st.site[coll];
-    return '<div class="panel"><div class="panel__head"><div><h2>' + esc(cc.label) + "</h2></div>" +
-      '<button type="button" class="btn btn--sm" data-action="add" data-coll="' + coll + '">' + svg("plus") + " Ajouter</button></div>" +
-      (cc.desc ? '<p class="panel__sub">' + esc(cc.desc) + "</p>" : "") +
+    return '<div class="panel"><div class="panel__head"><div><h2>' + esc(t(cc.label)) + "</h2></div>" +
+      '<button type="button" class="btn btn--sm" data-action="add" data-coll="' + coll + '">' + svg("plus") + " " + esc(t("Add")) + "</button></div>" +
+      (cc.desc ? '<p class="panel__sub">' + esc(t(cc.desc)) + "</p>" : "") +
       (items.length ? items.map(function (it, i) {
-        return '<div class="sub" id="' + coll + "-" + i + '"><div class="sub__head"><b>' + esc(cc.title(it) || (cc.one + " " + (i + 1))) + "</b>" +
-          btnIcon("up", "Monter", 'data-action="move" data-coll="' + coll + '" data-i="' + i + '" data-d="-1"', i === 0) +
-          btnIcon("down", "Descendre", 'data-action="move" data-coll="' + coll + '" data-i="' + i + '" data-d="1"', i === items.length - 1) +
-          btnIcon("trash", "Supprimer", 'data-action="del" data-coll="' + coll + '" data-i="' + i + '"') + "</div>" +
+        return '<div class="sub" id="' + coll + "-" + i + '"><div class="sub__head"><b>' + esc(cc.title(it) || (t(cc.one) + " " + num(i + 1))) + "</b>" +
+          btnIcon("up", t("Move up"), 'data-action="move" data-coll="' + coll + '" data-i="' + i + '" data-d="-1"', i === 0) +
+          btnIcon("down", t("Move down"), 'data-action="move" data-coll="' + coll + '" data-i="' + i + '" data-d="1"', i === items.length - 1) +
+          btnIcon("trash", t("Delete"), 'data-action="del" data-coll="' + coll + '" data-i="' + i + '"') + "</div>" +
           '<div class="' + (cc.fields.length > 2 && !cc.fields.some(function (f) { return /^tr/.test(f.t); }) ? "grid3" : "") + '">' +
           cc.fields.map(function (f) { return field(f, it, coll + "." + i); }).join("") + "</div></div>";
-      }).join("") : '<p class="empty">Aucun élément.</p>') + "</div>";
+      }).join("") : '<p class="empty">' + esc(t("No items.")) + "</p>") + "</div>";
   }
   function vList(coll) {
     var cc = C[coll];
-    crumbs([[cc.label, "#/list/" + coll]]);
-    view.innerHTML = '<div class="view__head"><div><h1>' + esc(cc.label) + "</h1>" + (cc.desc ? "<p>" + esc(cc.desc) + "</p>" : "") + "</div></div>" + inlineList(coll);
+    crumbs([[t(cc.label), "#/list/" + coll]]);
+    view.innerHTML = '<div class="view__head"><div><h1>' + esc(t(cc.label)) + "</h1>" + (cc.desc ? "<p>" + esc(t(cc.desc)) + "</p>" : "") + "</div></div>" + inlineList(coll);
   }
   function vGeo() {
-    crumbs([["Carte en persan", "#/geo"]]);
-    view.innerHTML = '<div class="view__head"><div><h1>Carte en persan</h1><p>Noms affichés sur la carte d’Iran de la version persane du site.</p></div></div>' + inlineList("provinces") + inlineList("map_labels");
+    crumbs([[t("Persian map"), "#/geo"]]);
+    view.innerHTML = '<div class="view__head"><div><h1>' + esc(t("Persian map")) + "</h1><p>" + esc(t("Names shown on the map of Iran in the Persian version of the site.")) + "</p></div></div>" + inlineList("provinces") + inlineList("map_labels");
   }
 
-  function vCollection(coll, q) {
+  function vCollection(coll, q0) {
     var cc = C[coll], items = st.site[coll], issues = validate();
-    crumbs([[cc.label, "#/c/" + coll]]);
+    crumbs([[t(cc.label), "#/c/" + coll]]);
     var baseKeys = {};
     (st.base.site[coll] || []).forEach(function (x) { baseKeys[x[cc.key]] = x; });
-    var needle = (q || "").toLowerCase();
+    var needle = (q0 || "").toLowerCase();
     var cards = items.map(function (it, i) {
       var hay = JSON.stringify(it).toLowerCase();
       if (needle && hay.indexOf(needle) < 0) return "";
       var route = "#/c/" + coll + "/" + i, e = issues.filter(function (x) { return x.route === route && x.lvl === "e"; }).length,
         w = issues.filter(function (x) { return x.route === route && x.lvl === "w"; }).length, old = baseKeys[it[cc.key]];
-      var flags = (!old ? '<span class="flag flag--new">Nouveau</span>' : !same(old, it) ? '<span class="flag">Modifié</span>' : "") +
-        (e ? '<span class="flag flag--err">' + plural(e, "erreur", "erreurs") + "</span>" : "") + (w ? '<span class="flag flag--warn">' + plural(w, "texte à traduire", "textes à traduire") + "</span>" : "");
-      var im = cc.img ? cc.img(it) : "", logo = cc.logo ? cc.logo(it) : "";
+      var flags = (!old ? '<span class="flag flag--new">' + esc(t("New")) + "</span>" : !same(old, it) ? '<span class="flag">' + esc(t("Edited")) + "</span>" : "") +
+        (e ? '<span class="flag flag--err">' + esc(plural(e, "{n} error", "{n} errors")) + "</span>" : "") + (w ? '<span class="flag flag--warn">' + esc(plural(w, "{n} text to translate", "{n} texts to translate")) + "</span>" : "");
+      var im = cc.img ? cc.img(it) : "", logo = cc.logo ? cc.logo(it) : "", alt = cc.alt ? cc.alt(it) : "";
       return '<article class="item">' +
-        '<button type="button" class="item__open" data-go="' + route + '" aria-label="Modifier ' + esc(cc.title(it) || cc.one) + '"></button>' +
+        '<button type="button" class="item__open" data-go="' + route + '" aria-label="' + esc(t("Edit {name}", { name: cc.title(it) || t(cc.one) })) + '"></button>' +
         (cc.img || coll === "sites" ? '<div class="item__img' + (cc.contain ? " item__img--contain" : "") + '" style="' + bgThumb(im) + '">' + (!im ? svg(cc.icon) : "") + "</div>" : "") +
         '<div class="item__body">' + (logo ? '<img src="' + esc(imgUrl(logo)) + '" data-img="' + esc(logo) + '" alt="" style="width:34px;height:34px;object-fit:contain;margin-bottom:6px">' : "") +
-        '<span class="item__title">' + esc(cc.title(it) || "Sans titre") + '</span><span class="item__fa">' + esc(cc.fa(it) || "") + '</span><span class="item__sub">' + esc(cc.sub(it)) + "</span>" +
+        '<span class="item__title">' + esc(cc.title(it) || t("Untitled")) + "</span>" +
+        (alt ? '<span class="item__alt" dir="' + (lang === "fa" ? "ltr" : "rtl") + '" lang="' + (lang === "fa" ? "en" : "fa") + '">' + esc(alt) + "</span>" : "") +
+        '<span class="item__sub">' + esc(cc.sub(it)) + "</span>" +
         '<span class="item__flags">' + flags + "</span></div>" +
-        '<div class="item__bar">' + btnIcon("up", "Avancer", 'data-action="move" data-coll="' + coll + '" data-i="' + i + '" data-d="-1"', i === 0) +
-        btnIcon("down", "Reculer", 'data-action="move" data-coll="' + coll + '" data-i="' + i + '" data-d="1"', i === items.length - 1) +
-        '<span class="sp"></span>' + btnIcon("copy", "Dupliquer", 'data-action="dup" data-coll="' + coll + '" data-i="' + i + '"') +
-        btnIcon("trash", "Supprimer", 'data-action="del" data-coll="' + coll + '" data-i="' + i + '"') + "</div></article>";
+        '<div class="item__bar">' + btnIcon("up", t("Move earlier"), 'data-action="move" data-coll="' + coll + '" data-i="' + i + '" data-d="-1"', i === 0) +
+        btnIcon("down", t("Move later"), 'data-action="move" data-coll="' + coll + '" data-i="' + i + '" data-d="1"', i === items.length - 1) +
+        '<span class="sp"></span>' + btnIcon("copy", t("Duplicate"), 'data-action="dup" data-coll="' + coll + '" data-i="' + i + '"') +
+        btnIcon("trash", t("Delete"), 'data-action="del" data-coll="' + coll + '" data-i="' + i + '"') + "</div></article>";
     }).join("");
-    view.innerHTML = '<div class="view__head"><div><h1>' + esc(cc.label) + "</h1><p>" + esc(cc.desc || "") + "</p></div>" +
-      '<div class="view__tools"><input type="search" placeholder="Rechercher…" value="' + esc(q || "") + '" data-search="' + coll + '" aria-label="Rechercher">' +
-      '<button type="button" class="btn btn--primary" data-action="add" data-coll="' + coll + '">' + svg("plus") + " Ajouter un" + (/^[aeéiou]/.test(cc.one) ? "" : "") + (["société", "photo", "famille", "catégorie", "diapositive", "compétence", "province"].indexOf(cc.one) >= 0 ? "e " : " ") + esc(cc.one) + "</button></div></div>" +
-      (cards.trim() ? '<div class="items">' + cards + "</div>" : '<p class="empty">' + (needle ? "Aucun résultat." : "Aucun élément pour l’instant.") + "</p>");
+    view.innerHTML = '<div class="view__head"><div><h1>' + esc(t(cc.label)) + "</h1><p>" + esc(t(cc.desc || "")) + "</p></div>" +
+      '<div class="view__tools"><input type="search" placeholder="' + esc(t("Search…")) + '" value="' + esc(q0 || "") + '" data-search="' + coll + '" aria-label="' + esc(t("Search")) + '">' +
+      '<button type="button" class="btn btn--primary" data-action="add" data-coll="' + coll + '">' + svg("plus") + " " + esc(t(cc.add)) + "</button></div></div>" +
+      (cards.trim() ? '<div class="items">' + cards + "</div>" : '<p class="empty">' + esc(needle ? t("No results.") : t("No items yet.")) + "</p>");
   }
 
   function vItem(coll, i) {
     var cc = C[coll], it = st.site[coll][i];
     if (!it) { location.hash = "#/c/" + coll; return; }
-    var title = cc.title(it) || "Nouveau " + cc.one, route = "#/c/" + coll + "/" + i;
-    crumbs([[cc.label, "#/c/" + coll], [title, route]]);
+    var title = cc.title(it) || t(cc.add), route = "#/c/" + coll + "/" + i;
+    crumbs([[t(cc.label), "#/c/" + coll], [title, route]]);
     var issues = validate().filter(function (x) { return x.route === route; });
-    var im = cc.img ? cc.img(it) : "", n = st.site[coll].length;
+    var im = cc.img ? cc.img(it) : "", n = st.site[coll].length, rtl = lang === "fa";
     view.innerHTML = '<div class="editor"><div>' + cc.groups.map(function (g) {
-      return '<section class="panel"><h3>' + esc(g.title) + "</h3>" + g.fields.map(function (f) { return field(f, it, coll + "." + i); }).join("") + "</section>";
+      return '<section class="panel"><h3>' + esc(t(g.title)) + "</h3>" + g.fields.map(function (f) { return field(f, it, coll + "." + i); }).join("") + "</section>";
     }).join("") + "</div>" +
       '<aside class="editor__aside">' +
       (cc.img ? '<div class="panel">' + (im ? '<img class="preview-img" src="' + esc(imgUrl(im)) + '" data-img="' + esc(im) + '" alt=""' + (cc.contain ? ' style="object-fit:contain;background:#fff"' : "") + ">" : '<div class="preview-img"></div>') + "</div>" : "") +
       '<div class="panel" id="itemStatus">' + itemStatus(issues) + "</div>" +
       '<div class="panel"><div style="display:grid;gap:8px">' +
-      (cc.link ? '<a class="btn" target="_blank" rel="noopener" href="' + esc(cc.link(it)) + '">' + svg("ext") + " Voir sur le site</a>" : "") +
-      '<button type="button" class="btn" data-action="dup" data-coll="' + coll + '" data-i="' + i + '">' + svg("copy") + " Dupliquer</button>" +
-      '<button type="button" class="btn btn--danger" data-action="del" data-coll="' + coll + '" data-i="' + i + '">' + svg("trash") + " Supprimer</button>" +
-      '<div style="display:flex;gap:8px">' + '<a class="btn btn--sm" style="flex:1" ' + (i > 0 ? 'href="#/c/' + coll + "/" + (i - 1) + '"' : 'aria-disabled="true" tabindex="-1" style="flex:1;opacity:.4;pointer-events:none"') + ">" + svg("left") + " Précédent</a>" +
-      '<a class="btn btn--sm" style="flex:1" ' + (i < n - 1 ? 'href="#/c/' + coll + "/" + (i + 1) + '"' : 'aria-disabled="true" tabindex="-1" style="flex:1;opacity:.4;pointer-events:none"') + ">Suivant " + svg("right") + "</a></div>" +
+      (cc.link ? '<a class="btn" target="_blank" rel="noopener" href="' + esc(cc.link(it)) + '">' + svg("ext") + " " + esc(t("View on the site")) + "</a>" : "") +
+      '<button type="button" class="btn" data-action="dup" data-coll="' + coll + '" data-i="' + i + '">' + svg("copy") + " " + esc(t("Duplicate")) + "</button>" +
+      '<button type="button" class="btn btn--danger" data-action="del" data-coll="' + coll + '" data-i="' + i + '">' + svg("trash") + " " + esc(t("Delete")) + "</button>" +
+      '<div style="display:flex;gap:8px">' + '<a class="btn btn--sm" style="flex:1" ' + (i > 0 ? 'href="#/c/' + coll + "/" + (i - 1) + '"' : 'aria-disabled="true" tabindex="-1" style="flex:1;opacity:.4;pointer-events:none"') + ">" + svg(rtl ? "right" : "left") + " " + esc(t("Previous")) + "</a>" +
+      '<a class="btn btn--sm" style="flex:1" ' + (i < n - 1 ? 'href="#/c/' + coll + "/" + (i + 1) + '"' : 'aria-disabled="true" tabindex="-1" style="flex:1;opacity:.4;pointer-events:none"') + ">" + esc(t("Next")) + " " + svg(rtl ? "left" : "right") + "</a></div>" +
       "</div></div></aside></div>";
   }
   function itemStatus(issues) {
     var e = issues.filter(function (x) { return x.lvl === "e"; }), w = issues.filter(function (x) { return x.lvl === "w"; });
-    if (!issues.length) return '<div class="status status--ok" style="margin:0"><div><b>Prêt à publier</b>Aucun problème détecté.</div></div>';
-    return (e.length ? '<div class="status status--err"><div><b>' + plural(e.length, "erreur", "erreurs") + "</b>" + e.map(function (x) { return esc(x.msg.replace(/^[^:]+ : /, "")); }).join("<br>") + "</div></div>" : "") +
-      (w.length ? '<div class="status status--warn" style="margin:0"><div><b>' + plural(w.length, "texte à traduire", "textes à traduire") + "</b>Le texte anglais sera affiché dans la version persane.</div></div>" : "");
+    if (!issues.length) return '<div class="status status--ok" style="margin:0"><div><b>' + esc(t("Ready to publish")) + "</b>" + esc(t("No problem found.")) + "</div></div>";
+    return (e.length ? '<div class="status status--err"><div><b>' + esc(plural(e.length, "{n} error", "{n} errors")) + "</b>" + e.map(function (x) { return esc(x.short); }).join("<br>") + "</div></div>" : "") +
+      (w.length ? '<div class="status status--warn" style="margin:0"><div><b>' + esc(plural(w.length, "{n} text to translate", "{n} texts to translate")) + "</b>" + esc(t("The English text will be shown in the Persian version.")) + "</div></div>" : "");
   }
 
   var UI_GROUPS = [
-    ["En-tête et menus", "lang_name skip holding home_aria brand_1 brand_2 bar quick investors careers media nav_main about biz_areas companies projects products sustainability contact contact_us mega_biz_title overview portfolio seven_one all_companies open_menu group_companies switch_label switch_aria switch_short"],
-    ["Référencement (Google)", "home_title home_desc"],
-    ["Accueil : bandeau", "hero_eyebrow hero_lines hero_lead discover our_companies learn_more slideshow"],
-    ["Accueil : à propos", "about_mabna about_h2 about_lead about_p word_big word_def drag_3d glance_label"],
-    ["Accueil : métiers et sociétés", "biz_h2 biz_aside cos_h2 cos_aside partnerships cta_h cta_p get_in_touch"],
-    ["Accueil : projet phare", "featured feat_h2 feat_p feat_alt location company scope feat_loc feat_co feat_scope discover_project"],
-    ["Accueil : carte des projets", "where_h2 k_projects k_sites k_provinces all_projects filter_area map_note all_sites n_projects_iran show_all no_match map_label on_ground full_atlas loc_of sites"],
-    ["Accueil : innovation", "innov_aria innov innov_h2 innov_p innov_alt tick1 tick2 tick3"],
-    ["Accueil : produits", "prod_h2 prod_aside all_products filter_products view_details form_k supplied specs specs_v uses quote_btn"],
-    ["Accueil : développement durable", "resp_h2 resp_p resp_alt resp_stat edu edu_p env env_p local local_p"],
-    ["Accueil : contact", "contact_h2 contact_p cc_general cc_sales cc_sales_d cc_ir cc_ir_d cc_careers_d form_title writing_about topics f_name f_email f_org f_to f_msg send"],
-    ["Pages des sociétés", "home crumbs logo_of contact_company company_overview f_area f_region group_wide on_request on_page capabilities value_chain next_company prev_company at_glance parent key_acts main_products what_we_do gallery position chain_h2 chain_aside portfolio_p all_group_products work_with_us talk_to talk_p all_group_companies more_companies qmark"],
-    ["Pied de page", "claim ftr_about the_group about_group atlas rights map_data theme light dark auto top close sep"],
-    ["Page introuvable (404)", "nf_lines nf_p back_home"],
-    ["Messages interactifs", "js"]
+    ["Header and menus", "lang_name skip holding home_aria brand_1 brand_2 bar quick investors careers media nav_main about biz_areas companies projects products sustainability contact contact_us mega_biz_title overview portfolio seven_one all_companies open_menu group_companies switch_label switch_aria switch_short"],
+    ["Search engines (Google)", "home_title home_desc"],
+    ["Home: hero", "hero_eyebrow hero_lines hero_lead discover our_companies learn_more slideshow"],
+    ["Home: about", "about_mabna about_h2 about_lead about_p word_big word_def drag_3d glance_label"],
+    ["Home: business areas and companies", "biz_h2 biz_aside cos_h2 cos_aside partnerships cta_h cta_p get_in_touch"],
+    ["Home: featured project", "featured feat_h2 feat_p feat_alt location company scope feat_loc feat_co feat_scope discover_project"],
+    ["Home: project map", "where_h2 k_projects k_sites k_provinces all_projects filter_area map_note all_sites n_projects_iran show_all no_match map_label on_ground full_atlas loc_of sites"],
+    ["Home: innovation", "innov_aria innov innov_h2 innov_p innov_alt tick1 tick2 tick3"],
+    ["Home: products", "prod_h2 prod_aside all_products filter_products view_details form_k supplied specs specs_v uses quote_btn"],
+    ["Home: sustainability", "resp_h2 resp_p resp_alt resp_stat edu edu_p env env_p local local_p"],
+    ["Home: contact", "contact_h2 contact_p cc_general cc_sales cc_sales_d cc_ir cc_ir_d cc_careers_d form_title writing_about topics f_name f_email f_org f_to f_msg send"],
+    ["Company pages", "home crumbs logo_of contact_company company_overview f_area f_region group_wide on_request on_page capabilities value_chain next_company prev_company at_glance parent key_acts main_products what_we_do gallery position chain_h2 chain_aside portfolio_p all_group_products work_with_us talk_to talk_p all_group_companies more_companies qmark"],
+    ["Footer", "claim ftr_about the_group about_group atlas rights map_data theme light dark auto top close sep"],
+    ["Page not found (404)", "nf_lines nf_p back_home"],
+    ["Interactive messages", "js"]
   ];
-  function vUi(q, group) {
-    crumbs([["Textes de l’interface", "#/ui"]]);
+  function vUi(q0, group) {
+    crumbs([[t("Interface texts"), "#/ui"]]);
     var listed = {}, groups = UI_GROUPS.map(function (g) { var keys = g[1].split(" ").filter(function (k) { return k in st.ui.en; }); keys.forEach(function (k) { listed[k] = 1; }); return [g[0], keys]; });
     var rest = Object.keys(st.ui.en).filter(function (k) { return !listed[k]; });
-    if (rest.length) groups.push(["Autres", rest]);
-    var needle = (q || "").toLowerCase(), cur = needle ? -1 : Math.max(0, Math.min(groups.length - 1, +group || 0));
+    if (rest.length) groups.push(["Other texts", rest]);
+    var needle = (q0 || "").toLowerCase(), cur = needle ? -1 : Math.max(0, Math.min(groups.length - 1, +group || 0));
     function rows(keys) {
       return keys.map(function (k) {
         return flatUi(k).map(function (p) {
           var en = getAt(st.ui, "en." + p), fa = getAt(st.ui, "fa." + p);
           if (needle && (p + " " + en + " " + (fa || "")).toLowerCase().indexOf(needle) < 0) return "";
           var long = String(en).length > 70;
-          return '<div class="uirow"><div class="uirow__key">' + esc(p) + "</div><div>" + trHtmlUi(p, en, fa, long) + "</div></div>";
+          return '<div class="uirow"><div class="uirow__key" dir="ltr">' + esc(p) + "</div><div>" + trHtmlUi(p, en, fa, long) + "</div></div>";
         }).join("");
       }).join("");
     }
-    var body = needle ? groups.map(function (g) { var r = rows(g[1]); return r ? "<h3>" + esc(g[0]) + "</h3>" + r : ""; }).join("") : rows(groups[cur][1]);
-    view.innerHTML = '<div class="view__head"><div><h1>Textes de l’interface</h1><p>Titres, paragraphes, boutons et messages du site. <b>*texte*</b> s’affiche en italique doré ; les mots entre accolades comme <span class="mono">{name}</span> sont remplacés automatiquement et doivent rester dans la traduction.</p></div>' +
-      '<div class="view__tools"><input type="search" placeholder="Rechercher un texte…" value="' + esc(q || "") + '" data-uisearch aria-label="Rechercher un texte"></div></div>' +
-      (needle ? "" : '<div class="tabs">' + groups.map(function (g, i) { return '<button type="button" class="' + (i === cur ? "is-on" : "") + '" data-uigroup="' + i + '">' + esc(g[0]) + "</button>"; }).join("") + "</div>") +
-      '<div class="panel">' + (body || '<p class="empty">Aucun texte ne correspond.</p>') + "</div>";
+    var body = needle ? groups.map(function (g) { var r = rows(g[1]); return r ? "<h3>" + esc(t(g[0])) + "</h3>" + r : ""; }).join("") : rows(groups[cur][1]);
+    view.innerHTML = '<div class="view__head"><div><h1>' + esc(t("Interface texts")) + "</h1><p>" + t("Titles, paragraphs, buttons and messages of the site. {em} marks the emphasised words of a title; words in braces such as {ph} are filled in automatically and must stay in the translation.", { em: "<b>*text*</b>", ph: '<span class="mono" dir="ltr">{name}</span>' }) + "</p></div>" +
+      '<div class="view__tools"><input type="search" placeholder="' + esc(t("Search a text…")) + '" value="' + esc(q0 || "") + '" data-uisearch aria-label="' + esc(t("Search a text")) + '"></div></div>' +
+      (needle ? "" : '<div class="tabs">' + groups.map(function (g, i) { return '<button type="button" class="' + (i === cur ? "is-on" : "") + '" data-uigroup="' + i + '">' + esc(t(g[0])) + "</button>"; }).join("") + "</div>") +
+      '<div class="panel">' + (body || '<p class="empty">' + esc(t("No text matches.")) + "</p>") + "</div>";
   }
   function trHtmlUi(p, en, fa, long) {
-    var tag = long ? "textarea" : "input";
-    function el(lang, v) {
-      var a = ' data-root="ui" data-p="' + esc(lang + "." + p) + '" id="' + fid("ui", lang + "." + p) + '"' + (lang === "fa" ? ' dir="rtl" lang="fa" data-fa' : "");
+    function el(l, v) {
+      var a = ' data-root="ui" data-p="' + esc(l + "." + p) + '" id="' + fid("ui", l + "." + p) + '"' + (l === "fa" ? ' dir="rtl" lang="fa" data-fa' : ' dir="ltr" lang="en"');
       return long ? "<textarea rows=\"3\"" + a + ">" + esc(v || "") + "</textarea>" : '<input type="text"' + a + ' value="' + esc(v || "") + '">';
     }
-    return '<div class="tr"><div class="tr__col"><span class="tr__lang">English</span>' + el("en", en) + '</div><div class="tr__col tr__col--fa"><span class="tr__lang"><span>فارسی</span>' + zw() + "</span>" + el("fa", fa) + (!fa ? '<span class="tr__missing">traduction manquante</span>' : "") + "</div></div>";
+    return '<div class="tr"><div class="tr__col"><span class="tr__lang">' + esc(t("English")) + "</span>" + el("en", en) + '</div><div class="tr__col tr__col--fa"><span class="tr__lang"><span>فارسی</span>' + zw() + "</span>" + el("fa", fa) + (!fa ? '<span class="tr__missing">' + esc(t("translation missing")) + "</span>" : "") + "</div></div>";
   }
 
-  function vMedia(folder, q) {
-    crumbs([["Médiathèque", "#/media"]]);
-    var folders = folderList(), needle = (q || "").toLowerCase();
+  function vMedia(folder, q0) {
+    crumbs([[t("Media library"), "#/media"]]);
+    var folders = folderList(), needle = (q0 || "").toLowerCase();
     var imgs = allImages().filter(function (p) { return (!folder || p.indexOf(folder + "/") === 0) && (!needle || p.toLowerCase().indexOf(needle) >= 0); });
-    view.innerHTML = '<div class="view__head"><div><h1>Médiathèque</h1><p>Toutes les images du site. Les nouvelles images sont redimensionnées et converties automatiquement ; elles sont envoyées lors de la publication.</p></div>' +
-      '<div class="view__tools"><input type="search" placeholder="Rechercher…" value="' + esc(q || "") + '" data-mediasearch aria-label="Rechercher une image"></div></div>' +
-      '<label class="drop" data-drop-main><b>Téléverser des images</b> dans le dossier <select data-up-folder style="width:auto;display:inline-block;min-height:32px;margin:0 6px">' +
+    view.innerHTML = '<div class="view__head"><div><h1>' + esc(t("Media library")) + "</h1><p>" + esc(t("All the images of the site. New images are resized and converted automatically; they are uploaded when you publish.")) + "</p></div>" +
+      '<div class="view__tools"><input type="search" placeholder="' + esc(t("Search…")) + '" value="' + esc(q0 || "") + '" data-mediasearch aria-label="' + esc(t("Search an image")) + '"></div></div>' +
+      '<label class="drop" data-drop-main><b>' + esc(t("Upload images")) + "</b> " + esc(t("to the folder")) + ' <select data-up-folder dir="ltr" style="width:auto;display:inline-block;min-height:32px;margin:0 6px">' +
       ["uploads", "products", "logos"].map(function (f) { return '<option value="' + f + '"' + (f === (folder || "uploads") ? " selected" : "") + ">" + f + "</option>"; }).join("") +
-      "</select><br>Glissez des fichiers ici ou cliquez.<input type=\"file\" accept=\"image/*\" multiple hidden data-file-main></label>" +
-      '<label class="check"><input type="checkbox" data-grade-main checked> <span>Appliquer l’étalonnage photo MABNA (recommandé pour les photos, pas pour les logos ni les produits)</span></label>' +
-      '<div class="tabs">' + ['<button type="button" data-mfolder="" class="' + (!folder ? "is-on" : "") + '">Toutes (' + allImages().length + ")</button>"].concat(folders.map(function (f) {
+      "</select><br>" + esc(t("Drop files here or click.")) + '<input type="file" accept="image/*" multiple hidden data-file-main></label>' +
+      '<label class="check"><input type="checkbox" data-grade-main checked> <span>' + esc(t("Apply the MABNA photo grade (recommended for photos, not for logos or products)")) + "</span></label>" +
+      '<div class="tabs">' + ['<button type="button" data-mfolder="" class="' + (!folder ? "is-on" : "") + '">' + esc(t("All ({n})", { n: allImages().length })) + "</button>"].concat(folders.map(function (f) {
         return '<button type="button" data-mfolder="' + f + '" class="' + (f === folder ? "is-on" : "") + '">' + f + "</button>";
       })).join("") + "</div>" +
       (imgs.length ? '<div class="media">' + imgs.map(function (p) {
         var used = usesOf(p), isNew = !!st.uploads[p];
         return '<div class="media__item"><span class="media__thumb' + (/^(logos|products|brand)\//.test(p) ? " media__thumb--contain" : "") + '">' + thumb(p) + "</span>" +
-          '<span class="media__tag">' + (isNew ? '<span class="flag flag--new">Nouvelle</span>' : used ? '<span class="flag">Utilisée</span>' : '<span class="flag flag--warn">Inutilisée</span>') + "</span>" +
-          '<span class="media__name">' + esc(p) + '</span><div class="item__bar"><a class="btn btn--sm btn--ghost" href="' + esc(imgUrl(p)) + '" target="_blank" rel="noopener">Ouvrir</a><span class="sp"></span>' +
-          (used ? "" : btnIcon("trash", "Supprimer l’image", 'data-action="img-del" data-path="' + esc(p) + '"')) + "</div></div>";
-      }).join("") + "</div>" : '<p class="empty">Aucune image.</p>');
+          '<span class="media__tag">' + (isNew ? '<span class="flag flag--new">' + esc(t("New")) + "</span>" : used ? '<span class="flag">' + esc(t("In use")) + "</span>" : '<span class="flag flag--warn">' + esc(t("Unused")) + "</span>") + "</span>" +
+          '<span class="media__name">' + esc(p) + '</span><div class="item__bar"><a class="btn btn--sm btn--ghost" href="' + esc(imgUrl(p)) + '" target="_blank" rel="noopener">' + esc(t("Open")) + '</a><span class="sp"></span>' +
+          (used ? "" : btnIcon("trash", t("Delete the image"), 'data-action="img-del" data-path="' + esc(p) + '"')) + "</div></div>";
+      }).join("") + "</div>" : '<p class="empty">' + esc(t("No images.")) + "</p>");
     var drop = $("[data-drop-main]"), input = $("[data-file-main]");
     function up(files) {
       var f = $("[data-up-folder]").value;
@@ -1111,24 +1137,25 @@
   }
 
   function vPublish() {
-    crumbs([["Publication", "#/publish"]]);
+    crumbs([[t("Publish"), "#/publish"]]);
     var ch = isDirty() ? changes() : [], issues = validate(), errs = issues.filter(function (x) { return x.lvl === "e"; }), warns = issues.filter(function (x) { return x.lvl === "w"; });
-    view.innerHTML = '<div class="view__head"><div><h1>Publication</h1><p>Publier enregistre vos modifications dans le dépôt GitHub (branche <b>' + esc(cfg.branch) + "</b>). Le site est ensuite reconstruit et mis en ligne automatiquement.</p></div></div>" +
-      '<div class="editor"><div><div class="panel"><h2 style="margin-bottom:14px">Modifications à publier</h2>' +
-      (ch.length ? '<ul class="changes">' + ch.map(function (c) { return '<li><span class="k k--' + c[0] + '">' + ({ add: "Ajout", del: "Suppression", mod: "Modification" })[c[0]] + "</span>" + esc(c[1]) + "</li>"; }).join("") + "</ul>" : '<p class="empty">Aucune modification en attente.</p>') +
-      (errs.length ? '<div class="status status--err"><div><b>Publication bloquée : ' + plural(errs.length, "erreur", "erreurs") + "</b>" + errs.slice(0, 12).map(function (x) { return '<a href="' + esc(x.route) + '">' + esc(x.msg) + "</a>"; }).join("<br>") + "</div></div>" : "") +
-      (warns.length ? '<div class="status status--warn"><div><b>' + plural(warns.length, "avertissement", "avertissements") + '</b>Textes sans traduction persane : l’anglais sera affiché. <a href="#/">Voir la liste</a></div></div>' : "") +
-      (ch.length ? '<label class="field"><span class="field__label">Description de la publication</span><input type="text" id="commitMsg" value="Mise à jour du contenu depuis l’administration"></label>' +
-        '<div class="view__tools"><button type="button" class="btn btn--brass" data-action="publish"' + (errs.length ? " disabled" : "") + ">" + svg("send") + ' Publier maintenant</button><button type="button" class="btn btn--danger" data-action="discard">Abandonner toutes les modifications</button></div>' : "") +
-      '</div><div class="panel"><h2 style="margin-bottom:10px">Historique des publications</h2><div id="history"><p class="field__hint">Chargement…</p></div></div></div>' +
-      '<aside class="editor__aside"><div class="panel"><h2 style="margin-bottom:12px">Mise en ligne</h2><div id="runStatus"></div><p class="field__hint">Après la reconstruction, l’hébergeur publie la nouvelle version : elle apparaît en général en une à deux minutes. Pensez à rafraîchir la page du site.</p></div>' +
-      '<div class="panel"><h2 style="margin-bottom:12px">Réglages</h2><p class="field__hint" style="margin:0 0 10px">Dépôt <b>' + esc(cfg.repo) + "</b>, branche <b>" + esc(cfg.branch) + '</b></p><button type="button" class="btn btn--sm" data-action="branch">Changer de branche</button> <button type="button" class="btn btn--sm" data-action="reload">Recharger depuis GitHub</button></div></aside></div>';
+    var KIND = { add: t("Added"), del: t("Removed"), mod: t("Edited") };
+    view.innerHTML = '<div class="view__head"><div><h1>' + esc(t("Publish")) + "</h1><p>" + t("Publishing saves your changes to the GitHub repository (branch {branch}). The site is then rebuilt and put online automatically.", { branch: '<b dir="ltr">' + esc(cfg.branch) + "</b>" }) + "</p></div></div>" +
+      '<div class="editor"><div><div class="panel"><h2 style="margin-bottom:14px">' + esc(t("Changes to publish")) + "</h2>" +
+      (ch.length ? '<ul class="changes">' + ch.map(function (c) { return '<li><span class="k k--' + c[0] + '">' + esc(KIND[c[0]]) + "</span>" + esc(c[1]) + "</li>"; }).join("") + "</ul>" : '<p class="empty">' + esc(t("No pending changes.")) + "</p>") +
+      (errs.length ? '<div class="status status--err"><div><b>' + esc(plural(errs.length, "Publishing blocked: {n} error", "Publishing blocked: {n} errors")) + "</b>" + errs.slice(0, 12).map(function (x) { return '<a href="' + esc(x.route) + '">' + esc(x.msg) + "</a>"; }).join("<br>") + "</div></div>" : "") +
+      (warns.length ? '<div class="status status--warn"><div><b>' + esc(plural(warns.length, "{n} warning", "{n} warnings")) + "</b>" + esc(t("Texts without a Persian translation: the English will be shown.")) + ' <a href="#/">' + esc(t("See the list")) + "</a></div></div>" : "") +
+      (ch.length ? '<label class="field"><span class="field__label">' + esc(t("Description of the publication")) + '</span><input type="text" id="commitMsg" value="' + esc(t("Content update from the administration")) + '"></label>' +
+        '<div class="view__tools"><button type="button" class="btn btn--brass" data-action="publish"' + (errs.length ? " disabled" : "") + ">" + svg("send") + " " + esc(t("Publish now")) + '</button><button type="button" class="btn btn--danger" data-action="discard">' + esc(t("Discard all changes")) + "</button></div>" : "") +
+      '</div><div class="panel"><h2 style="margin-bottom:10px">' + esc(t("Publication history")) + '</h2><div id="history"><p class="field__hint">' + esc(t("Loading…")) + "</p></div></div></div>" +
+      '<aside class="editor__aside"><div class="panel"><h2 style="margin-bottom:12px">' + esc(t("Going online")) + '</h2><div id="runStatus"></div><p class="field__hint">' + esc(t("After the rebuild, the host publishes the new version: it usually appears within one or two minutes. Remember to refresh the page of the site.")) + "</p></div>" +
+      '<div class="panel"><h2 style="margin-bottom:12px">' + esc(t("Settings")) + '</h2><p class="field__hint" style="margin:0 0 10px">' + t("Repository {repo}, branch {branch}", { repo: '<b dir="ltr">' + esc(cfg.repo) + "</b>", branch: '<b dir="ltr">' + esc(cfg.branch) + "</b>" }) + '</p><button type="button" class="btn btn--sm" data-action="branch">' + esc(t("Change branch")) + '</button> <button type="button" class="btn btn--sm" data-action="reload">' + esc(t("Reload from GitHub")) + "</button></div></aside></div>";
     runStatus($("#runStatus"));
     gh.history().then(function (list) {
       $("#history").innerHTML = list.length ? '<ul class="history">' + list.map(function (c) {
         return '<li><a href="' + esc(c.html_url) + '" target="_blank" rel="noopener">' + esc(c.commit.message.split("\n")[0]) + "</a><span>" + esc(fmtDate(c.commit.author.date)) + "</span><span>" + esc((c.commit.author || {}).name || "") + "</span></li>";
-      }).join("") + "</ul>" : '<p class="field__hint">Aucune publication.</p>';
-    }).catch(function () { $("#history").innerHTML = '<p class="field__hint">Historique indisponible.</p>'; });
+      }).join("") + "</ul>" : '<p class="field__hint">' + esc(t("No publications yet.")) + "</p>";
+    }).catch(function () { $("#history").innerHTML = '<p class="field__hint">' + esc(t("History unavailable.")) + "</p>"; });
   }
 
   /* ================================================================ router */
@@ -1144,6 +1171,7 @@
     if (!st.site) return;
     var y = window.scrollY, r = parseHash(), p = r.parts, sameView = render.last === location.hash;
     $("#nav").innerHTML = navHtml();
+    $("#repoInfo").innerHTML = '<b dir="ltr">' + esc(cfg.repo) + "</b><br>" + t("branch {name}", { name: '<span dir="ltr">' + esc(cfg.branch) + "</span>" });
     if (!p.length) vDashboard();
     else if (p[0] === "general") vGeneral();
     else if (p[0] === "home") vHome();
@@ -1225,7 +1253,7 @@
     var r = parseHash().parts;
     if (r[0] === "c" && r[2] != null) {
       var cc = C[r[1]], it = st.site[r[1]][+r[2]];
-      if (it) crumbs([[cc.label, "#/c/" + r[1]], [cc.title(it) || "Nouveau " + cc.one, location.hash]]);
+      if (it) crumbs([[t(cc.label), "#/c/" + r[1]], [cc.title(it) || t(cc.add), location.hash]]);
     }
   }
   /* identifiers follow the English name while an item is new */
@@ -1255,7 +1283,7 @@
         else if (x[r[1]] === oldId) { x[r[1]] = newId; n++; }
       });
     });
-    if (n) { toast(plural(n, "référence mise à jour", "références mises à jour") + " vers « " + newId + " ».", "ok"); changed(false); }
+    if (n) { toast(plural(n, "{n} reference updated to {id}.", "{n} references updated to {id}.", { id: q(newId) }), "ok"); changed(false); }
   }
   function refsTo(coll, key) {
     var out = [];
@@ -1274,19 +1302,20 @@
     if (app.classList.contains("is-menu") && !e.target.closest(".side, [data-action=menu]")) { app.classList.remove("is-menu"); e.preventDefault(); return; }
     var go = e.target.closest("[data-go]");
     if (go) { location.hash = go.dataset.go; return; }
-    var t = e.target.closest("[data-action]");
-    if (t && !t.disabled) { action(t.dataset.action, t, e); return; }
+    var act = e.target.closest("[data-action]");
+    if (act && !act.disabled) { action(act.dataset.action, act, e); return; }
     var g = e.target.closest("[data-uigroup]");
     if (g) { location.hash = "#/ui?g=" + g.dataset.uigroup; return; }
     var mf = e.target.closest("[data-mfolder]");
     if (mf) { location.hash = "#/media" + (mf.dataset.mfolder ? "?f=" + mf.dataset.mfolder : ""); }
   });
 
-  function action(name, t) {
-    var coll = t.dataset.coll, i = t.dataset.i != null ? +t.dataset.i : null, root = rootOf(t.dataset.root);
+  function action(name, el) {
+    var coll = el.dataset.coll, i = el.dataset.i != null ? +el.dataset.i : null, root = rootOf(el.dataset.root);
     var list = coll ? (coll in C ? st.site[coll] : getAt(root, coll)) : null;
     switch (name) {
       case "menu": $("#app").classList.toggle("is-menu"); break;
+      case "lang": setLang(lang === "fa" ? "en" : "fa"); break;
       case "logout": logout(); break;
       case "undo": undo(); break;
       case "go-publish": location.hash = "#/publish"; break;
@@ -1303,19 +1332,19 @@
         snapshot();
         var copy = clone(list[i]), cc = C[coll];
         if (cc.key) {
-          var base = copy[cc.key] + "-copie", id = base, n = 2;
+          var base = copy[cc.key] + "-copy", id = base, n = 2;
           while (list.some(function (x) { return x[cc.key] === id; })) id = base + "-" + n++;
           copy[cc.key] = id;
         }
-        if (copy.name && copy.name.en) copy.name.en += " (copie)";
+        if (copy.name && copy.name.en) copy.name.en += " (copy)";
         copy.__new = true; copy.__idTouched = true;
         list.splice(i + 1, 0, copy);
         changed(false);
-        toast("Élément dupliqué.", "ok");
+        toast(t("Item duplicated."), "ok");
         if (!C[coll].inline) location.hash = "#/c/" + coll + "/" + (i + 1); else render();
         break;
       case "move": case "sub-move":
-        var d = +t.dataset.d, j = i + d;
+        var d = +el.dataset.d, j = i + d;
         if (j < 0 || j >= list.length) return;
         snapshot();
         var x = list.splice(i, 1)[0]; list.splice(j, 0, x);
@@ -1336,41 +1365,41 @@
         snapshot(); getAt(root, coll).splice(i, 1); changed(true); break;
       case "tl-add":
         snapshot();
-        var tl = getAt(rootOf(t.dataset.root), t.dataset.tl);
+        var tl = getAt(rootOf(el.dataset.root), el.dataset.tl);
         tl.en = tl.en || []; tl.fa = tl.fa || [];
         var len = Math.max(tl.en.length, tl.fa.length);
         tl.en.length = len; tl.fa.length = len;
-        for (var q = 0; q < len; q++) { if (tl.en[q] == null) tl.en[q] = ""; if (tl.fa[q] == null) tl.fa[q] = ""; }
+        for (var qi = 0; qi < len; qi++) { if (tl.en[qi] == null) tl.en[qi] = ""; if (tl.fa[qi] == null) tl.fa[qi] = ""; }
         tl.en.push(""); tl.fa.push("");
         changed(true);
         break;
       case "tl-del": case "tl-move":
-        var box = t.closest(".sub").querySelector("[data-tl]"), tl2 = getAt(rootOf(box.dataset.root), box.dataset.tl), k = +box.dataset.i;
+        var box = el.closest(".sub").querySelector("[data-tl]"), tl2 = getAt(rootOf(box.dataset.root), box.dataset.tl), k = +box.dataset.i;
         snapshot();
         ["en", "fa"].forEach(function (l) {
           tl2[l] = tl2[l] || [];
           if (name === "tl-del") tl2[l].splice(k, 1);
-          else { var dd = +t.dataset.d, v = tl2[l][k]; tl2[l].splice(k, 1); tl2[l].splice(k + dd, 0, v == null ? "" : v); }
+          else { var dd = +el.dataset.d, v = tl2[l][k]; tl2[l].splice(k, 1); tl2[l].splice(k + dd, 0, v == null ? "" : v); }
         });
         changed(true);
         break;
       case "img-pick":
-        var f = JSON.parse(t.dataset.f);
-        pickImage(f, getAt(root, t.dataset.p)).then(function (p) {
+        var f = JSON.parse(el.dataset.f);
+        pickImage(f, getAt(root, el.dataset.p)).then(function (p) {
           if (p == null) { render(); return; }
-          snapshot(); setAt(root, t.dataset.p, p); changed(true);
+          snapshot(); setAt(root, el.dataset.p, p); changed(true);
         });
         break;
       case "icon-pick":
-        var cur = getAt(root, t.dataset.p);
-        dialog('<h2>Choisir une icône</h2><div class="dialog__body"><div class="icon-grid">' + Object.keys(st.meta.icons).sort().map(function (n) {
+        var cur = getAt(root, el.dataset.p);
+        dialog("<h2>" + esc(t("Choose an icon")) + '</h2><div class="dialog__body"><div class="icon-grid">' + Object.keys(st.meta.icons).sort().map(function (n) {
           return '<button type="submit" value="' + esc(n) + '" class="' + (n === cur ? "is-on" : "") + '">' + iconSvg(n) + "<span>" + esc(n) + "</span></button>";
-        }).join("") + '</div></div><div class="dialog__actions"><button class="btn" value="cancel">Annuler</button></div>').then(function (v) {
-          if (v && v !== "cancel" && v !== cur) { snapshot(); setAt(root, t.dataset.p, v); changed(true); }
+        }).join("") + '</div></div><div class="dialog__actions"><button class="btn" value="cancel">' + esc(t("Cancel")) + "</button></div>").then(function (v) {
+          if (v && v !== "cancel" && v !== cur) { snapshot(); setAt(root, el.dataset.p, v); changed(true); }
         });
         break;
       case "zwnj":
-        var col = t.closest(".tr__col"), input = col && col.querySelector("input,textarea");
+        var col = el.closest(".tr__col"), input = col && col.querySelector("input,textarea");
         if (!input) return;
         var s = input.selectionStart, en = input.selectionEnd;
         input.setRangeText("\u200c", s, en, "end");
@@ -1378,8 +1407,8 @@
         input.dispatchEvent(new Event("input", { bubbles: true }));
         break;
       case "img-del":
-        var p = t.dataset.path;
-        confirmBox("Supprimer l’image ?", "<p>" + esc(p) + " sera supprimée du site lors de la prochaine publication.</p>", "Supprimer", true).then(function (ok) {
+        var p = el.dataset.path;
+        confirmBox(t("Delete the image?"), "<p>" + t("{path} will be removed from the site at the next publication.", { path: '<span dir="ltr">' + esc(p) + "</span>" }) + "</p>", t("Delete"), true).then(function (ok) {
           if (!ok) return;
           snapshot();
           if (st.uploads[p]) delete st.uploads[p]; else st.deletes["assets/img/" + p] = true;
@@ -1388,17 +1417,17 @@
         break;
       case "publish": publish(); break;
       case "discard":
-        confirmBox("Abandonner les modifications ?", "<p>Toutes les modifications non publiées seront perdues.</p>", "Tout abandonner", true).then(function (ok) {
+        confirmBox(t("Discard the changes?"), "<p>" + esc(t("All unpublished changes will be lost.")) + "</p>", t("Discard everything"), true).then(function (ok) {
           if (!ok) return;
           st.site = clone(st.base.site); st.ui = clone(st.base.ui); st.uploads = {}; st.deletes = {}; st.undo = [];
           $("#undoBtn").disabled = true;
           clearDraft(); changed(true);
-          toast("Modifications abandonnées.");
+          toast(t("Changes discarded."));
         });
         break;
       case "branch": chooseBranch(true); break;
       case "reload":
-        (isDirty() ? confirmBox("Recharger depuis GitHub ?", "<p>Vos modifications non publiées seront perdues.</p>", "Recharger", true) : Promise.resolve(true)).then(function (ok) {
+        (isDirty() ? confirmBox(t("Reload from GitHub?"), "<p>" + esc(t("Your unpublished changes will be lost.")) + "</p>", t("Reload"), true) : Promise.resolve(true)).then(function (ok) {
           if (ok) { clearDraft(); boot(true); }
         });
         break;
@@ -1411,21 +1440,21 @@
     return all.filter(function (f) { return f.k === m[2] && f.t === "list"; })[0];
   }
   function del(coll, i) {
-    var cc = C[coll], it = st.site[coll][i], name = (cc.title(it) || cc.one);
+    var cc = C[coll], it = st.site[coll][i], name = (cc.title(it) || t(cc.one));
     var refs = cc.key ? refsTo(coll, it[cc.key]) : [];
     var blocking = refs.filter(function (r) { return r.mode === "req"; });
-    var body = "<p>« " + esc(name) + " » sera supprimé" + (["société", "photo", "famille", "catégorie", "diapositive", "province"].indexOf(cc.one) >= 0 ? "e" : "") + " du site lors de la prochaine publication.</p>";
+    var body = "<p>" + esc(t("{name} will be removed from the site at the next publication.", { name: q(name) })) + "</p>";
     if (refs.length) {
-      body += '<p style="margin-top:10px"><b>Utilisé par :</b></p><ul>' + refs.map(function (r) {
+      body += '<p style="margin-top:10px"><b>' + esc(t("Used by:")) + "</b></p><ul>" + refs.map(function (r) {
         var c2 = C[r.coll];
-        return "<li>" + esc(c2.one) + " « " + esc(c2.title(r.item) || r.item[c2.key] || "") + " »" + (r.mode === "req" ? " (à modifier d’abord)" : r.mode === "opt" ? " (la société sera retirée)" : " (sera retiré de la liste)") + "</li>";
+        return "<li>" + esc(t(c2.one) + " " + q(c2.title(r.item) || r.item[c2.key] || "") + " " + (r.mode === "req" ? t("(change it first)") : r.mode === "opt" ? t("(the company will be removed from it)") : t("(it will be removed from the list)"))) + "</li>";
       }).join("") + "</ul>";
     }
     if (blocking.length) {
-      dialog("<h2>Suppression impossible</h2><div class=\"dialog__body\">" + body + '<p style="margin-top:10px">Changez d’abord ces éléments pour qu’ils n’utilisent plus « ' + esc(name) + ' », ou supprimez-les.</p></div><div class="dialog__actions"><button class="btn btn--primary" value="ok">Compris</button></div>');
+      dialog("<h2>" + esc(t("Cannot delete")) + '</h2><div class="dialog__body">' + body + '<p style="margin-top:10px">' + esc(t("First change these items so that they no longer use {name}, or delete them.", { name: q(name) })) + '</p></div><div class="dialog__actions"><button class="btn btn--primary" value="ok">' + esc(t("Understood")) + "</button></div>");
       return;
     }
-    confirmBox("Supprimer ?", body, "Supprimer", true).then(function (ok) {
+    confirmBox(t("Delete?"), body, t("Delete"), true).then(function (ok) {
       if (!ok) return;
       snapshot();
       refs.forEach(function (r) {
@@ -1434,7 +1463,7 @@
       });
       st.site[coll].splice(i, 1);
       changed(false);
-      toast("« " + name + " » supprimé.", "ok");
+      toast(t("{name} deleted.", { name: q(name) }), "ok");
       var pr = parseHash().parts;
       if (pr[0] === "c" && pr[2] != null) location.hash = "#/c/" + coll; else render();
     });
@@ -1444,19 +1473,19 @@
   function publish() {
     if (st.publishing) return;
     var issues = validate().filter(function (x) { return x.lvl === "e"; });
-    if (issues.length) { toast("Corrigez d’abord les erreurs.", "err"); return; }
-    var msg = ($("#commitMsg") && $("#commitMsg").value.trim()) || "Mise à jour du contenu depuis l’administration";
+    if (issues.length) { toast(t("Fix the errors first."), "err"); return; }
+    var msg = ($("#commitMsg") && $("#commitMsg").value.trim()) || t("Content update from the administration");
     st.publishing = true;
-    loading(true, "Vérification…");
+    loading(true, t("Checking…"));
     Promise.all([gh.file("content/site.json"), gh.file("content/ui.json")]).then(function (cur) {
       if (cur[0].sha !== st.sha.site || cur[1].sha !== st.sha.ui) {
         loading(false);
-        return confirmBox("Le contenu a changé sur GitHub",
-          "<p>Quelqu’un a publié depuis que vous avez ouvert l’administration. Publier maintenant remplacera ses modifications par les vôtres.</p><p style=\"margin-top:8px\">Pour garder les siennes, choisissez « Annuler », notez vos changements puis « Recharger depuis GitHub ».</p>",
-          "Publier quand même", true).then(function (ok) { if (!ok) throw new Error("cancel"); loading(true); });
+        return confirmBox(t("The content has changed on GitHub"),
+          "<p>" + esc(t("Someone has published since you opened the administration. Publishing now will replace their changes with yours.")) + '</p><p style="margin-top:8px">' + esc(t("To keep theirs, choose “Cancel”, note your changes, then “Reload from GitHub”.")) + "</p>",
+          t("Publish anyway"), true).then(function (ok) { if (!ok) throw new Error("cancel"); loading(true); });
       }
     }).then(function () {
-      loading(true, "Publication…");
+      loading(true, t("Publishing…"));
       var files = [];
       if (!same(st.site, st.base.site)) files.push({ path: "content/site.json", text: ser(st.site) });
       if (!same(st.ui, st.base.ui)) files.push({ path: "content/ui.json", text: ser(st.ui) });
@@ -1467,7 +1496,7 @@
       st.publishing = false;
       loading(false);
       clearDraft();
-      toast("Publié ! Le site est en cours de reconstruction.", "ok");
+      toast(t("Published. The site is being rebuilt."), "ok");
       return boot(true, true).then(function () {
         location.hash = "#/publish";
         render();
@@ -1477,9 +1506,9 @@
       st.publishing = false;
       loading(false);
       if (e && e.message === "cancel") return;
-      var m = e && e.status === 409 || (e && e.status === 422) ? "La branche a changé pendant la publication. Rechargez puis réessayez." :
-        e && e.status === 403 ? "Le jeton n’a pas le droit d’écrire dans le dépôt (permission Contents : Read and write)." :
-        "La publication a échoué : " + ((e && e.message) || e);
+      var m = e && e.status === 409 || (e && e.status === 422) ? t("The branch changed during the publication. Reload, then try again.") :
+        e && e.status === 403 ? t("The token is not allowed to write to the repository (Contents permission: Read and write).") :
+        t("The publication failed: {msg}", { msg: (e && e.message) || e });
       toast(m, "err");
     });
   }
@@ -1493,8 +1522,8 @@
         runStatus(box);
         var run = (r.workflow_runs || []).filter(function (x) { return /build/i.test(x.name || "") && x.head_sha === sha; })[0];
         if (!run || run.status !== "completed") setTimeout(poll, 8000);
-        else if (run.conclusion === "success") { toast("Site reconstruit. La mise en ligne suit dans un instant.", "ok"); boot(true, true).then(render); }
-        else toast("La reconstruction a échoué : ouvrez les détails.", "err");
+        else if (run.conclusion === "success") { toast(t("Site rebuilt. It goes online in a moment."), "ok"); boot(true, true).then(render); }
+        else toast(t("The rebuild failed: open the details."), "err");
       }).catch(function () { /* no Actions access */ });
     })();
   }
@@ -1516,16 +1545,16 @@
   });
   function logout() {
     var go = function () { cfg.token = ""; saveCfg(); st.site = null; location.hash = ""; showLogin(); };
-    if (isDirty()) confirmBox("Se déconnecter ?", "<p>Vos modifications non publiées restent enregistrées dans ce navigateur et seront proposées à la prochaine connexion.</p>", "Se déconnecter").then(function (ok) { if (ok) go(); });
+    if (isDirty()) confirmBox(t("Log out?"), "<p>" + esc(t("Your unpublished changes stay saved in this browser and will be offered at your next sign-in.")) + "</p>", t("Log out")).then(function (ok) { if (ok) go(); });
     else go();
   }
   function chooseBranch(manual) {
     return gh.branches().then(function (list) {
-      return dialog("<h2>Choisir la branche du site</h2><p>" + (manual ? "La branche est la version du site que vous modifiez. Choisissez celle que votre hébergeur met en ligne." :
-        "Le contenu modifiable (<span class=\"mono\">content/site.json</span>) est introuvable dans la branche <b>" + esc(cfg.branch) + "</b>. Choisissez la branche du site.") + "</p>" +
+      return dialog("<h2>" + esc(t("Choose the branch of the site")) + "</h2><p>" + (manual ? esc(t("The branch is the version of the site that you edit. Choose the one that your host puts online.")) :
+        t("The editable content ({file}) was not found in the branch {branch}. Choose the branch of the site.", { file: '<span class="mono" dir="ltr">content/site.json</span>', branch: '<b dir="ltr">' + esc(cfg.branch) + "</b>" })) + "</p>" +
         '<div class="dialog__body"><div class="multi" style="flex-direction:column;align-items:stretch">' + list.map(function (b) {
-          return '<button class="btn" style="justify-content:flex-start" value="' + esc(b.name) + '">' + esc(b.name) + (b.name === st.defaultBranch ? " (principale)" : "") + "</button>";
-        }).join("") + '</div></div><div class="dialog__actions"><button class="btn" value="cancel">Annuler</button></div>');
+          return '<button class="btn" style="justify-content:flex-start" value="' + esc(b.name) + '">' + esc(b.name) + (b.name === st.defaultBranch ? " " + esc(t("(default)")) : "") + "</button>";
+        }).join("") + '</div></div><div class="dialog__actions"><button class="btn" value="cancel">' + esc(t("Cancel")) + "</button></div>");
     }).then(function (v) {
       if (!v || v === "cancel") return false;
       if (isDirty() && v !== cfg.branch) clearDraft();
@@ -1536,14 +1565,14 @@
 
   function boot(reload, quiet) {
     if (!cfg.repo || !cfg.token) { showLogin(); return Promise.resolve(); }
-    if (!quiet) loading(true, "Connexion à GitHub…");
+    if (!quiet) loading(true, t("Connecting to GitHub…"));
     return gh.repo().then(function (repo) {
       st.defaultBranch = repo.default_branch;
       st.canPush = !repo.permissions || repo.permissions.push !== false;
-      if (!st.canPush) throw new GhError(403, "Ce jeton ne peut pas modifier le dépôt.");
+      if (!st.canPush) throw new GhError(403, t("This token cannot modify the repository."));
       if (!cfg.branch) cfg.branch = repo.default_branch;
       saveCfg();
-      if (!quiet) loading(true, "Chargement du contenu…");
+      if (!quiet) loading(true, t("Loading the content…"));
       return Promise.all([gh.file("content/site.json"), gh.file("content/ui.json"), gh.head()]);
     }).then(function (r) {
       st.base.site = JSON.parse(r[0].text); st.base.ui = JSON.parse(r[1].text);
@@ -1559,7 +1588,6 @@
     }).then(function () {
       loading(false);
       $("#login").hidden = true; $("#app").hidden = false;
-      $("#repoInfo").innerHTML = "<b>" + esc(cfg.repo) + "</b><br>branche " + esc(cfg.branch);
       $("#undoBtn").disabled = !st.undo.length;
       render();
     }).catch(function (e) {
@@ -1568,13 +1596,13 @@
         /* repository reachable, content missing on this branch */
         if (e.message && /content|Not Found/i.test(e.message) && cfg.token) {
           $("#login").hidden = true;
-          return chooseBranch(false).then(function (ok) { if (!ok) showLogin("Choisissez une branche qui contient le site."); });
+          return chooseBranch(false).then(function (ok) { if (!ok) showLogin(t("Choose a branch that contains the site.")); });
         }
       }
-      if (e && e.status === 401) { cfg.token = ""; saveCfg(); showLogin("Jeton refusé par GitHub : vérifiez-le ou créez-en un nouveau."); return; }
-      if (e && e.status === 404 && !st.defaultBranch) { showLogin("Dépôt introuvable, ou le jeton n’y a pas accès."); return; }
-      if (e && e.status === 403) { showLogin(e.message || "Accès refusé."); return; }
-      showLogin("Connexion impossible : " + ((e && e.message) || e));
+      if (e && e.status === 401) { cfg.token = ""; saveCfg(); showLogin(t("GitHub refused the token: check it or create a new one.")); return; }
+      if (e && e.status === 404 && !st.defaultBranch) { showLogin(t("Repository not found, or the token has no access to it.")); return; }
+      if (e && e.status === 403) { showLogin(e.message || t("Access denied.")); return; }
+      showLogin(t("Could not connect: {msg}", { msg: (e && e.message) || e }));
     });
   }
   function loadMeta() {
@@ -1589,18 +1617,47 @@
     var dr;
     try { dr = JSON.parse(raw); } catch (e) { return Promise.resolve(); }
     var stale = dr.siteSha !== st.sha.site || dr.uiSha !== st.sha.ui;
-    return dialog("<h2>Reprendre vos modifications ?</h2><p>Des modifications non publiées du " + esc(fmtDate(dr.at)) + " sont enregistrées dans ce navigateur.</p>" +
-      (stale ? '<div class="status status--warn"><div><b>Attention</b>Le site a été publié depuis. Reprendre vos modifications remplacera ces publications plus récentes au moment de publier.</div></div>' : "") +
-      '<div class="dialog__actions"><button class="btn btn--danger" value="drop">Les abandonner</button><button class="btn btn--primary" value="keep">Reprendre</button></div>').then(function (v) {
+    return dialog("<h2>" + esc(t("Resume your changes?")) + "</h2><p>" + esc(t("Unpublished changes from {date} are saved in this browser.", { date: fmtDate(dr.at) })) + "</p>" +
+      (stale ? '<div class="status status--warn"><div><b>' + esc(t("Warning")) + "</b>" + esc(t("The site has been published since. If you resume your changes, they will replace these newer publications when you publish.")) + "</div></div>" : "") +
+      '<div class="dialog__actions"><button class="btn btn--danger" value="drop">' + esc(t("Discard them")) + '</button><button class="btn btn--primary" value="keep">' + esc(t("Resume")) + "</button></div>").then(function (v) {
       if (v !== "keep") { clearDraft(); return; }
       st.site = dr.site; st.ui = dr.ui;
       (dr.deletes || []).forEach(function (p) { st.deletes[p] = true; });
       return idb.all().then(function (ups) {
         (dr.uploads || []).forEach(function (p) { if (ups[p]) st.uploads[p] = { b64: ups[p].b64, type: ups[p].type }; });
-        toast("Modifications reprises.", "ok");
+        toast(t("Changes restored."), "ok");
       });
     });
   }
+
+  /* ================================================================ language */
+  function applyStatic() {
+    var root = document.documentElement;
+    root.lang = lang; root.dir = lang === "fa" ? "rtl" : "ltr";
+    $$("[data-i18n]").forEach(function (el) { if (el.__en == null) el.__en = el.innerHTML.trim(); el.innerHTML = t(el.__en); });
+    $$("[data-i18n-attr]").forEach(function (el) {
+      el.__enA = el.__enA || {};
+      el.getAttribute("data-i18n-attr").split(",").forEach(function (a) {
+        if (el.__enA[a] == null) el.__enA[a] = el.getAttribute(a) || "";
+        el.setAttribute(a, t(el.__enA[a]));
+      });
+    });
+    $$("[data-action=lang]").forEach(function (b) {
+      var other = lang === "fa" ? "en" : "fa";
+      b.textContent = other === "fa" ? "فارسی" : "English";
+      b.lang = other; b.dir = other === "fa" ? "rtl" : "ltr";
+      b.title = other === "fa" ? "نمایش پنل مدیریت به فارسی" : "Show the administration in English";
+    });
+    if (!st.site) document.title = t("Administration | MABNA Holding");
+  }
+  function setLang(l) {
+    lang = l;
+    try { localStorage.setItem(LANG_KEY, l); } catch (e) { /* private mode: the choice lasts for this page */ }
+    applyStatic();
+    if (st.site) { render(); if (st.undo) $("#undoBtn").disabled = !st.undo.length; }
+    else if (!$("#loginError").hidden) $("#loginError").hidden = true;
+  }
+  applyStatic();
 
   /* ================================================================ global keys */
   document.addEventListener("keydown", function (e) {

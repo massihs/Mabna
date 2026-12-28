@@ -106,7 +106,12 @@
     var go = function (i) {
       cur = (i + slides.length) % slides.length;
       load(cur); load(cur + 1);
-      slides.forEach(function (s, k) { s.classList.toggle("is-active", k === cur); });
+      slides.forEach(function (s, k) {
+        var was = s.classList.contains("is-active");
+        s.classList.toggle("is-active", k === cur);
+        if (k === cur) s.classList.remove("is-prev");
+        else if (was) { s.classList.add("is-prev"); setTimeout(function () { if (!s.classList.contains("is-active")) s.classList.remove("is-prev"); }, 1400); }
+      });
       caps.forEach(function (c, k) { c.classList.toggle("is-active", k === cur); });
       stabs.forEach(function (t, k) { t.classList.remove("is-active"); t.setAttribute("aria-pressed", String(k === cur)); });
       void slider.offsetWidth; // restart the progress animation
@@ -163,9 +168,23 @@
       if (!items.length) return 0;
       return items[0].getBoundingClientRect().width + (parseFloat(getComputedStyle(track).columnGap) || 0);
     };
+    var flow = function (on) {
+      var items = Array.prototype.filter.call(track.children, function (c) { return !c.hidden; });
+      if (!on || reduced) { items.forEach(function (it) { it.style.transform = it.style.transformOrigin = it.style.opacity = ""; }); return; }
+      var r = track.getBoundingClientRect(), pad = parseFloat(getComputedStyle(track).scrollPaddingInlineStart) || 0;
+      items.forEach(function (it) {
+        var b = it.getBoundingClientRect();
+        var d = clamp(rtl ? ((r.right - pad) - b.right) / b.width : (b.left - (r.left + pad)) / b.width, -1.4, 2.4);
+        var a = clamp(d * 15, -24, 22) * (rtl ? -1 : 1);
+        it.style.transformOrigin = (d >= 0) !== rtl ? "0 50%" : "100% 50%";
+        it.style.transform = Math.abs(d) < .01 ? "" : "perspective(1000px) rotateY(" + a.toFixed(2) + "deg) translateZ(" + (-Math.abs(d) * 36).toFixed(1) + "px)";
+        it.style.opacity = d < 0 ? clamp(1 + d * .7, .25, 1).toFixed(2) : "";
+      });
+    };
     var update = function () {
       var max = track.scrollWidth - track.clientWidth, x = Math.abs(track.scrollLeft);
       box.classList.toggle("is-scrollable", max > 4);
+      flow(max > 4);
       if (prev) prev.disabled = x < 4;
       if (next) next.disabled = x > max - 4;
       if (bar && max > 4) {
@@ -194,7 +213,7 @@
   /* ------------------------------------------------------------ business area tabs */
   var tabsEl = $("[data-tabs]");
   var tabBtns = tabsEl ? $$("[data-tab]", tabsEl) : [];
-  var panels = $$("[data-panel]");
+  var panels = $$("[data-panel]"), panelBox = $(".biz__panels"), areaIdx = 0;
   function showArea(id, focus) {
     var idx = 0;
     tabBtns.forEach(function (b, k) {
@@ -207,6 +226,8 @@
     });
     tabBtns.forEach(function (b, k) { b.classList.toggle("is-done", k < idx); });
     if (tabsEl) tabsEl.style.setProperty("--active", idx);
+    if (panelBox) panelBox.style.setProperty("--dir", (idx >= areaIdx ? 1 : -1) * (rtl ? -1 : 1));
+    areaIdx = idx;
     panels.forEach(function (p) { p.classList.toggle("is-active", p.dataset.panel === id); });
     var active = tabBtns[idx];
     if (active) centreIn(tabsEl, active);
@@ -228,10 +249,14 @@
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); } });
     }, { rootMargin: "0px 0px -8% 0px", threshold: 0.01 });
-    $$(".reveal").forEach(function (el) { io.observe(el); });
+    $$(".figs__list, .facts, .atlas__kpis, .feature__facts, .ftr__grid").forEach(function (el) { el.classList.add("flip"); });
+    $$(".reveal, .flip").forEach(function (el) { io.observe(el); });
   } else {
     $$(".reveal").forEach(function (el) { el.classList.add("is-in"); });
   }
+  $$(".figs__list, .facts, .atlas__kpis, .feature__facts, .ftr__grid, .vchain, .mega__biz, .mega__cos, .gal__grid").forEach(function (list) {
+    Array.prototype.forEach.call(list.children, function (c, i) { c.style.setProperty("--i", i); });
+  });
 
   /* ------------------------------------------------------------ counters */
   function count(el) {
@@ -252,8 +277,15 @@
 
   /* ------------------------------------------------------------ scroll */
   var ticking = false;
-  window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(function () { updateHeader(); ticking = false; }); } }, { passive: true });
-  updateHeader();
+  var heads = reduced ? [] : $$(".hero, .chero");
+  function headDepth() {
+    heads.forEach(function (h) {
+      var p = clamp(window.scrollY / (h.offsetHeight || 1), 0, 1);
+      if (p !== h._sp) { h._sp = p; h.style.setProperty("--sp", p.toFixed(3)); }
+    });
+  }
+  window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(function () { updateHeader(); headDepth(); ticking = false; }); } }, { passive: true });
+  updateHeader(); headDepth();
 
   /* anchors: offset for the fixed header, and #biz-* opens the matching business area */
   function scrollToEl(el, smooth) {
@@ -316,8 +348,10 @@
       var n = 0;
       rowsEl.forEach(function (r) {
         var ok = (st.area === "all" || r.dataset.area === st.area) && (!st.site || r.dataset.site === st.site);
-        r.hidden = !ok; if (ok) n++;
+        r.hidden = !ok; r.classList.remove("is-swap");
+        if (ok) r.style.setProperty("--k", n++);
       });
+      if (!reduced) { void atlas.offsetWidth; rowsEl.forEach(function (r) { if (!r.hidden && r.style.getPropertyValue("--k") < 8) r.classList.add("is-swap"); }); }
       marks.forEach(function (m) {
         var hasArea = st.area === "all" || (" " + m.dataset.areas + " ").indexOf(" " + st.area + " ") > -1;
         m.classList.toggle("is-dim", !hasArea);
@@ -395,7 +429,13 @@
       var f = tab.dataset.family;
       $$(".tab").forEach(function (t) { t.classList.toggle("is-active", t === tab); });
       centreIn(tab.parentElement, tab);
-      $$(".pcard").forEach(function (c) { c.hidden = f !== "all" && c.dataset.family !== f; if (!c.hidden) c.classList.add("is-in"); });
+      var k = 0;
+      $$(".pcard").forEach(function (c) {
+        c.hidden = f !== "all" && c.dataset.family !== f;
+        c.classList.remove("is-swap");
+        if (!c.hidden) { c.classList.add("is-in"); c.style.setProperty("--k", k++); }
+      });
+      if (!reduced) { void document.body.offsetWidth; $$(".pcard:not([hidden])").forEach(function (c) { c.classList.add("is-swap"); }); }
       document.dispatchEvent(new CustomEvent("carousel:update"));
     });
   });
@@ -496,6 +536,82 @@
     if (I.lang === "fa") { try { y = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { year: "numeric" }).format(new Date()).replace(/[^\d۰-۹]/g, ""); } catch (e) { y = el.textContent; } }
     el.textContent = y;
   });
+
+  /* ------------------------------------------------------------ 3D depth
+     Cards tilt under the mouse with a soft glare and a shadow that moves against the light, and give
+     slightly under the finger on touch screens. Headers, the featured project, the map and the 404
+     page follow the mouse at several depths. Nothing here runs when reduced motion is requested. */
+  if (!reduced) {
+    var TILT = ".pillar, .ccard, .pcard__btn, .contact__cards a, .duo__img, .bpanel__img, .about__word, .glance, .nextco a, .gal__item, .drawer__img";
+    var NOGLARE = ".gal__item, .drawer__img, .nextco a, .bpanel__img";
+    var tilt = function (el) {
+      var raf = 0, pressT = 0;
+      var prep = function () {
+        if (el.classList.contains("reveal")) {
+          if (!el.classList.contains("is-in")) return false;
+          el.classList.remove("reveal", "is-in");
+        }
+        if (!el.classList.contains("tilt")) {
+          el.classList.add("tilt");
+          if (!el.matches(NOGLARE)) {
+            var g = document.createElement("span");
+            g.className = "tilt__glare"; g.setAttribute("aria-hidden", "true");
+            el.appendChild(g);
+          }
+        }
+        return true;
+      };
+      var amp = function () { var w = el.offsetWidth; return w > 900 ? 2 : w > 560 ? 3.5 : w > 360 ? 6 : 8; };
+      var aim = function (e, m) {
+        var r = el.getBoundingClientRect();
+        var x = clamp((e.clientX - r.left) / r.width, 0, 1), y = clamp((e.clientY - r.top) / r.height, 0, 1);
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(function () {
+          el.style.setProperty("--rx", ((0.5 - y) * m).toFixed(2) + "deg");
+          el.style.setProperty("--ry", ((x - 0.5) * m).toFixed(2) + "deg");
+          el.style.setProperty("--px", (x - 0.5).toFixed(3));
+          el.style.setProperty("--py", (y - 0.5).toFixed(3));
+          el.style.setProperty("--gx", (x * 100).toFixed(1) + "%");
+          el.style.setProperty("--gy", (y * 100).toFixed(1) + "%");
+        });
+      };
+      var release = function () {
+        clearTimeout(pressT); cancelAnimationFrame(raf);
+        el.classList.remove("is-tilting", "is-pressed");
+        ["--rx", "--ry", "--px", "--py"].forEach(function (k) { el.style.removeProperty(k); });
+      };
+      el.addEventListener("pointermove", function (e) {
+        if (e.pointerType !== "mouse" || !prep()) return;
+        el.classList.add("is-tilting");
+        aim(e, amp());
+      });
+      el.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") release(); });
+      /* touch: the card gives a little under the finger, unless the finger starts a scroll */
+      el.addEventListener("pointerdown", function (e) {
+        if (e.pointerType === "mouse" || !prep()) return;
+        var ev = { clientX: e.clientX, clientY: e.clientY };
+        clearTimeout(pressT);
+        pressT = setTimeout(function () { el.classList.add("is-pressed"); aim(ev, amp() * .7); }, 70);
+      });
+      el.addEventListener("pointerup", function (e) { if (e.pointerType !== "mouse") setTimeout(release, 140); });
+      el.addEventListener("pointercancel", release);
+    };
+    $$(TILT).forEach(tilt);
+
+    /* scenes: layers inside move at different depths with the mouse */
+    var scene = function (el) {
+      var raf = 0;
+      el.addEventListener("pointermove", function (e) {
+        if (e.pointerType !== "mouse") return;
+        var r = el.getBoundingClientRect();
+        var x = clamp((e.clientX - r.left) / r.width - .5, -.5, .5), y = clamp((e.clientY - r.top) / r.height - .5, -.5, .5);
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(function () { el.style.setProperty("--hx", x.toFixed(3)); el.style.setProperty("--hy", y.toFixed(3)); });
+      });
+      el.addEventListener("pointerleave", function () { cancelAnimationFrame(raf); el.style.setProperty("--hx", "0"); el.style.setProperty("--hy", "0"); });
+    };
+    if (hover) $$(".hero, .chero, .feature, .nf, .atlas__map, .coproj__map").forEach(scene);
+  }
 
   /* ------------------------------------------------------------ language switch keeps the current section */
   $$("[data-lang-switch]").forEach(function (a) {

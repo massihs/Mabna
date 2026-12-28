@@ -887,7 +887,7 @@ def build_company(lang, i, slug):
 <section class="chero night">
   <div class="chero__media" style="view-transition-name: co-{c["slug"]}">{P.pic(c["cover"], cls="chero__img")}</div>
   <div class="chero__shade" aria-hidden="true"></div>
-  <div class="wrap chero__in">
+  <div class="wrap chero__in"><div class="chero__copy">
     <nav class="crumbs intro" style="--i:0" aria-label="{E(P.t("crumbs"))}"><a href="{P.home()}">{P.t("home")}</a>{icon("chev-r")}<a href="{P.home("#companies")}">{P.t("companies")}</a>{icon("chev-r")}<span aria-current="page">{E(c["name"])}</span></nav>
     <div class="chero__brand intro" style="--i:1">{P.logo(c, "logo-tile logo-tile--lg", P.t("logo_of", name=c["name"]))}</div>
     <p class="eyebrow eyebrow--light intro" style="--i:1">{E(P.areas_of(c))}</p>
@@ -897,7 +897,7 @@ def build_company(lang, i, slug):
       <a class="btn btn--accent" href="#co-contact">{P.t("contact_company")} {ARROW}</a>
       <a class="btn btn--outline" href="#overview">{P.t("company_overview")}</a>
     </div>
-  </div>
+  </div></div>
 </section>
 <div class="wrap facts-wrap"><dl class="facts intro" style="--i:6">{facts_html}</dl></div>
 

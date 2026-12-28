@@ -1019,6 +1019,134 @@ html[lang="fa"] .tags li, html[lang="fa"] .chip, html[lang="fa"] .tab, html[lang
   html[lang="fa"] .nextco__name { font-size: 1.4rem; }
 }
 
+/* =========================================================================
+   3D depth
+   Physical and restrained: blocks stand up as they enter, cards tilt under the mouse and give under
+   the finger, headers and the map follow the pointer at several depths, panels and menus open in
+   perspective. Nothing here applies when the visitor prefers reduced motion.
+   ========================================================================= */
+/* buttons have a slight thickness at rest */
+.btn:not(.btn--outline) { box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .18), 0 1px 2px rgba(12, 26, 48, .14); }
+.btn:not(.btn--outline):active { box-shadow: inset 0 2px 3px rgba(0, 0, 0, .25); }
+/* the 404 title is cut in relief */
+.nf .display { text-shadow: 0 1px 0 #1d3d66, 0 2px 0 #1a385e, 0 3px 0 #173356, 0 4px 0 #142e4e, 0 5px 0 #122a47, 0 6px 0 #0f2540, 0 7px 0 #0d2139, 0 22px 30px rgba(0, 0, 0, .5); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* buttons lift under the mouse and press down when clicked */
+  .btn { transition: background-color .2s, border-color .2s, color .2s, transform .25s var(--ease), box-shadow .25s var(--ease); }
+  .btn:active { transform: translateY(1px); transition-duration: .08s; }
+
+  /* cards: tilt, glare, a shadow that moves against the light, and inner layers at their own depth */
+  .tilt { position: relative; transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .8s var(--ease), box-shadow .6s var(--ease), border-color .3s; }
+  .tilt.is-tilting { z-index: 2; transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(14px); transition: transform .18s ease-out, box-shadow .4s var(--ease), border-color .3s;
+    box-shadow: calc(var(--px, 0) * -28px) calc(22px + var(--py, 0) * -20px) 46px -20px rgba(12, 26, 48, .42); }
+  .tilt.is-pressed { transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(-10px); transition: transform .25s ease-out; }
+  .tilt__glare { position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none; background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, .3), rgba(255, 255, 255, 0) 58%); opacity: 0; transition: opacity .5s; }
+  .tilt.is-tilting .tilt__glare, .tilt.is-pressed .tilt__glare { opacity: 1; }
+  .night .tilt__glare, :root[data-theme="dark"] .tilt__glare { background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), rgba(190, 210, 235, .14), rgba(190, 210, 235, 0) 58%); }
+  .night .tilt.is-tilting, :root[data-theme="dark"] .tilt.is-tilting { box-shadow: calc(var(--px, 0) * -28px) calc(22px + var(--py, 0) * -20px) 46px -18px rgba(0, 0, 0, .65); }
+  .tilt .ibox, .tilt .ccard__logo, .tilt .pcard__img img, .tilt.about__word > span, .tilt .logo-tile, .tilt.drawer__img img, .tilt .ccard__go {
+    translate: calc(var(--px, 0) * 16px) calc(var(--py, 0) * 12px); transition: translate .7s var(--ease), transform .6s var(--ease), background .25s, border-color .25s, color .25s; }
+  .tilt .ccard__media > img, .tilt.duo__img img, .tilt.bpanel__img img, .nextco a.tilt img {
+    scale: 1.06; translate: calc(var(--px, 0) * -14px) calc(var(--py, 0) * -10px); transition: translate .7s var(--ease), scale .9s var(--ease), transform .8s var(--ease), opacity .6s; }
+  .tilt.is-tilting .ibox, .tilt.is-tilting .ccard__logo, .tilt.is-tilting .pcard__img img, .tilt.is-tilting.about__word > span, .tilt.is-tilting .logo-tile,
+  .tilt.is-tilting.drawer__img img, .tilt.is-tilting .ccard__go, .tilt.is-tilting .ccard__media > img, .tilt.is-tilting.duo__img img,
+  .tilt.is-tilting.bpanel__img img, .nextco a.tilt.is-tilting img { transition: translate .2s ease-out, scale .9s var(--ease), transform .6s var(--ease), background .25s, border-color .25s, color .25s, opacity .6s; }
+  .tilt.drawer__img img { filter: drop-shadow(calc(var(--px, 0) * -18px) calc(10px + var(--py, 0) * -10px) 14px rgba(12, 26, 48, .18)); }
+
+  /* blocks stand up as they enter */
+  .js .reveal { transform: perspective(1200px) translate3d(0, 26px, -30px) rotateX(9deg); transform-origin: 50% 100%; transition: opacity .8s var(--ease), transform 1.05s var(--ease); transition-delay: calc(var(--d, 0) * 70ms); }
+  .js .reveal.is-in { transform: none; }
+  /* the two research and sustainability columns open like a pair of doors */
+  .js .duo__item.reveal { transform: perspective(1400px) rotateY(16deg) translateZ(-40px); transform-origin: 0 50%; }
+  .js .duo__item.reveal:nth-child(2) { transform: perspective(1400px) rotateY(-16deg) translateZ(-40px); transform-origin: 100% 50%; }
+  [dir="rtl"] .js .duo__item.reveal, .js[dir="rtl"] .duo__item.reveal { transform: perspective(1400px) rotateY(-16deg) translateZ(-40px); transform-origin: 100% 50%; }
+  [dir="rtl"] .js .duo__item.reveal:nth-child(2), .js[dir="rtl"] .duo__item.reveal:nth-child(2) { transform: perspective(1400px) rotateY(16deg) translateZ(-40px); transform-origin: 0 50%; }
+  .js .duo__item.reveal.is-in, .js[dir="rtl"] .duo__item.reveal.is-in, [dir="rtl"] .js .duo__item.reveal.is-in { transform: none; }
+  /* figures, facts and footer columns flip up one after the other */
+  .js .flip > * { opacity: 0; transform: perspective(700px) rotateX(-70deg); transform-origin: 50% 0; transition: opacity .6s var(--ease), transform 1s var(--ease); transition-delay: calc(var(--i, 0) * 90ms + 60ms); }
+  .js .flip.is-in > * { opacity: 1; transform: none; }
+  /* value chain: the steps of the company turn to face the visitor like coins */
+  .js .vchain.reveal .vchain__dot { transform: perspective(500px) rotateY(-180deg); backface-visibility: hidden; transition: transform 1.1s var(--ease), background .3s; transition-delay: calc(var(--i, 0) * 130ms + 250ms); }
+  .js .vchain.reveal.is-in .vchain__dot { transform: none; }
+  /* gallery photographs rise in turn */
+  .js .gal__item.reveal { transition-delay: calc(var(--i, 0) * 110ms); }
+
+  /* hero: the camera moves forward through the slides: the one that leaves passes by, the next settles into place */
+  .hero__slide { transform: scale(1.12); transition: opacity 1.1s ease, transform 1.8s var(--ease); }
+  .hero__slide.is-prev { transform: scale(1.06); transition: opacity 1.1s ease, transform 1.3s var(--ease); }
+  .hero__slide.is-active { transform: none; }
+  /* the text of each slide folds up line by line */
+  .hero__text > * { opacity: 0; transform: perspective(900px) translateY(18px) rotateX(-32deg); transform-origin: 50% 0; transition: transform 1s var(--ease), opacity .5s; }
+  .hero__text.is-active > * { opacity: 1; transform: none; transition: transform 1.1s var(--ease) .12s, opacity .7s .12s; }
+  .hero__text.is-active > :nth-child(2) { transition-delay: .2s; }
+  .hero__text.is-active > :nth-child(3) { transition-delay: .28s; }
+  .hero__text.is-active > :nth-child(4) { transition-delay: .36s; }
+  /* headers: photo and copy at different depths, following the mouse and receding on scroll */
+  .hero__slides, .chero__media, .feature__img { scale: calc(1.05 + var(--sp, 0) * .1); translate: calc(var(--hx, 0) * -26px) calc(var(--hy, 0) * -16px + var(--sp, 0) * 40px); transition: translate 1.2s var(--ease); }
+  .hero__in, .chero__in { perspective: 1400px; transform: perspective(1200px) translate3d(0, calc(var(--sp, 0) * 60px), calc(var(--sp, 0) * -150px)) rotateX(calc(var(--sp, 0) * 12deg)); transform-origin: 50% 100%; opacity: calc(1 - var(--sp, 0) * 1.2); }
+  .hero__texts, .chero__copy { transform: rotateY(calc(var(--hx, 0) * 7deg)) rotateX(calc(var(--hy, 0) * -6deg)); transition: transform 1.2s var(--ease); }
+  .hero__area { translate: calc(var(--hx, 0) * 16px) calc(var(--hy, 0) * 10px); transition: translate 1.2s var(--ease); }
+  .hero__title { translate: calc(var(--hx, 0) * 10px) calc(var(--hy, 0) * 6px); transition: translate 1.2s var(--ease); }
+  .hero__cta { translate: calc(var(--hx, 0) * 20px) calc(var(--hy, 0) * 12px); transition: translate 1.2s var(--ease); }
+  .hero__bar { transform: translateY(calc(var(--sp, 0) * 30px)); }
+  /* featured project and 404: the copy floats in front of the photograph */
+  .feature, .nf { perspective: 1400px; }
+  .feature__in, .nf__in { transform: rotateY(calc(var(--hx, 0) * 6deg)) rotateX(calc(var(--hy, 0) * -5deg)); transform-origin: 30% 50%; transition: transform 1.2s var(--ease); }
+  .nf .display { transform: translate(calc(var(--hx, 0) * 18px), calc(var(--hy, 0) * 12px)); transition: transform 1.2s var(--ease); }
+
+  /* business areas: the new panel turns in from the side of the chosen tab */
+  .js .bpanel.is-active { animation: turn .8s var(--ease); }
+  @keyframes turn { from { opacity: 0; transform: perspective(1800px) translateX(calc(var(--dir, 1) * 56px)) rotateY(calc(var(--dir, 1) * 11deg)) translateZ(-60px); } }
+
+  /* products and project rows: the visible cards turn in after a filter */
+  .pcard.is-swap, .prow.is-swap { animation: cardin .7s var(--ease) backwards; animation-delay: calc(var(--k, 0) * 55ms); }
+  @keyframes cardin { from { opacity: 0; transform: perspective(1000px) rotateY(-30deg) translateZ(-70px); } }
+  [dir="rtl"] .pcard.is-swap, [dir="rtl"] .prow.is-swap { animation-name: cardin-rtl; }
+  @keyframes cardin-rtl { from { opacity: 0; transform: perspective(1000px) rotateY(30deg) translateZ(-70px); } }
+
+  /* project atlas: the map lies like a relief model on a table and follows the mouse */
+  .atlas__map, .coproj__map { perspective: 1500px; }
+  .atlas__map .map, .coproj__map .map { transform: rotateX(calc(16deg - var(--hy, 0) * 8deg)) rotateY(calc(var(--hx, 0) * 10deg)) scale(1.04); transform-origin: 50% 62%; transition: transform 1.2s var(--ease);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(180deg, transparent, #000 11%, #000 92%, transparent); -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(180deg, transparent, #000 11%, #000 92%, transparent); mask-composite: intersect; }
+  .map__plinth { filter: drop-shadow(0 18px 18px rgba(0, 0, 0, .55)); }
+
+  /* menus and the product drawer open in perspective */
+  .mega { transform: perspective(1400px) rotateX(-10deg) translateY(-6px); transform-origin: 50% 0; }
+  .nav__item.is-open .mega { transform: none; }
+  .mega__biz > li, .mega__cos > li { opacity: 0; transform: perspective(800px) rotateX(-35deg); transform-origin: 50% 0; transition: opacity .25s, transform .5s var(--ease); }
+  .nav__item.is-open .mega__biz > li, .nav__item.is-open .mega__cos > li { opacity: 1; transform: none; transition-delay: calc(var(--i, 0) * 40ms + 80ms); }
+  .menu__big a { transform: perspective(700px) translateY(100%) rotateX(-60deg); transform-origin: 50% 100%; }
+  .menu.is-open .menu__big a { transform: none; }
+  .drawer__panel { transform-origin: 100% 50%; animation: swing-in .65s var(--ease); }
+  .drawer.is-closing .drawer__panel { animation: swing-out .42s var(--ease-io) forwards; }
+  @keyframes swing-in { from { opacity: .2; transform: perspective(1400px) translateX(60%) rotateY(-30deg); } }
+  @keyframes swing-out { to { opacity: 0; transform: perspective(1400px) translateX(60%) rotateY(-30deg); } }
+  [dir="rtl"] .drawer__panel { transform-origin: 0 50%; animation-name: swing-in-rtl; }
+  [dir="rtl"] .drawer.is-closing .drawer__panel { animation-name: swing-out-rtl; }
+  @keyframes swing-in-rtl { from { opacity: .2; transform: perspective(1400px) translateX(-60%) rotateY(30deg); } }
+  @keyframes swing-out-rtl { to { opacity: 0; transform: perspective(1400px) translateX(-60%) rotateY(30deg); } }
+
+  /* the emblem turns slightly under the mouse */
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover { transform: translateY(-2px); }
+    .btn:not(.btn--outline):hover { box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .18), 0 12px 22px -12px rgba(12, 26, 48, .6); }
+    .btn:active { transform: translateY(1px); }
+    .brand .emblem { transition: transform .8s var(--ease); }
+    .brand:hover .emblem { transform: perspective(260px) rotateY(-26deg) rotateX(10deg); }
+  }
+
+  /* touch screens: photographs tilt back into place as they scroll into view */
+  @media (hover: none) {
+    @supports (animation-timeline: view()) {
+      .duo__img, .bpanel__img, .gal__item img, .nextco a, .prow__img, .glance, .contact__cards li {
+        animation: settle linear both; animation-timeline: view(); animation-range: entry 0% cover 38%; }
+      @keyframes settle { from { opacity: .4; transform: perspective(900px) rotateX(24deg) scale(.92); } to { opacity: 1; transform: none; } }
+    }
+  }
+}
+
 /* ---------------------------------------------------------------- motion prefs */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }

@@ -52,6 +52,17 @@ Direction : un site d'entreprise industrielle sobre, sans ornements ni effets d�
   (View Transitions, navigateurs récents).
 - Les effets au survol sont réservés aux souris. Si le visiteur a demandé moins d'animations
   (`prefers-reduced-motion`), le diaporama ne défile pas tout seul (bouton lecture disponible) et rien ne bouge.
+- **Profondeur (3D)**, sobre et physique, sans bibliothèque :
+  - cartes (sociétés, produits, piliers, contacts, galerie, photos) qui s'inclinent sous la souris
+    avec un léger reflet, le logo ou la photo restant en retrait ; sur écran tactile, légère pression au toucher ;
+  - bandeau d'accueil et bandeau des pages sociétés : parallaxe à la souris, le contenu recule en profondeur
+    au défilement, changement de diapositive en avancée de caméra ;
+  - blocs et listes qui se déplient en perspective à l'apparition, onglets métiers qui pivotent,
+    cartes de produits filtrées qui se retournent, carrousels en « cover-flow » sur téléphone ;
+  - carte des projets inclinée en plan-relief (clic et survol des sites conservés), menu déroulant,
+    menu mobile et tiroir produit qui s'ouvrent en rotation ;
+  - réglages dans le bloc « 3D depth » de `style.css` et le module « 3D depth » de `main.js`.
+    Tout est désactivé si le visiteur a demandé moins d'animations.
 - Étalonnage photo unifié : pour une nouvelle image, `python3 tools/grade_images.py chemin/vers/image.webp`
   (une seule fois par image, l'effet est cumulatif).
 
@@ -78,6 +89,7 @@ assets/img/uploads/                      images ajoutées depuis l'administratio
 content/site.json                        tout le contenu, en anglais et en persan
 content/ui.json                          textes d'interface EN / FA
 admin/                                   page d'administration (index.html, admin.js, admin.css)
+admin/i18n-fa.js                         textes persans de l'administration (clés = textes anglais)
 admin/meta.json                          icônes et provinces pour l'administration (généré)
 .github/workflows/build-site.yml         reconstruit les pages à chaque publication
 tools/store.py, content.py, content_fa.py, i18n.py   lisent content/*.json pour build.py
@@ -109,7 +121,12 @@ l'hébergeur (Cloudflare) met ensuite le site à jour. Compter une à deux minut
 2. *Repository access* : « Only select repositories » → le dépôt du site.
 3. *Repository permissions* : **Contents : Read and write**, **Actions : Read-only** (pour suivre la mise en ligne).
 4. Sur `/admin/`, saisir `propriétaire/dépôt` et le jeton. Choisir ensuite la branche que l'hébergeur publie
-   (*Publication → Changer de branche*).
+   (*Publish → Change branch*).
+
+**Langue de l'administration.** Anglais par défaut ; le bouton « فارسی » (écran de connexion et bas du menu)
+passe toute l'interface en persan, de droite à gauche, avec chiffres persans et dates du calendrier persan.
+Le choix est gardé sur l'appareil. Les textes anglais sont écrits dans `admin.js` et `index.html` ;
+leur traduction persane est dans `admin/i18n-fa.js` (un texte sans traduction s'affiche en anglais).
 
 Sans jeton valide, personne ne peut rien modifier : la page est publique mais toutes les écritures passent par GitHub.
 Le jeton reste dans le navigateur (onglet en cours, ou appareil si « Rester connecté » est coché) ; il n'est envoyé

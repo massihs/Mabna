@@ -100,6 +100,7 @@ textarea[dir="rtl"], input[dir="rtl"] { font-size: 1rem; line-height: 1.8; }
 .side__foot { padding: 14px 22px 20px; border-top: 1px solid rgba(255, 255, 255, .08); font-size: .8rem; }
 .side__repo { color: rgba(219, 230, 245, .7); margin-bottom: 8px; word-break: break-all; }
 .side__repo b { color: #fff; font-weight: 500; }
+.side__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .side__link { border: 0; background: none; padding: 0; color: var(--champagne); text-decoration: underline; text-underline-offset: 3px; font-size: .82rem; }
 
 .main { min-width: 0; display: flex; flex-direction: column; }
@@ -171,7 +172,8 @@ textarea[dir="rtl"], input[dir="rtl"] { font-size: 1rem; line-height: 1.8; }
 .item__body { padding: 14px 16px 12px; flex: 1; display: grid; gap: 2px; align-content: start; }
 .item__title { font: 600 1.02rem/1.25 var(--sans); }
 .item__sub { font-size: .8rem; color: var(--muted); }
-.item__fa { font: 500 .9rem/1.5 var(--fa); color: var(--ink-2); direction: rtl; text-align: right; }
+.item__alt { font: 500 .9rem/1.5 var(--fa); color: var(--ink-2); text-align: start; }
+.item__alt[dir="ltr"] { font-family: "Libre Franklin", system-ui, sans-serif; font-size: .84rem; }
 .item__flags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
 .flag { font-size: .7rem; padding: 2px 8px; border-radius: 20px; background: var(--blue-50); color: var(--blue-700); border: 1px solid var(--blue-100); }
 .flag--warn { background: var(--warn-bg); color: var(--warn); border-color: #f3dfb0; }
@@ -267,12 +269,37 @@ textarea[dir="rtl"], input[dir="rtl"] { font-size: 1rem; line-height: 1.8; }
 .loading span { width: 36px; height: 36px; border: 3px solid var(--blue-200); border-top-color: var(--navy); border-radius: 50%; animation: spin .8s linear infinite; }
 .loading p { margin: 0; color: var(--ink-2); }
 
+/* ------------------------------------------------------------ language switch */
+.langsw { margin-inline-start: auto; border: 1px solid rgba(255, 255, 255, .28); background: rgba(255, 255, 255, .06); color: #fff; border-radius: 6px; padding: 5px 10px; font: 500 .8rem/1.2 var(--sans); }
+.langsw[lang="fa"] { font-family: var(--fa); font-size: .86rem; }
+.langsw[lang="en"] { font-family: "Libre Franklin", system-ui, sans-serif; }
+.langsw:hover { background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .5); }
+.langsw--side { margin: 0; }
+
+/* ------------------------------------------------------------ Persian interface (right to left) */
+html[dir="rtl"] { --sans: "Vazirmatn", "Libre Franklin", Tahoma, sans-serif; }
+html[dir="rtl"] body { font-family: var(--sans); }
+html[dir="rtl"] [dir="ltr"], html[dir="rtl"] input[type="password"], html[dir="rtl"] .mono { --sans: "Libre Franklin", system-ui, sans-serif; font-family: var(--sans); }
+html[dir="rtl"] .mono { font-family: var(--mono); }
+/* letter-spacing and capitals break the joined Persian script */
+html[dir="rtl"] :is(h1, h2, h3, .side__group, .panel h3, .tr__lang, .changes .k, .stat b, .crumbs b, .item__title) { letter-spacing: 0; text-transform: none; }
+html[dir="rtl"] .side__group { font-size: .74rem; }
+html[dir="rtl"] .panel h3 { font-size: .86rem; }
+html[dir="rtl"] .changes .k { font-size: .74rem; }
+html[dir="rtl"] .side__nav a.is-active { box-shadow: inset -3px 0 0 var(--brass-hi); }
+html[dir="rtl"] .multi label { padding: 6px 8px 6px 12px; }
+html[dir="rtl"] .img-field__path, html[dir="rtl"] .media__name, html[dir="rtl"] .uirow__key { direction: ltr; text-align: right; }
+html[dir="rtl"] .view__head p, html[dir="rtl"] .welcome p, html[dir="rtl"] .login__lead { line-height: 1.85; }
+html[dir="rtl"] .field__label { font-size: .88rem; }
+html[dir="rtl"] .toast { line-height: 1.7; }
+
 /* ------------------------------------------------------------ small screens */
 @media (max-width: 1100px) { .editor { grid-template-columns: 1fr; } .editor__aside { position: static; grid-row: 1; } .hero-card { grid-template-columns: 1fr; } }
 @media (max-width: 900px) {
   .app { grid-template-columns: 1fr; }
   .side { position: fixed; inset: 0 auto 0 0; width: min(300px, 86vw); z-index: 50; transform: translateX(-100%); transition: transform .3s ease; box-shadow: 0 0 60px rgba(0, 0, 0, .4); }
-  .app.is-menu .side { transform: none; }
+  html[dir="rtl"] .side { inset: 0 0 0 auto; transform: translateX(100%); }
+  .app.is-menu .side, html[dir="rtl"] .app.is-menu .side { transform: none; }
   .top__menu { display: block; }
   .tr, .grid2, .grid3 { grid-template-columns: 1fr; }
   .uirow { grid-template-columns: 1fr; gap: 4px; }
