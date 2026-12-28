@@ -413,6 +413,7 @@ window.MABNA_ADMIN_FA = {
  "user/repository": "user/repository",
  "Sections": "بخش‌ها",
  "Menu": "منو",
+ "Close the menu": "بستن منو",
  "Breadcrumb": "مسیر صفحه",
  "Undo the last change (Ctrl+Z)": "واگرد آخرین تغییر (Ctrl+Z)"
 };

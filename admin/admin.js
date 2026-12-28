@@ -1010,7 +1010,7 @@
       var flags = (!old ? '<span class="flag flag--new">' + esc(t("New")) + "</span>" : !same(old, it) ? '<span class="flag">' + esc(t("Edited")) + "</span>" : "") +
         (e ? '<span class="flag flag--err">' + esc(plural(e, "{n} error", "{n} errors")) + "</span>" : "") + (w ? '<span class="flag flag--warn">' + esc(plural(w, "{n} text to translate", "{n} texts to translate")) + "</span>" : "");
       var im = cc.img ? cc.img(it) : "", logo = cc.logo ? cc.logo(it) : "", alt = cc.alt ? cc.alt(it) : "";
-      return '<article class="item">' +
+      return '<article class="item' + (cc.img || coll === "sites" ? " item--img" : "") + '">' +
         '<button type="button" class="item__open" data-go="' + route + '" aria-label="' + esc(t("Edit {name}", { name: cc.title(it) || t(cc.one) })) + '"></button>' +
         (cc.img || coll === "sites" ? '<div class="item__img' + (cc.contain ? " item__img--contain" : "") + '" style="' + bgThumb(im) + '">' + (!im ? svg(cc.icon) : "") + "</div>" : "") +
         '<div class="item__body">' + (logo ? '<img src="' + esc(imgUrl(logo)) + '" data-img="' + esc(logo) + '" alt="" style="width:34px;height:34px;object-fit:contain;margin-bottom:6px">' : "") +
@@ -1040,13 +1040,13 @@
       return '<section class="panel"><h3>' + esc(t(g.title)) + "</h3>" + g.fields.map(function (f) { return field(f, it, coll + "." + i); }).join("") + "</section>";
     }).join("") + "</div>" +
       '<aside class="editor__aside">' +
-      (cc.img ? '<div class="panel">' + (im ? '<img class="preview-img" src="' + esc(imgUrl(im)) + '" data-img="' + esc(im) + '" alt=""' + (cc.contain ? ' style="object-fit:contain;background:#fff"' : "") + ">" : '<div class="preview-img"></div>') + "</div>" : "") +
-      '<div class="panel" id="itemStatus">' + itemStatus(issues) + "</div>" +
-      '<div class="panel"><div style="display:grid;gap:8px">' +
-      (cc.link ? '<a class="btn" target="_blank" rel="noopener" href="' + esc(cc.link(it)) + '">' + svg("ext") + " " + esc(t("View on the site")) + "</a>" : "") +
+      (cc.img ? '<div class="panel panel--preview">' + (im ? '<img class="preview-img" src="' + esc(imgUrl(im)) + '" data-img="' + esc(im) + '" alt=""' + (cc.contain ? ' style="object-fit:contain;background:#fff"' : "") + ">" : '<div class="preview-img"></div>') + "</div>" : "") +
+      '<div class="panel panel--status" id="itemStatus">' + itemStatus(issues) + "</div>" +
+      '<div class="panel panel--actions"><div class="actions" style="display:grid;gap:8px">' +
+      (cc.link ? '<a class="btn actions__view" target="_blank" rel="noopener" href="' + esc(cc.link(it)) + '">' + svg("ext") + " " + esc(t("View on the site")) + "</a>" : "") +
       '<button type="button" class="btn" data-action="dup" data-coll="' + coll + '" data-i="' + i + '">' + svg("copy") + " " + esc(t("Duplicate")) + "</button>" +
       '<button type="button" class="btn btn--danger" data-action="del" data-coll="' + coll + '" data-i="' + i + '">' + svg("trash") + " " + esc(t("Delete")) + "</button>" +
-      '<div style="display:flex;gap:8px">' + '<a class="btn btn--sm" style="flex:1" ' + (i > 0 ? 'href="#/c/' + coll + "/" + (i - 1) + '"' : 'aria-disabled="true" tabindex="-1" style="flex:1;opacity:.4;pointer-events:none"') + ">" + svg(rtl ? "right" : "left") + " " + esc(t("Previous")) + "</a>" +
+      '<div class="actions__pn" style="display:flex;gap:8px">' + '<a class="btn btn--sm" style="flex:1" ' + (i > 0 ? 'href="#/c/' + coll + "/" + (i - 1) + '"' : 'aria-disabled="true" tabindex="-1" style="flex:1;opacity:.4;pointer-events:none"') + ">" + svg(rtl ? "right" : "left") + " " + esc(t("Previous")) + "</a>" +
       '<a class="btn btn--sm" style="flex:1" ' + (i < n - 1 ? 'href="#/c/' + coll + "/" + (i + 1) + '"' : 'aria-disabled="true" tabindex="-1" style="flex:1;opacity:.4;pointer-events:none"') + ">" + esc(t("Next")) + " " + svg(rtl ? "left" : "right") + "</a></div>" +
       "</div></div></aside></div>";
   }
@@ -1110,7 +1110,7 @@
     var imgs = allImages().filter(function (p) { return (!folder || p.indexOf(folder + "/") === 0) && (!needle || p.toLowerCase().indexOf(needle) >= 0); });
     view.innerHTML = '<div class="view__head"><div><h1>' + esc(t("Media library")) + "</h1><p>" + esc(t("All the images of the site. New images are resized and converted automatically; they are uploaded when you publish.")) + "</p></div>" +
       '<div class="view__tools"><input type="search" placeholder="' + esc(t("Search…")) + '" value="' + esc(q0 || "") + '" data-mediasearch aria-label="' + esc(t("Search an image")) + '"></div></div>' +
-      '<label class="drop" data-drop-main><b>' + esc(t("Upload images")) + "</b> " + esc(t("to the folder")) + ' <select data-up-folder dir="ltr" style="width:auto;display:inline-block;min-height:32px;margin:0 6px">' +
+      '<label class="drop" data-drop-main><b>' + esc(t("Upload images")) + "</b> " + esc(t("to the folder")) + ' <select class="drop__folder" data-up-folder dir="ltr">' +
       ["uploads", "products", "logos"].map(function (f) { return '<option value="' + f + '"' + (f === (folder || "uploads") ? " selected" : "") + ">" + f + "</option>"; }).join("") +
       "</select><br>" + esc(t("Drop files here or click.")) + '<input type="file" accept="image/*" multiple hidden data-file-main></label>' +
       '<label class="check"><input type="checkbox" data-grade-main checked> <span>' + esc(t("Apply the MABNA photo grade (recommended for photos, not for logos or products)")) + "</span></label>" +
@@ -1184,13 +1184,35 @@
     else if (p[0] === "publish") vPublish();
     else { location.hash = "#/"; return; }
     updateChrome();
+    rails();
     if (PAGE.scrollTo) { var el = document.getElementById(PAGE.scrollTo); PAGE.scrollTo = null; if (el) el.scrollIntoView({ block: "center" }); }
     else if (sameView) window.scrollTo(0, y);
     else window.scrollTo(0, 0);
     render.last = location.hash;
-    $("#app").classList.remove("is-menu");
+    menu(false);
   }
   window.addEventListener("hashchange", render);
+  function menu(on) {
+    $("#app").classList.toggle("is-menu", on);
+    $(".top__menu").setAttribute("aria-expanded", String(on));
+  }
+  function rails() {
+    $$(".tabs").forEach(function (el) {
+      var upd = function () {
+        var max = el.scrollWidth - el.clientWidth, x = Math.abs(el.scrollLeft);
+        el.classList.toggle("fade-s", max > 4 && x > 4);
+        el.classList.toggle("fade-e", max > 4 && x < max - 4);
+      };
+      if (!el.__rail) { el.__rail = true; el.addEventListener("scroll", upd, { passive: true }); }
+      var on = el.querySelector(".is-on");
+      if (on && el.scrollWidth > el.clientWidth + 4) {
+        var r = el.getBoundingClientRect(), o = on.getBoundingClientRect();
+        el.scrollLeft += (o.left + o.width / 2) - (r.left + r.width / 2);
+      }
+      upd();
+    });
+  }
+  window.addEventListener("resize", function () { rails(); });
 
   /* ================================================================ editing */
   var typing = null;
@@ -1299,7 +1321,7 @@
 
   document.addEventListener("click", function (e) {
     var app = $("#app");
-    if (app.classList.contains("is-menu") && !e.target.closest(".side, [data-action=menu]")) { app.classList.remove("is-menu"); e.preventDefault(); return; }
+    if (app.classList.contains("is-menu") && !e.target.closest(".side, [data-action=menu]")) { menu(false); e.preventDefault(); return; }
     var go = e.target.closest("[data-go]");
     if (go) { location.hash = go.dataset.go; return; }
     var act = e.target.closest("[data-action]");
@@ -1314,7 +1336,8 @@
     var coll = el.dataset.coll, i = el.dataset.i != null ? +el.dataset.i : null, root = rootOf(el.dataset.root);
     var list = coll ? (coll in C ? st.site[coll] : getAt(root, coll)) : null;
     switch (name) {
-      case "menu": $("#app").classList.toggle("is-menu"); break;
+      case "menu": menu(!$("#app").classList.contains("is-menu")); break;
+      case "menu-close": menu(false); break;
       case "lang": setLang(lang === "fa" ? "en" : "fa"); break;
       case "logout": logout(); break;
       case "undo": undo(); break;
@@ -1662,6 +1685,7 @@
   /* ================================================================ global keys */
   document.addEventListener("keydown", function (e) {
     var mod = e.metaKey || e.ctrlKey;
+    if (e.key === "Escape" && $("#app").classList.contains("is-menu")) { menu(false); $(".top__menu").focus(); }
     if (mod && e.key.toLowerCase() === "z" && !e.shiftKey && !e.target.matches("input,textarea") && st.site) { e.preventDefault(); undo(); }
     if (mod && e.key.toLowerCase() === "s" && st.site) { e.preventDefault(); location.hash = "#/publish"; }
   });
