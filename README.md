@@ -86,6 +86,11 @@ Direction : un site d'entreprise industrielle sobre, sans ornements ni effets d�
     des carrousels sur téléphone), et les liens se soulignent depuis le début du texte.
 - La 3D et les effets visuels sont désactivés si le visiteur a demandé moins d'animations (sur iPhone :
   Réglages › Accessibilité › Mouvement › Réduire les animations) ; seule la ligne de progression reste.
+- **En-tête** : transparent sur la photo d'accueil avec un léger voile pour la lisibilité ; il se compacte
+  au défilement, s'efface quand on lit vers le bas et revient dès qu'on remonte (jamais quand un menu est
+  ouvert, ni après un clic sur un lien de section) ; la barre de sections des pages sociétés le suit.
+  La section en cours est soulignée dans le menu, y compris « Métiers » et « Sociétés », et mise en
+  couleur dans le menu mobile.
 - Les liens vers `style.css` et `main.js` portent une empreinte du fichier (`?v=…`), recalculée par
   `tools/build.py` : après une modification, les navigateurs (Safari en particulier) chargent la nouvelle version.
 - Étalonnage photo unifié : pour une nouvelle image, `python3 tools/grade_images.py chemin/vers/image.webp`

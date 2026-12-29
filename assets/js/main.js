@@ -33,9 +33,26 @@
 
   /* ------------------------------------------------------------ header */
   var hdr = $("[data-header]");
+  /* the header: transparent over the top of the page, compact once the page scrolls, out of the way while
+     the visitor reads down, back as soon as they scroll up (never while a menu is open or it has the focus) */
+  var lastY = window.scrollY, quietUntil = 0;
+  function setHidden(v) {
+    if (hdr.classList.contains("is-hidden") === v) return;
+    hdr.classList.toggle("is-hidden", v);
+    doc.classList.toggle("hdr-hidden", v);
+  }
   function updateHeader() {
     if (!hdr) return;
-    hdr.classList.toggle("is-top", window.scrollY < 24);
+    var y = window.scrollY, d = y - lastY;
+    hdr.classList.toggle("is-top", y < 24);
+    hdr.classList.toggle("is-compact", y > 140);
+    doc.classList.toggle("hdr-compact", y > 140);
+    var lock = y < 480 || Date.now() < quietUntil || hdr.classList.contains("is-mega") || hdr.classList.contains("is-menu") ||
+      hdr.contains(document.activeElement) || document.body.classList.contains("is-locked");
+    if (lock) setHidden(false);
+    else if (d > 8) setHidden(true);
+    else if (d < -8) setHidden(false);
+    lastY = y;
   }
 
   /* mega menus */
@@ -405,6 +422,7 @@
 
   /* anchors: offset for the fixed header, and #biz-* opens the matching business area */
   function scrollToEl(el, smooth) {
+    quietUntil = Date.now() + 1400;
     var offset = (hdr ? hdr.querySelector(".hdr__in").offsetHeight : 72) + ($("[data-subnav]") ? 56 : 0) + 16;
     window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - offset, behavior: smooth && !reduced ? "smooth" : "auto" });
   }
@@ -433,20 +451,25 @@
   function spy(links, offsetRatio) {
     if (!links.length || !("IntersectionObserver" in window)) return;
     var map = {};
-    links.forEach(function (a) { var id = a.hash.slice(1); if (id) map[id] = a; });
+    links.forEach(function (a) { var id = a.dataset.spy || (a.hash || "").slice(1); if (id) (map[id] = map[id] || []).push(a); });
     var obs = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         if (en.isIntersecting) {
           links.forEach(function (a) { a.classList.remove("is-current"); });
-          if (!map[en.target.id]) return;
-          map[en.target.id].classList.add("is-current");
-          if (map[en.target.id].closest(".subnav__links")) centreIn(map[en.target.id].parentElement, map[en.target.id]);
+          (map[en.target.id] || []).forEach(function (a) {
+            a.classList.add("is-current");
+            if (a.closest(".subnav__links")) centreIn(a.parentElement, a);
+          });
         }
       });
     }, { rootMargin: "-" + offsetRatio + "% 0px -" + (100 - offsetRatio - 5) + "% 0px" });
     $$("main > section[id], main > section[aria-label]").forEach(function (el) { obs.observe(el); });
   }
-  spy($$('.hdr__nav a.nav__link[href^="#"]'), 40);
+  var bizBtn = $('.hdr__nav [aria-controls="mega-biz"]'), cosBtn = $('.hdr__nav [aria-controls="mega-cos"]');
+  if ($("#businesses") && bizBtn) bizBtn.dataset.spy = "businesses";
+  if ($("#companies") && cosBtn) cosBtn.dataset.spy = "companies";
+  else if (cosBtn && /\/companies\//.test(location.pathname)) cosBtn.classList.add("is-current");
+  spy($$('.hdr__nav a.nav__link[href^="#"], .hdr__nav [data-spy], .menu__big a[href^="#"]'), 40);
   spy($$(".subnav__links a"), 30);
 
   /* ------------------------------------------------------------ project atlas */
